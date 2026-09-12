@@ -61,9 +61,29 @@ export interface ComponentViewerProps extends JSX.HTMLAttributes<HTMLDivElement>
 }
 
 /**
+ * Automatically formats a command string for a specific package manager.
+ */
+function resolvePmCommand(manager: string, command: string): string {
+  const trimmed = command.trim();
+  const pm = manager.toLowerCase();
+
+  // CLI runner (e.g. "bunx @nikala-ui/cli add button" or "@nikala-ui/cli add button")
+  const runnerMatch = trimmed.match(/^(?:bunx|npx|pnpm\s+dlx|yarn\s+dlx)?\s*(.*)$/);
+  if (runnerMatch) {
+    const rest = runnerMatch[1];
+    if (pm === "bun") return `bunx ${rest}`;
+    if (pm === "pnpm") return `pnpm dlx ${rest}`;
+    if (pm === "npm") return `npx ${rest}`;
+    if (pm === "yarn") return `yarn dlx ${rest}`;
+    return `${pm} ${rest}`;
+  }
+  return trimmed;
+}
+
+/**
  * Advanced component inspection and preview container with responsive viewport emulation,
  * infinite pan/zoom canvas, background grid patterns, live re-mounting, AI context generation,
- * and syntax-highlighted code.
+ * syntax-highlighted code, and package manager CLI install footer.
  */
 export const ComponentViewer: ParentComponent<ComponentViewerProps> = (props) => {
   const [local, rest] = splitProps(props, [
@@ -89,6 +109,7 @@ export const ComponentViewer: ParentComponent<ComponentViewerProps> = (props) =>
   const [showGrid, setShowGrid] = createSignal(true);
   const [isFullscreen, setIsFullscreen] = createSignal(false);
   const [isCanvasMode, setIsCanvasMode] = createSignal(local.canvas ?? false);
+  const [pkgManager, setPkgManager] = createSignal<string>("bun");
   const aiClipboard = createClipboard();
   const cmdClipboard = createClipboard();
   const [mounted, setMounted] = createSignal(true);
@@ -105,10 +126,14 @@ export const ComponentViewer: ParentComponent<ComponentViewerProps> = (props) =>
     wheelModifier: "ctrl",
   });
 
-  const cliCommand = () => local.command;
+  const activeCommand = () => {
+    const cmd = local.command;
+    if (!cmd) return "";
+    return resolvePmCommand(pkgManager(), cmd);
+  };
 
   const handleCopyAi = async () => {
-    const cmd = cliCommand();
+    const cmd = activeCommand();
     const prompt = `// ${local.title || local.name || "Component"}
 ${cmd ? `// Installation: ${cmd}\n` : ""}// Usage Code:
 ${local.code}`;
@@ -116,7 +141,7 @@ ${local.code}`;
   };
 
   const handleCopyCmd = async () => {
-    const cmd = cliCommand();
+    const cmd = activeCommand();
     if (!cmd) return;
     await cmdClipboard.copy(cmd);
   };
@@ -398,26 +423,6 @@ ${local.code}`;
               <TooltipContent class="text-[10px] py-1 px-2">Copy code formatted for AI</TooltipContent>
             </Tooltip>
 
-            {/* Copy CLI Installation Command (only when command prop is provided) */}
-            <Show when={cliCommand()}>
-              <Tooltip>
-                <TooltipTrigger
-                  as={Button}
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleCopyCmd}
-                  aria-label="Copy CLI installation command"
-                  class="h-7 px-2 text-xs font-mono text-muted-foreground hover:text-foreground border border-border/50 rounded-md cursor-pointer flex items-center gap-1.5"
-                >
-                  <Show when={cmdClipboard.copied()} fallback={<Terminal class="size-3" />}>
-                    <Check class="size-3 text-emerald-500" />
-                  </Show>
-                  <span class="hidden md:inline">{cmdClipboard.copied() ? "Copied!" : cliCommand()}</span>
-                </TooltipTrigger>
-                <TooltipContent class="text-[10px] py-1 px-2">Copy CLI command</TooltipContent>
-              </Tooltip>
-            </Show>
-
             {/* Fullscreen Expand Button */}
             <Tooltip>
               <TooltipTrigger
@@ -540,6 +545,65 @@ ${local.code}`;
           />
         </TabsContent>
       </Tabs>
+
+      {/* Bottom Footer Bar: Package Manager Switcher Tabs (Left) & Copy Command (Right) */}
+      <Show when={local.command}>
+        <div class="flex flex-wrap items-center justify-between border-t border-border/70 px-3 py-1.5 gap-2 bg-muted/20 shrink-0 text-xs">
+          {/* Left: Package Manager Switcher Tabs */}
+          <Tabs
+            value={pkgManager()}
+            onChange={(val) => setPkgManager(val)}
+            class="w-auto flex-none"
+          >
+            <TabsList class="h-7 rounded-md bg-muted/60 p-0.5 gap-0.5">
+              <TabsTrigger
+                value="bun"
+                class="h-6 px-2.5 text-[11px] font-mono cursor-pointer data-[state=active]:bg-background data-[state=active]:shadow-2xs"
+              >
+                bun
+              </TabsTrigger>
+              <TabsTrigger
+                value="pnpm"
+                class="h-6 px-2.5 text-[11px] font-mono cursor-pointer data-[state=active]:bg-background data-[state=active]:shadow-2xs"
+              >
+                pnpm
+              </TabsTrigger>
+              <TabsTrigger
+                value="npm"
+                class="h-6 px-2.5 text-[11px] font-mono cursor-pointer data-[state=active]:bg-background data-[state=active]:shadow-2xs"
+              >
+                npm
+              </TabsTrigger>
+              <TabsTrigger
+                value="yarn"
+                class="h-6 px-2.5 text-[11px] font-mono cursor-pointer data-[state=active]:bg-background data-[state=active]:shadow-2xs"
+              >
+                yarn
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+
+          {/* Right: Copy CLI Installation Command (Original Button Style) */}
+          <div class="ml-auto">
+            <Tooltip>
+              <TooltipTrigger
+                as={Button}
+                variant="ghost"
+                size="sm"
+                onClick={handleCopyCmd}
+                aria-label="Copy CLI installation command"
+                class="h-7 px-2 text-xs font-mono text-muted-foreground hover:text-foreground border border-border/50 rounded-md cursor-pointer flex items-center gap-1.5"
+              >
+                <Show when={cmdClipboard.copied()} fallback={<Terminal class="size-3" />}>
+                  <Check class="size-3 text-emerald-500" />
+                </Show>
+                <span>{cmdClipboard.copied() ? "Copied!" : activeCommand()}</span>
+              </TooltipTrigger>
+              <TooltipContent class="text-[10px] py-1 px-2">Copy CLI command</TooltipContent>
+            </Tooltip>
+          </div>
+        </div>
+      </Show>
     </div>
   );
 
