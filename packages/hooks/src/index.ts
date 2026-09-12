@@ -46,3 +46,4 @@ export * from "./create-global-shortcut";
 export * from "./create-app-updater";
 export * from "./create-document-tabs";
 export * from "./create-tiptap-editor";
+export * from "./create-pan-zoom";
