@@ -476,7 +476,7 @@ export const COMPONENT_METADATA: Record<string, ComponentMeta> = {
     title: "Component Viewer",
     description: "An interactive preview canvas and code viewer container with responsive viewports, canvas grid, and AI prompts.",
     dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
-    registryDependencies: ["tabs", "button", "tooltip", "code-block", "create-clipboard"],
+    registryDependencies: ["tabs", "button", "tooltip", "code-block", "create-clipboard", "create-pan-zoom"],
   },
   "table-of-contents": {
     title: "Table of Contents",
@@ -702,6 +702,10 @@ export const HOOK_METADATA: Record<string, ComponentMeta> = {
       "@tiptap/extension-typography",
       "tiptap-markdown",
     ],
+  },
+  "create-pan-zoom": {
+    title: "createPanZoom",
+    description: "SolidJS reactive primitive for infinite canvas pan and zoom with trackpad gestures and spacebar navigation support.",
   },
 };
 

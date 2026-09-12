@@ -255,7 +255,8 @@
       "button",
       "tooltip",
       "code-block",
-      "create-clipboard"
+      "create-clipboard",
+      "create-pan-zoom"
     ]
   },
   {
@@ -1487,5 +1488,11 @@
       "@tiptap/extension-typography",
       "tiptap-markdown"
     ]
+  },
+  {
+    "name": "create-pan-zoom",
+    "title": "createPanZoom",
+    "description": "SolidJS reactive primitive for infinite canvas pan and zoom with trackpad gestures and spacebar navigation support.",
+    "type": "registry:hook"
   }
 ]
