@@ -1,0 +1,244 @@
+---
+title: Field
+description: A consistent form field layout for labels, descriptions, and validation errors.
+addedAt: 2026-09-12
+---
+
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+
+<ComponentViewer
+  name="field"
+  title="Field"
+  command="bunx @nikala-ui/cli add field"
+  lang="tsx"
+  code={`import {
+  Field,
+  FieldLabel,
+  FieldDescription,
+  FieldError,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+
+export default function FieldDemo() {
+  return (
+    <Field class="w-full max-w-sm">
+      <FieldLabel for="field-email">Email address</FieldLabel>
+      <Input id="field-email" type="email" placeholder="nikala@pirosmani.ge" />
+      <FieldDescription>We will only use this for account notifications.</FieldDescription>
+    </Field>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <Field class="w-full max-w-sm">
+      <FieldLabel for="field-email">Email address</FieldLabel>
+      <Input id="field-email" type="email" placeholder="nikala@pirosmani.ge" />
+      <FieldDescription>We will only use this for account notifications.</FieldDescription>
+    </Field>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component and subcomponents into your SolidJS application:
+
+```tsx
+import {
+  Field,
+  FieldLabel,
+  FieldDescription,
+  FieldError,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+```
+
+## Examples
+
+### Validation Error
+
+Pair `FieldError` with the control's `aria-invalid="true"` state to display validation messages.
+
+<ComponentViewer
+  name="field-error"
+  title="Validation error"
+  lang="tsx"
+  code={`<Field class="w-full max-w-sm">
+  <FieldLabel for="field-username">Username</FieldLabel>
+  <Input id="field-username" aria-invalid="true" value="niko pirosmani" class="border-destructive focus-visible:ring-destructive" />
+  <FieldError>Username can only contain letters, numbers, and underscores.</FieldError>
+</Field>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <Field class="w-full max-w-sm">
+      <FieldLabel for="field-username">Username</FieldLabel>
+      <Input id="field-username" aria-invalid="true" value="niko pirosmani" class="border-destructive focus-visible:ring-destructive" />
+      <FieldError>Username can only contain letters, numbers, and underscores.</FieldError>
+    </Field>
+  </div>
+</ComponentViewer>
+
+### With Textarea
+
+The `Field` container seamlessly wraps multiline controls and custom form elements.
+
+<ComponentViewer
+  name="field-textarea"
+  title="With textarea"
+  lang="tsx"
+  code={`<Field class="w-full max-w-sm">
+  <FieldLabel for="field-bio">Bio</FieldLabel>
+  <Textarea id="field-bio" placeholder="Tell us a little bit about yourself..." rows={4} />
+  <FieldDescription>You can @mention other users and organizations.</FieldDescription>
+</Field>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <Field class="w-full max-w-sm">
+      <FieldLabel for="field-bio">Bio</FieldLabel>
+      <Textarea id="field-bio" placeholder="Tell us a little bit about yourself..." rows={4} />
+      <FieldDescription>You can @mention other users and organizations.</FieldDescription>
+    </Field>
+  </div>
+</ComponentViewer>
+
+### Required Field
+
+Indicate mandatory inputs using semantic asterisks or badges alongside `FieldLabel`.
+
+<ComponentViewer
+  name="field-required"
+  title="Required field"
+  lang="tsx"
+  code={`<Field class="w-full max-w-sm">
+  <FieldLabel for="field-fullname">
+    Full Name <span class="text-destructive">*</span>
+  </FieldLabel>
+  <Input id="field-fullname" placeholder="Niko Pirosmanashvili" required={true} />
+  <FieldDescription>Please enter your legal name as shown on official documents.</FieldDescription>
+</Field>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <Field class="w-full max-w-sm">
+      <FieldLabel for="field-fullname">
+        Full Name <span class="text-destructive">*</span>
+      </FieldLabel>
+      <Input id="field-fullname" placeholder="Niko Pirosmanashvili" required={true} />
+      <FieldDescription>Please enter your legal name as shown on official documents.</FieldDescription>
+    </Field>
+  </div>
+</ComponentViewer>
+
+### Disabled State
+
+Dim labels and descriptions when a form field is read-only or temporarily inactive.
+
+<ComponentViewer
+  name="field-disabled"
+  title="Disabled state"
+  lang="tsx"
+  code={`<Field class="w-full max-w-sm">
+  <FieldLabel for="field-api-key" class="opacity-50">API Key</FieldLabel>
+  <Input id="field-api-key" disabled={true} value="nk_live_9f82kd01a8s" />
+  <FieldDescription class="opacity-70">This key was generated on account creation and cannot be modified.</FieldDescription>
+</Field>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <Field class="w-full max-w-sm">
+      <FieldLabel for="field-api-key" class="opacity-50">API Key</FieldLabel>
+      <Input id="field-api-key" disabled={true} value="nk_live_9f82kd01a8s" />
+      <FieldDescription class="opacity-70">This key was generated on account creation and cannot be modified.</FieldDescription>
+    </Field>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Field"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for layout spacing, width, and alignment.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Compound form field subcomponents (FieldLabel, control, FieldDescription, FieldError).",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="FieldLabel"
+  items={[
+    {
+      prop: "for",
+      type: "string",
+      default: "-",
+      description: "The id of the associated form control input element for accessibility.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for label typography and color styling.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Label text or interactive elements (e.g. required indicator).",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="FieldDescription"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for helper text styling.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Helper or instructional text placed below the form control.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="FieldError"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for validation error message styling.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Error message content rendered with role='alert'.",
+    },
+  ]}
+/>

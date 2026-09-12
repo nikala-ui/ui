@@ -1,0 +1,409 @@
+---
+title: Dropdown Menu
+description: Displays a menu of actions or functions triggered by a button, supporting submenus, checkboxes, radio items, and keyboard shortcuts.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+
+<ComponentViewer
+  name="dropdown-menu"
+  title="Dropdown Menu"
+  command="bunx @nikala-ui/cli add dropdown-menu"
+  lang="tsx"
+  allowOverflow={true}
+  code={`import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+
+export default function DropdownMenuHeroDemo() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger as={Button} variant="secondary">
+        Open Menu
+      </DropdownMenuTrigger>
+      <DropdownMenuContent class="w-56">
+        <DropdownMenuLabel>My Account</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem>
+          Profile
+          <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+        </DropdownMenuItem>
+        <DropdownMenuItem>
+          Billing
+          <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
+        </DropdownMenuItem>
+        <DropdownMenuItem>
+          Settings
+          <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive">
+          Log out
+          <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <DropdownMenu>
+      <DropdownMenuTrigger as={Button} variant="secondary">Open Menu</DropdownMenuTrigger>
+      <DropdownMenuContent class="w-56">
+        <DropdownMenuLabel>My Account</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem>Profile <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut></DropdownMenuItem>
+        <DropdownMenuItem>Billing <DropdownMenuShortcut>⌘B</DropdownMenuShortcut></DropdownMenuItem>
+        <DropdownMenuItem>Settings <DropdownMenuShortcut>⌘S</DropdownMenuShortcut></DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive">Log out <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut></DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component and sub-primitives into your SolidJS application:
+
+```tsx
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+} from "@/components/ui/dropdown-menu";
+```
+
+## Examples
+
+### With Submenu
+
+Use `DropdownMenuSub`, `DropdownMenuSubTrigger`, and `DropdownMenuSubContent` to create deeply nested hierarchical menus.
+
+<ComponentViewer
+  name="dropdown-menu-submenu"
+  title="With submenu"
+  lang="tsx"
+  allowOverflow={true}
+  code={`<DropdownMenu>
+  <DropdownMenuTrigger as={Button} variant="secondary">
+    Options & Submenu
+  </DropdownMenuTrigger>
+  <DropdownMenuContent class="w-56">
+    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+    <DropdownMenuSeparator />
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger>Invite users</DropdownMenuSubTrigger>
+      <DropdownMenuSubContent class="w-48">
+        <DropdownMenuItem>Email</DropdownMenuItem>
+        <DropdownMenuItem>Message</DropdownMenuItem>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  </DropdownMenuContent>
+</DropdownMenu>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <DropdownMenu>
+      <DropdownMenuTrigger as={Button} variant="secondary">Options & Submenu</DropdownMenuTrigger>
+      <DropdownMenuContent class="w-56">
+        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>Invite users</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent class="w-48">
+            <DropdownMenuItem>Email</DropdownMenuItem>
+            <DropdownMenuItem>Message</DropdownMenuItem>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </div>
+</ComponentViewer>
+
+### Checkbox Items
+
+Use `DropdownMenuCheckboxItem` for toggleable binary settings and option choices with built-in check indicators.
+
+<ComponentViewer
+  name="dropdown-menu-checkbox"
+  title="Checkbox items"
+  lang="tsx"
+  allowOverflow={true}
+  code={`const [showStatusBar, setShowStatusBar] = createSignal(true);
+const [showActivityBar, setShowActivityBar] = createSignal(false);
+
+return (
+  <DropdownMenu>
+    <DropdownMenuTrigger as={Button} variant="secondary">
+      View Preferences
+    </DropdownMenuTrigger>
+    <DropdownMenuContent class="w-56">
+      <DropdownMenuLabel>Appearance</DropdownMenuLabel>
+      <DropdownMenuSeparator />
+      <DropdownMenuCheckboxItem
+        checked={showStatusBar()}
+        onChange={setShowStatusBar}
+      >
+        Status Bar
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuCheckboxItem
+        checked={showActivityBar()}
+        onChange={setShowActivityBar}
+      >
+        Activity Bar
+      </DropdownMenuCheckboxItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+);`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    {(() => {
+      const [showStatusBar, setShowStatusBar] = createSignal(true);
+      const [showActivityBar, setShowActivityBar] = createSignal(false);
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger as={Button} variant="secondary">View Preferences</DropdownMenuTrigger>
+          <DropdownMenuContent class="w-56">
+            <DropdownMenuLabel>Appearance</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuCheckboxItem checked={showStatusBar()} onChange={setShowStatusBar}>Status Bar</DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem checked={showActivityBar()} onChange={setShowActivityBar}>Activity Bar</DropdownMenuCheckboxItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+### Radio Items
+
+Combine `DropdownMenuRadioGroup` and `DropdownMenuRadioItem` for mutually exclusive single-selection option groups.
+
+<ComponentViewer
+  name="dropdown-menu-radio"
+  title="Radio items"
+  lang="tsx"
+  allowOverflow={true}
+  code={`const [position, setPosition] = createSignal("bottom");
+
+return (
+  <DropdownMenu>
+    <DropdownMenuTrigger as={Button} variant="secondary">
+      Panel Position ({position()})
+    </DropdownMenuTrigger>
+    <DropdownMenuContent class="w-56">
+      <DropdownMenuRadioGroup value={position()} onChange={setPosition}>
+        <DropdownMenuLabel>Panel Position</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuRadioItem value="top">Top</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="bottom">Bottom</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="right">Right</DropdownMenuRadioItem>
+      </DropdownMenuRadioGroup>
+    </DropdownMenuContent>
+  </DropdownMenu>
+);`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    {(() => {
+      const [position, setPosition] = createSignal("bottom");
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger as={Button} variant="secondary">Panel Position ({position()})</DropdownMenuTrigger>
+          <DropdownMenuContent class="w-56">
+            <DropdownMenuRadioGroup value={position()} onChange={setPosition}>
+              <DropdownMenuLabel>Panel Position</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuRadioItem value="top">Top</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="bottom">Bottom</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="right">Right</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="DropdownMenu"
+  items={[
+    {
+      prop: "open",
+      type: "boolean",
+      default: "-",
+      description: "Controlled open state of the dropdown menu.",
+    },
+    {
+      prop: "defaultOpen",
+      type: "boolean",
+      default: "false",
+      description: "Initial open state for uncontrolled usage.",
+    },
+    {
+      prop: "onOpenChange",
+      type: "(open: boolean) => void",
+      default: "-",
+      description: "Event handler called when the open state changes.",
+    },
+    {
+      prop: "placement",
+      type: '"top" | "bottom" | "left" | "right" | ...',
+      default: '"bottom-start"',
+      description: "Placement alignment of the dropdown content relative to trigger.",
+    },
+    {
+      prop: "modal",
+      type: "boolean",
+      default: "true",
+      description: "Whether to trap focus and prevent interaction with outside elements.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="DropdownMenuItem"
+  items={[
+    {
+      prop: "variant",
+      type: '"default" | "destructive"',
+      default: '"default"',
+      description: "Visual styling variant (destructive renders prominent warning colors).",
+    },
+    {
+      prop: "inset",
+      type: "boolean",
+      default: "false",
+      description: "Adds extra left padding to align with checkbox or radio items.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables user interaction and dims visual opacity.",
+    },
+    {
+      prop: "onSelect",
+      type: "() => void",
+      default: "-",
+      description: "Callback invoked when the item is activated or clicked.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="DropdownMenuCheckboxItem"
+  items={[
+    {
+      prop: "checked",
+      type: "boolean",
+      default: "-",
+      description: "Controlled boolean checked state.",
+    },
+    {
+      prop: "defaultChecked",
+      type: "boolean",
+      default: "false",
+      description: "Initial checked state for uncontrolled usage.",
+    },
+    {
+      prop: "onChange",
+      type: "(checked: boolean) => void",
+      default: "-",
+      description: "Callback invoked when the checkbox toggle state changes.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables interaction on the checkbox item.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="DropdownMenuRadioGroup"
+  items={[
+    {
+      prop: "value",
+      type: "string",
+      default: "-",
+      description: "Controlled value of the currently selected radio item.",
+    },
+    {
+      prop: "defaultValue",
+      type: "string",
+      default: "-",
+      description: "Initial selected value for uncontrolled usage.",
+    },
+    {
+      prop: "onChange",
+      type: "(value: string) => void",
+      default: "-",
+      description: "Callback invoked when the selected radio item changes.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="DropdownMenuSubTrigger"
+  items={[
+    {
+      prop: "inset",
+      type: "boolean",
+      default: "false",
+      description: "Adds extra left padding to align with other menu items.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables interaction and opening the nested sub-menu.",
+    },
+  ]}
+/>

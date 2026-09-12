@@ -1,0 +1,205 @@
+---
+title: Section Heading
+description: A reusable heading block with title, optional badge, and description. Supports page, section, and compact variants.
+addedAt: 2026-09-12
+---
+
+import { SectionHeading } from "@/components/ui/section-heading";
+
+<ComponentViewer
+  name="section-heading"
+  title="Section Heading"
+  command="bunx @nikala-ui/cli add section-heading"
+  lang="tsx"
+  code={`<SectionHeading
+  variant="page"
+  title="Button"
+  badge="ui"
+  description="A versatile interactive button component with multiple variants, states, and sizes."
+/>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <div class="w-full max-w-xl">
+      <SectionHeading
+        variant="page"
+        title="Button"
+        badge="ui"
+        description="A versatile interactive button component with multiple variants, states, and sizes."
+      />
+    </div>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { SectionHeading } from "@/components/ui/section-heading";
+```
+
+## Examples
+
+### Section Variant
+
+Use `variant="section"` for major content divisions. It renders an `h2` heading with an underline border separator.
+
+<ComponentViewer
+  name="section-heading-section"
+  title="Section Variant"
+  lang="tsx"
+  code={`<SectionHeading
+  variant="section"
+  title="API Reference"
+  badge="v2.0"
+  description="Comprehensive property specifications and callback signatures."
+/>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <div class="w-full max-w-xl">
+      <SectionHeading
+        variant="section"
+        title="API Reference"
+        badge="v2.0"
+        description="Comprehensive property specifications and callback signatures."
+      />
+    </div>
+  </div>
+</ComponentViewer>
+
+### Compact Variant
+
+Use `variant="compact"` for sub-sections, modal card headings, or settings widgets.
+
+<ComponentViewer
+  name="section-heading-compact"
+  title="Compact Variant"
+  lang="tsx"
+  code={`<SectionHeading
+  variant="compact"
+  title="Two-Factor Authentication"
+  badge="Recommended"
+  badgeVariant="secondary"
+  description="Add an extra layer of security to prevent unauthorized access."
+/>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <div class="w-full max-w-xl">
+      <SectionHeading
+        variant="compact"
+        title="Two-Factor Authentication"
+        badge="Recommended"
+        badgeVariant="secondary"
+        description="Add an extra layer of security to prevent unauthorized access."
+      />
+    </div>
+  </div>
+</ComponentViewer>
+
+### Badge Variants
+
+Customize the badge visual presentation using `badgeVariant="default"`, `"secondary"`, `"outline"`, or `"destructive"`.
+
+<ComponentViewer
+  name="section-heading-badges"
+  title="Badge Variants"
+  lang="tsx"
+  code={`<div class="space-y-6 w-full">
+  <SectionHeading
+    variant="compact"
+    title="Core Primitives"
+    badge="Stable"
+    badgeVariant="default"
+    description="Production-tested reactive SolidJS primitives."
+  />
+
+  <SectionHeading
+    variant="compact"
+    title="Beta Feature"
+    badge="Experimental"
+    badgeVariant="secondary"
+    description="Subject to minor API changes before final release."
+  />
+
+  <SectionHeading
+    variant="compact"
+    title="Deprecated API"
+    badge="Danger"
+    badgeVariant="destructive"
+    description="This prop will be removed in the next major version release."
+  />
+</div>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <div class="space-y-6 w-full max-w-xl">
+      <SectionHeading
+        variant="compact"
+        title="Core Primitives"
+        badge="Stable"
+        badgeVariant="default"
+        description="Production-tested reactive SolidJS primitives."
+      />
+
+      <SectionHeading
+        variant="compact"
+        title="Beta Feature"
+        badge="Experimental"
+        badgeVariant="secondary"
+        description="Subject to minor API changes before final release."
+      />
+
+      <SectionHeading
+        variant="compact"
+        title="Deprecated API"
+        badge="Danger"
+        badgeVariant="destructive"
+        description="This prop will be removed in the next major version release."
+      />
+    </div>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="SectionHeading Props"
+  items={[
+    {
+      prop: "title",
+      type: "string",
+      default: "-",
+      description: "Primary heading text content.",
+    },
+    {
+      prop: "variant",
+      type: '"page" | "section" | "compact"',
+      default: '"section"',
+      description: "Visual hierarchy and HTML heading tag variant (page: h1, section: h2, compact: h3).",
+    },
+    {
+      prop: "badge",
+      type: "string",
+      default: "-",
+      description: "Optional badge label displayed alongside the heading title.",
+    },
+    {
+      prop: "badgeVariant",
+      type: '"default" | "secondary" | "outline" | "destructive"',
+      default: '"outline"',
+      description: "Color style variant for the badge component.",
+    },
+    {
+      prop: "description",
+      type: "string",
+      default: "-",
+      description: "Optional descriptive summary or subtitle rendered beneath the heading.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes applied to the root container wrapper.",
+    },
+  ]}
+/>
+

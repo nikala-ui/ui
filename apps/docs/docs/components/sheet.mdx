@@ -1,0 +1,337 @@
+---
+title: Sheet / Drawer
+description: Extends the dialog component to display content that slides in from any screen edge.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetFooter,
+  SheetTitle,
+  SheetDescription,
+  SheetClose,
+} from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export const ControlledSheetPreview = () => {
+  const [open, setOpen] = createSignal(false);
+  return (
+    <div class="flex flex-col items-center gap-3">
+      <Sheet open={open()} onOpenChange={setOpen}>
+        <SheetTrigger as={Button}>
+          Open Controlled Sheet
+        </SheetTrigger>
+        <SheetContent side="right">
+          <SheetHeader>
+            <SheetTitle>Notification Settings</SheetTitle>
+            <SheetDescription>Manage your channel preferences and alerts.</SheetDescription>
+          </SheetHeader>
+          <div class="py-4 space-y-3">
+            <p class="text-xs text-muted-foreground">
+              Controlled sheets synchronize open state with reactive SolidJS signals.
+            </p>
+          </div>
+          <SheetFooter>
+            <Button onClick={() => setOpen(false)}>Done</Button>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
+      <p class="text-xs text-muted-foreground">
+        Current state: <span class="font-mono font-medium text-foreground">{open() ? "Open" : "Closed"}</span>
+      </p>
+    </div>
+  );
+};
+
+<ComponentViewer
+  name="sheet"
+  title="Sheet / Drawer"
+  command="bunx @nikala-ui/cli add sheet"
+  lang="tsx"
+  code={`<Sheet>
+  <SheetTrigger as={Button} variant="secondary">
+    Open Right Sheet
+  </SheetTrigger>
+  <SheetContent side="right">
+    <SheetHeader>
+      <SheetTitle>Edit Profile</SheetTitle>
+      <SheetDescription>
+        Make changes to your profile here. Click save when you're done.
+      </SheetDescription>
+    </SheetHeader>
+    <div class="space-y-4 py-4">
+      <div class="space-y-2">
+        <Label for="sheet-name">Name</Label>
+        <Input id="sheet-name" value="Niko Pirosmani" />
+      </div>
+      <div class="space-y-2">
+        <Label for="sheet-username">Username</Label>
+        <Input id="sheet-username" value="@pirosmani" />
+      </div>
+    </div>
+    <SheetFooter>
+      <SheetClose as={Button} variant="secondary">Cancel</SheetClose>
+      <Button>Save changes</Button>
+    </SheetFooter>
+  </SheetContent>
+</Sheet>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <Sheet>
+      <SheetTrigger as={Button} variant="secondary">
+        Open Right Sheet
+      </SheetTrigger>
+      <SheetContent side="right">
+        <SheetHeader>
+          <SheetTitle>Edit Profile</SheetTitle>
+          <SheetDescription>
+            Make changes to your profile here. Click save when you're done.
+          </SheetDescription>
+        </SheetHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label for="sheet-name">Name</Label>
+            <Input id="sheet-name" value="Niko Pirosmani" />
+          </div>
+          <div class="space-y-2">
+            <Label for="sheet-username">Username</Label>
+            <Input id="sheet-username" value="@pirosmani" />
+          </div>
+        </div>
+        <SheetFooter>
+          <SheetClose as={Button} variant="secondary">Cancel</SheetClose>
+          <Button>Save changes</Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetFooter,
+  SheetTitle,
+  SheetDescription,
+  SheetClose,
+} from "@/components/ui/sheet";
+```
+
+## Examples
+
+### Slide Directions
+
+Configure `side="top" | "bottom" | "left" | "right"` to specify the screen edge from which the sheet slides out.
+
+<ComponentViewer
+  name="sheet-sides"
+  title="Slide Directions"
+  lang="tsx"
+  code={`<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-md">
+  <Sheet>
+    <SheetTrigger as={Button} variant="outline" class="w-full">Top</SheetTrigger>
+    <SheetContent side="top" class="h-1/2">
+      <SheetHeader>
+        <SheetTitle>Top Sheet</SheetTitle>
+        <SheetDescription>Slides down from the top edge.</SheetDescription>
+      </SheetHeader>
+    </SheetContent>
+  </Sheet>
+
+  <Sheet>
+    <SheetTrigger as={Button} variant="outline" class="w-full">Bottom</SheetTrigger>
+    <SheetContent side="bottom" class="h-1/2">
+      <SheetHeader>
+        <SheetTitle>Bottom Sheet</SheetTitle>
+        <SheetDescription>Slides up from the bottom edge.</SheetDescription>
+      </SheetHeader>
+    </SheetContent>
+  </Sheet>
+
+  <Sheet>
+    <SheetTrigger as={Button} variant="outline" class="w-full">Left</SheetTrigger>
+    <SheetContent side="left">
+      <SheetHeader>
+        <SheetTitle>Left Navigation</SheetTitle>
+        <SheetDescription>Slides in from the left edge.</SheetDescription>
+      </SheetHeader>
+    </SheetContent>
+  </Sheet>
+
+  <Sheet>
+    <SheetTrigger as={Button} variant="outline" class="w-full">Right</SheetTrigger>
+    <SheetContent side="right">
+      <SheetHeader>
+        <SheetTitle>Right Drawer</SheetTitle>
+        <SheetDescription>Slides in from the right edge.</SheetDescription>
+      </SheetHeader>
+    </SheetContent>
+  </Sheet>
+</div>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-md">
+      <Sheet>
+        <SheetTrigger as={Button} variant="outline" class="w-full">Top</SheetTrigger>
+        <SheetContent side="top" class="h-1/2">
+          <SheetHeader>
+            <SheetTitle>Top Sheet</SheetTitle>
+            <SheetDescription>Slides down from the top edge.</SheetDescription>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
+
+      <Sheet>
+        <SheetTrigger as={Button} variant="outline" class="w-full">Bottom</SheetTrigger>
+        <SheetContent side="bottom" class="h-1/2">
+          <SheetHeader>
+            <SheetTitle>Bottom Sheet</SheetTitle>
+            <SheetDescription>Slides up from the bottom edge.</SheetDescription>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
+
+      <Sheet>
+        <SheetTrigger as={Button} variant="outline" class="w-full">Left</SheetTrigger>
+        <SheetContent side="left">
+          <SheetHeader>
+            <SheetTitle>Left Navigation</SheetTitle>
+            <SheetDescription>Slides in from the left edge.</SheetDescription>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
+
+      <Sheet>
+        <SheetTrigger as={Button} variant="outline" class="w-full">Right</SheetTrigger>
+        <SheetContent side="right">
+          <SheetHeader>
+            <SheetTitle>Right Drawer</SheetTitle>
+            <SheetDescription>Slides in from the right edge.</SheetDescription>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Controlled State
+
+Control the open and closed visibility of the sheet using an external SolidJS signal.
+
+<ComponentViewer
+  name="sheet-controlled"
+  title="Controlled State"
+  lang="tsx"
+  code={`const [open, setOpen] = createSignal(false);
+
+<div class="flex flex-col items-center gap-3">
+  <Sheet open={open()} onOpenChange={setOpen}>
+    <SheetTrigger as={Button}>
+      Open Controlled Sheet
+    </SheetTrigger>
+    <SheetContent side="right">
+      <SheetHeader>
+        <SheetTitle>Notification Settings</SheetTitle>
+        <SheetDescription>Manage your channel preferences and alerts.</SheetDescription>
+      </SheetHeader>
+      <div class="py-4 space-y-3">
+        <p class="text-xs text-muted-foreground">
+          Controlled sheets synchronize open state with reactive SolidJS signals.
+        </p>
+      </div>
+      <SheetFooter>
+        <Button onClick={() => setOpen(false)}>Done</Button>
+      </SheetFooter>
+    </SheetContent>
+  </Sheet>
+  <p class="text-xs text-muted-foreground">
+    Current state: <span class="font-mono font-medium text-foreground">{open() ? "Open" : "Closed"}</span>
+  </p>
+</div>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <ControlledSheetPreview />
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Sheet Props"
+  items={[
+    {
+      prop: "open",
+      type: "boolean",
+      default: "-",
+      description: "Controlled open state of the sheet drawer.",
+    },
+    {
+      prop: "defaultOpen",
+      type: "boolean",
+      default: "false",
+      description: "Initial open state for uncontrolled component usage.",
+    },
+    {
+      prop: "onOpenChange",
+      type: "(open: boolean) => void",
+      default: "-",
+      description: "Callback invoked when the sheet open state transitions.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="SheetContent Props"
+  items={[
+    {
+      prop: "side",
+      type: '"top" | "bottom" | "left" | "right"',
+      default: '"right"',
+      description: "Screen edge from which the drawer panel slides into view.",
+    },
+    {
+      prop: "showCloseButton",
+      type: "boolean",
+      default: "true",
+      description: "Renders or hides the top-corner X close button.",
+    },
+    {
+      prop: "closeOnOutsideClick",
+      type: "boolean",
+      default: "true",
+      description: "Whether clicking outside the drawer content on the backdrop overlay closes the sheet.",
+    },
+    {
+      prop: "blur",
+      type: "boolean",
+      default: "true",
+      description: "Applies background backdrop blur to the overlay layer.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the drawer content panel.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Content elements rendered inside the scrollable drawer body.",
+    },
+  ]}
+/>
+

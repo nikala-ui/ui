@@ -1,0 +1,234 @@
+---
+title: Marker
+description: System chat events, date dividers, and live typing indicator badges for chat interfaces.
+addedAt: 2026-09-12
+---
+
+import { Marker, MarkerContent, MarkerDate, MarkerTyping } from "@/components/ui/marker";
+import { CheckCircle2, UserPlus, Lock } from "lucide-solid";
+
+<ComponentViewer
+  name="marker"
+  title="Marker"
+  command="bunx @nikala-ui/cli add marker"
+  lang="tsx"
+  code={`<div class="flex flex-col gap-4 w-full max-w-sm">
+  <MarkerDate date="Today, 3:45 PM" />
+  <Marker role="status">
+    <MarkerContent>
+      <span>🚀 Release v1.3.0 deployed to edge servers</span>
+    </MarkerContent>
+  </Marker>
+  <Marker role="status">
+    <MarkerTyping name="Nikala Bot" />
+  </Marker>
+</div>`}
+>
+  <div class="flex flex-col gap-4 w-full max-w-sm">
+    <MarkerDate date="Today, 3:45 PM" />
+    <Marker role="status">
+      <MarkerContent>
+        <span>🚀 Release v1.3.0 deployed to edge servers</span>
+      </MarkerContent>
+    </Marker>
+    <Marker role="status">
+      <MarkerTyping name="Nikala Bot" />
+    </Marker>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  Marker,
+  MarkerContent,
+  MarkerDate,
+  MarkerTyping,
+} from "@/components/ui/marker";
+```
+
+## Examples
+
+### Typing Indicators
+
+Display live typing animations with optional sender labels.
+
+<ComponentViewer
+  name="marker-typing"
+  title="Typing indicators"
+  lang="tsx"
+  code={`<div class="flex flex-col gap-3 w-full max-w-xs">
+  <MarkerTyping name="Giorgi" />
+  <MarkerTyping name="Nikala Assistant" />
+  <MarkerTyping />
+</div>`}
+>
+  <div class="flex flex-col gap-3 w-full max-w-xs">
+    <MarkerTyping name="Giorgi" />
+    <MarkerTyping name="Nikala Assistant" />
+    <MarkerTyping />
+  </div>
+</ComponentViewer>
+
+### System Chat Events
+
+Render centered event badges for system notices, alerts, and user activity.
+
+<ComponentViewer
+  name="marker-system-events"
+  title="System chat events"
+  lang="tsx"
+  code={`<div class="flex flex-col gap-3 w-full max-w-sm">
+  <Marker>
+    <MarkerContent class="gap-1.5">
+      <UserPlus class="size-3.5 text-primary" />
+      <span>Niko Pirosmani joined the workspace</span>
+    </MarkerContent>
+  </Marker>
+  <Marker>
+    <MarkerContent class="gap-1.5">
+      <CheckCircle2 class="size-3.5 text-emerald-500" />
+      <span>Deployment v1.3.0 succeeded</span>
+    </MarkerContent>
+  </Marker>
+  <Marker>
+    <MarkerContent class="gap-1.5">
+      <Lock class="size-3.5 text-muted-foreground" />
+      <span>Messages are end-to-end encrypted</span>
+    </MarkerContent>
+  </Marker>
+</div>`}
+>
+  <div class="flex flex-col gap-3 w-full max-w-sm">
+    <Marker>
+      <MarkerContent class="gap-1.5">
+        <UserPlus class="size-3.5 text-primary" />
+        <span>Niko Pirosmani joined the workspace</span>
+      </MarkerContent>
+    </Marker>
+    <Marker>
+      <MarkerContent class="gap-1.5">
+        <CheckCircle2 class="size-3.5 text-emerald-500" />
+        <span>Deployment v1.3.0 succeeded</span>
+      </MarkerContent>
+    </Marker>
+    <Marker>
+      <MarkerContent class="gap-1.5">
+        <Lock class="size-3.5 text-muted-foreground" />
+        <span>Messages are end-to-end encrypted</span>
+      </MarkerContent>
+    </Marker>
+  </div>
+</ComponentViewer>
+
+### Date Dividers
+
+Horizontal dividers with centered timestamps for chat logs and event timelines.
+
+<ComponentViewer
+  name="marker-date-dividers"
+  title="Date dividers"
+  lang="tsx"
+  code={`<div class="flex flex-col gap-4 w-full max-w-sm">
+  <MarkerDate date="Yesterday" />
+  <MarkerDate date="Today, 10:30 AM" />
+  <MarkerDate date="Just now" />
+</div>`}
+>
+  <div class="flex flex-col gap-4 w-full max-w-sm">
+    <MarkerDate date="Yesterday" />
+    <MarkerDate date="Today, 10:30 AM" />
+    <MarkerDate date="Just now" />
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+### Marker
+
+<ApiTable
+  title="Marker"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the marker container.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Content rendered inside the marker wrapper.",
+    },
+  ]}
+/>
+
+### MarkerContent
+
+<ApiTable
+  title="MarkerContent"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the event badge.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Event text, status message, or leading icon.",
+    },
+  ]}
+/>
+
+### MarkerDate
+
+<ApiTable
+  title="MarkerDate"
+  items={[
+    {
+      prop: "date",
+      type: "string",
+      default: "-",
+      description: "The formatted date string to display inside the horizontal divider.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the date divider wrapper.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Custom content inside the date badge (overrides date prop).",
+    },
+  ]}
+/>
+
+### MarkerTyping
+
+<ApiTable
+  title="MarkerTyping"
+  items={[
+    {
+      prop: "name",
+      type: "string",
+      default: "-",
+      description: 'Optional name of the user or agent typing (e.g. "Giorgi").',
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the typing indicator container.",
+    },
+  ]}
+/>

@@ -1,0 +1,408 @@
+---
+title: Review Card
+description: A versatile, structured card component for customer testimonials, product ratings, verified buyer badges, and social proof.
+addedAt: 2026-09-12
+---
+
+import {
+  ReviewCard,
+  ReviewHeader,
+  ReviewProfile,
+  ReviewAvatar,
+  ReviewAuthor,
+  ReviewRating,
+  ReviewBody,
+  ReviewFooter,
+} from "@/components/ui/review-card";
+
+<ComponentViewer
+  name="review-card"
+  title="Review Card"
+  command="bunx @nikala-ui/cli add review-card"
+  lang="tsx"
+  code={`<ReviewCard variant="default" class="max-w-md w-full">
+  <ReviewHeader>
+    <ReviewProfile>
+      <ReviewAvatar
+        src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"
+        alt="Alex River"
+      />
+      <ReviewAuthor
+        name="Alex River"
+        role="Staff Engineer at Vercel"
+        verified
+      />
+    </ReviewProfile>
+    <ReviewRating value={5} />
+  </ReviewHeader>
+  <ReviewBody>
+    "Nikala UI + SolidJS is the fastest developer experience I have ever had. Fine-grained reactivity just works out of the box."
+  </ReviewBody>
+  <ReviewFooter>
+    <span class="font-medium text-foreground/80">Verified Buyer</span>
+    <span>2 days ago</span>
+  </ReviewFooter>
+</ReviewCard>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <ReviewCard variant="default" class="max-w-md w-full">
+      <ReviewHeader>
+        <ReviewProfile>
+          <ReviewAvatar
+            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"
+            alt="Alex River"
+          />
+          <ReviewAuthor
+            name="Alex River"
+            role="Staff Engineer at Vercel"
+            verified
+          />
+        </ReviewProfile>
+        <ReviewRating value={5} />
+      </ReviewHeader>
+      <ReviewBody>
+        "Nikala UI + SolidJS is the fastest developer experience I have ever had. Fine-grained reactivity just works out of the box."
+      </ReviewBody>
+      <ReviewFooter>
+        <span class="font-medium text-foreground/80">Verified Buyer</span>
+        <span>2 days ago</span>
+      </ReviewFooter>
+    </ReviewCard>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  ReviewCard,
+  ReviewHeader,
+  ReviewProfile,
+  ReviewAvatar,
+  ReviewAuthor,
+  ReviewRating,
+  ReviewBody,
+  ReviewFooter,
+} from "@/components/ui/review-card";
+```
+
+## Examples
+
+### Style Variants
+
+Choose between `default`, `flat`, and `bordered` presentations to match your application's design system.
+
+<ComponentViewer
+  name="review-card-variants"
+  title="Style Variants"
+  lang="tsx"
+  code={`<div class="@container w-full">
+  <div class="grid grid-cols-1 @xl:grid-cols-3 gap-4 w-full">
+    <ReviewCard variant="default">
+      <ReviewHeader>
+        <ReviewProfile>
+          <ReviewAvatar fallback="AR" />
+          <ReviewAuthor name="Alex River" username="@alexriver" verified />
+        </ReviewProfile>
+        <ReviewRating value={5} />
+      </ReviewHeader>
+      <ReviewBody>Default card variant with subtle shadow and border.</ReviewBody>
+    </ReviewCard>
+
+    <ReviewCard variant="flat">
+      <ReviewHeader>
+        <ReviewProfile>
+          <ReviewAvatar fallback="SC" />
+          <ReviewAuthor name="Sarah Chen" username="@sarahc" verified />
+        </ReviewProfile>
+        <ReviewRating value={5} />
+      </ReviewHeader>
+      <ReviewBody>Flat variant with muted background and no outer border.</ReviewBody>
+    </ReviewCard>
+
+    <ReviewCard variant="bordered">
+      <ReviewHeader>
+        <ReviewProfile>
+          <ReviewAvatar fallback="DK" />
+          <ReviewAuthor name="Davit K." username="@davit" verified />
+        </ReviewProfile>
+        <ReviewRating value={5} />
+      </ReviewHeader>
+      <ReviewBody>Bordered variant with high contrast border width.</ReviewBody>
+    </ReviewCard>
+  </div>
+</div>`}
+>
+  <div class="@container flex items-center justify-center p-3 sm:p-6 w-full">
+    <div class="grid grid-cols-1 @xl:grid-cols-3 gap-4 w-full">
+      <ReviewCard variant="default">
+        <ReviewHeader>
+          <ReviewProfile>
+            <ReviewAvatar fallback="AR" />
+            <ReviewAuthor name="Alex River" username="@alexriver" verified />
+          </ReviewProfile>
+          <ReviewRating value={5} />
+        </ReviewHeader>
+        <ReviewBody>Default card variant with subtle shadow and border.</ReviewBody>
+      </ReviewCard>
+
+      <ReviewCard variant="flat">
+        <ReviewHeader>
+          <ReviewProfile>
+            <ReviewAvatar fallback="SC" />
+            <ReviewAuthor name="Sarah Chen" username="@sarahc" verified />
+          </ReviewProfile>
+          <ReviewRating value={5} />
+        </ReviewHeader>
+        <ReviewBody>Flat variant with muted background and no outer border.</ReviewBody>
+      </ReviewCard>
+
+      <ReviewCard variant="bordered">
+        <ReviewHeader>
+          <ReviewProfile>
+            <ReviewAvatar fallback="DK" />
+            <ReviewAuthor name="Davit K." username="@davit" verified />
+          </ReviewProfile>
+          <ReviewRating value={5} />
+        </ReviewHeader>
+        <ReviewBody>Bordered variant with high contrast border width.</ReviewBody>
+      </ReviewCard>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Glassmorphic Variant
+
+Use `variant="glass"` with a frosted backdrop blur effect over colorful or ambient backgrounds.
+
+<ComponentViewer
+  name="review-card-glass"
+  title="Glassmorphic Variant"
+  lang="tsx"
+  code={`<div class="relative p-4 sm:p-6 rounded-lg bg-gradient-to-br from-primary/15 via-background to-accent/20 flex items-center justify-center w-full">
+  <ReviewCard variant="glass" class="max-w-md w-full">
+    <ReviewHeader>
+      <ReviewProfile>
+        <ReviewAvatar fallback="ER" />
+        <ReviewAuthor name="Elena Rostova" role="Design Lead" verified />
+      </ReviewProfile>
+      <ReviewRating value={5} />
+    </ReviewHeader>
+    <ReviewBody>
+      "The glassmorphic styling blends seamlessly with ambient gradients and dark mode themes."
+    </ReviewBody>
+    <ReviewFooter>
+      <span>Product Hunt Review</span>
+      <span>Yesterday</span>
+    </ReviewFooter>
+  </ReviewCard>
+</div>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <div class="relative p-4 sm:p-6 rounded-lg bg-gradient-to-br from-primary/15 via-background to-accent/20 flex items-center justify-center w-full">
+      <ReviewCard variant="glass" class="max-w-md w-full">
+        <ReviewHeader>
+          <ReviewProfile>
+            <ReviewAvatar fallback="ER" />
+            <ReviewAuthor name="Elena Rostova" role="Design Lead" verified />
+          </ReviewProfile>
+          <ReviewRating value={5} />
+        </ReviewHeader>
+        <ReviewBody>
+          "The glassmorphic styling blends seamlessly with ambient gradients and dark mode themes."
+        </ReviewBody>
+        <ReviewFooter>
+          <span>Product Hunt Review</span>
+          <span>Yesterday</span>
+        </ReviewFooter>
+      </ReviewCard>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Minimal Without Avatar
+
+Create concise, text-focused reviews by combining `ReviewAuthor` and `ReviewRating` without an avatar.
+
+<ComponentViewer
+  name="review-card-minimal"
+  title="Minimal Without Avatar"
+  lang="tsx"
+  code={`<ReviewCard variant="default" class="max-w-md w-full">
+  <ReviewHeader>
+    <ReviewAuthor name="Verified Customer" role="Enterprise License" verified />
+    <ReviewRating value={5} />
+  </ReviewHeader>
+  <ReviewBody>
+    "Remarkable performance improvement after migrating our dashboard to SolidJS. Bundle size dropped by 60%."
+  </ReviewBody>
+  <ReviewFooter>
+    <span>G2 Crowd</span>
+    <span>3 weeks ago</span>
+  </ReviewFooter>
+</ReviewCard>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <ReviewCard variant="default" class="max-w-md w-full">
+      <ReviewHeader>
+        <ReviewAuthor name="Verified Customer" role="Enterprise License" verified />
+        <ReviewRating value={5} />
+      </ReviewHeader>
+      <ReviewBody>
+        "Remarkable performance improvement after migrating our dashboard to SolidJS. Bundle size dropped by 60%."
+      </ReviewBody>
+      <ReviewFooter>
+        <span>G2 Crowd</span>
+        <span>3 weeks ago</span>
+      </ReviewFooter>
+    </ReviewCard>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="ReviewCard Props"
+  items={[
+    {
+      prop: "variant",
+      type: '"default" | "bordered" | "flat" | "glass"',
+      default: '"default"',
+      description: "Visual appearance style variant for the container card.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the root card element.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="ReviewAuthor Props"
+  items={[
+    {
+      prop: "name",
+      type: "string",
+      default: "-",
+      description: "Reviewer full name or display name.",
+    },
+    {
+      prop: "username",
+      type: "string",
+      default: "-",
+      description: "Reviewer username or handle (e.g. @username).",
+    },
+    {
+      prop: "role",
+      type: "string",
+      default: "-",
+      description: "Reviewer job title, organization, or qualification.",
+    },
+    {
+      prop: "verified",
+      type: "boolean",
+      default: "false",
+      description: "Displays a verified checkmark icon next to the reviewer name.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the author text container.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="ReviewAvatar Props"
+  items={[
+    {
+      prop: "src",
+      type: "string",
+      default: "-",
+      description: "Image URL for the reviewer's profile picture.",
+    },
+    {
+      prop: "alt",
+      type: "string",
+      default: '"Reviewer Avatar"',
+      description: "Accessible alternative text for the avatar image.",
+    },
+    {
+      prop: "fallback",
+      type: "string",
+      default: "-",
+      description: "Initials text displayed when image fails to load or is not provided.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the avatar container.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="ReviewRating Props"
+  items={[
+    {
+      prop: "value",
+      type: "number",
+      default: "5",
+      description: "Active filled star rating value (1-5).",
+    },
+    {
+      prop: "max",
+      type: "number",
+      default: "5",
+      description: "Maximum star count displayed.",
+    },
+    {
+      prop: "size",
+      type: '"sm" | "default" | "lg"',
+      default: '"sm"',
+      description: "Dimensions and spacing of the star elements.",
+    },
+    {
+      prop: "readOnly",
+      type: "boolean",
+      default: "true",
+      description: "Whether the rating display is static and non-interactive.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the rating component wrapper.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="ReviewBody Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the review quote paragraph.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="ReviewFooter Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the bottom metadata row container.",
+    },
+  ]}
+/>

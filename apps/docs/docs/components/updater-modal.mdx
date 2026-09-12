@@ -1,0 +1,300 @@
+---
+title: Updater Modal
+description: Automated application update dialog for Tauri v2 with release notes preview, download progress bar, and relaunch actions.
+addedAt: 2026-09-12
+---
+
+import { createSignal, Show } from "solid-js";
+import {
+  UpdaterModal,
+  UpdaterHeader,
+  UpdaterReleaseNotes,
+  UpdaterProgressBar,
+} from "@/components/ui/updater-modal";
+import { createAppUpdater } from "@/hooks/create-app-updater";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Callout } from "@/components/ui/callout";
+import {
+  Package,
+  Sparkles,
+  RefreshCw,
+  CheckCircle2,
+} from "lucide-solid";
+
+A complete, drop-in application auto-updater dialog for Tauri v2 desktop applications. Displays release notes, real-time download progress, cryptographic signature verification, and one-click relaunch actions.
+
+<Callout variant="warning" title="Desktop / Tauri Component Only">
+  This component is designed exclusively for **Tauri v2 and frameless desktop applications**. It is **not intended for standard web websites**, as it integrates with the native Tauri v2 updater plugin (<code>tauri-plugin-updater</code>) and OS process relauncher (<code>tauri-plugin-process</code>).
+</Callout>
+
+export function UpdaterModalHeroDemo() {
+  const [isOpen, setIsOpen] = createSignal(false);
+
+  const updater = createAppUpdater({
+    currentVersion: "v1.0.0",
+  });
+
+  const handleSimulateUpdate = () => {
+    updater.simulateUpdate({
+      version: "v1.2.0",
+      date: "2026-08-31",
+      body: "### What's New in Nikala Studio v1.2.0\n\n- Added native Window Titlebar tabs with drag region\n- Enhanced Tauri v2 capability security configuration\n- Optimized SolidJS signal reactivity and memory overhead\n- Fixed titlebar maximize layout jitter on Windows 11",
+    });
+    setIsOpen(true);
+  };
+
+  const handleCheckUpdate = async () => {
+    await updater.checkForUpdates();
+    setIsOpen(true);
+  };
+
+  return (
+    <div class="w-full space-y-4">
+      {/* Interactive Controls Card */}
+      <div class="rounded-xl border border-border bg-card p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 font-semibold text-foreground text-sm">
+              <Package class="size-4 text-primary" />
+              <span>Current App Version: <code class="font-mono text-primary font-bold">v1.0.0</code></span>
+            </div>
+            <p class="text-xs text-muted-foreground">
+              Trigger a simulated update lifecycle or query the update endpoint.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleCheckUpdate}
+              class="gap-1.5 cursor-pointer text-xs"
+            >
+              <RefreshCw class="size-3.5" />
+              <span>Check for Updates</span>
+            </Button>
+
+            <Button
+              variant="default"
+              size="sm"
+              onClick={handleSimulateUpdate}
+              class="gap-1.5 cursor-pointer text-xs"
+            >
+              <Sparkles class="size-3.5" />
+              <span>Simulate Update (v1.2.0)</span>
+            </Button>
+          </div>
+        </div>
+
+        {/* Current Lifecycle Status Banner */}
+        <div class="p-3.5 rounded-lg bg-muted/40 border border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-muted-foreground">Updater Status:</span>
+            <Badge variant="secondary" class="font-mono uppercase text-[10px]">
+              {updater.status()}
+            </Badge>
+          </div>
+          <Show when={updater.status() === "downloaded"}>
+            <span class="text-primary font-medium flex items-center gap-1">
+              <CheckCircle2 class="size-3.5" />
+              <span>Update ready to relaunch</span>
+            </span>
+          </Show>
+        </div>
+      </div>
+
+      {/* Render Active Modal */}
+      <UpdaterModal
+        open={isOpen()}
+        onOpenChange={setIsOpen}
+        updater={updater}
+        appName="Nikala Studio"
+      />
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="updater-modal"
+  title="Updater Modal (Live Simulator)"
+  command="bunx @nikala-ui/cli add updater-modal"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import { UpdaterModal } from "@/components/ui/updater-modal";
+import { createAppUpdater } from "@/hooks/create-app-updater";
+import { Button } from "@/components/ui/button";
+
+export default function DesktopApp() {
+  const [isOpen, setIsOpen] = createSignal(false);
+
+  const updater = createAppUpdater({
+    autoCheck: true,
+    currentVersion: "v1.0.0",
+    onUpdateAvailable: (info) => {
+      setIsOpen(true);
+    },
+  });
+
+  return (
+    <div class="p-4">
+      <Button
+        variant="default"
+        onClick={() => updater.checkForUpdates()}
+      >
+        Check for Updates
+      </Button>
+
+      <UpdaterModal
+        open={isOpen()}
+        onOpenChange={setIsOpen}
+        updater={updater}
+        appName="Nikala Studio"
+      />
+    </div>
+  );
+}`}
+>
+  <UpdaterModalHeroDemo />
+</ComponentViewer>
+
+## Usage
+
+Import the modal component and reactive updater primitive into your SolidJS desktop application:
+
+```tsx
+import { UpdaterModal } from "@/components/ui/updater-modal";
+import { createAppUpdater } from "@/hooks/create-app-updater";
+```
+
+## Tauri v2 Configuration
+
+To enable auto-updates in Tauri v2, install and configure the official updater plugins:
+
+### 1. Install Tauri Plugins
+
+Run the cargo command inside your `src-tauri` directory:
+
+```bash
+cargo add tauri-plugin-updater tauri-plugin-process
+```
+
+### 2. Register Plugins in Rust
+
+Register the plugins in `src-tauri/src/lib.rs`:
+
+```rust
+tauri::Builder::default()
+    .plugin(tauri_plugin_updater::Builder::new().build())
+    .plugin(tauri_plugin_process::init())
+    .run(tauri::generate_context!())
+    .expect("error running app");
+```
+
+### 3. Configure Endpoints & Public Key
+
+Add update endpoints and your Minisign public key in `src-tauri/tauri.conf.json`:
+
+```json
+{
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk...",
+      "endpoints": [
+        "https://releases.myapp.com/{{target}}/{{current_version}}"
+      ]
+    }
+  }
+}
+```
+
+## API Reference
+
+### UpdaterModal
+
+<ApiTable
+  title="UpdaterModal"
+  items={[
+    {
+      prop: "open",
+      type: "boolean",
+      description: "Controlled boolean open state of the modal dialog.",
+    },
+    {
+      prop: "onOpenChange",
+      type: "(open: boolean) => void",
+      description: "Callback invoked when modal visibility state changes.",
+    },
+    {
+      prop: "updater",
+      type: "CreateAppUpdaterReturn",
+      description: "Reactive updater instance returned from createAppUpdater().",
+    },
+    {
+      prop: "appName",
+      type: "string",
+      default: '"Nikala Desktop"',
+      description: "Application name displayed in the dialog title and descriptions.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the dialog content container.",
+    },
+  ]}
+/>
+
+### UpdaterHeader
+
+<ApiTable
+  title="UpdaterHeader"
+  items={[
+    {
+      prop: "appName",
+      type: "string",
+      description: "Application name displayed in header descriptions.",
+    },
+    {
+      prop: "status",
+      type: "string",
+      description: "Current updater lifecycle status ('idle', 'checking', 'available', 'downloading', 'downloaded', 'error').",
+    },
+    {
+      prop: "info",
+      type: "UpdateManifestInfo | null",
+      description: "Update metadata object containing version, currentVersion, and release date.",
+    },
+  ]}
+/>
+
+### UpdaterReleaseNotes
+
+<ApiTable
+  title="UpdaterReleaseNotes"
+  items={[
+    {
+      prop: "body",
+      type: "string",
+      description: "Markdown release notes text content.",
+    },
+    {
+      prop: "date",
+      type: "string",
+      description: "Release publication date string.",
+    },
+  ]}
+/>
+
+### UpdaterProgressBar
+
+<ApiTable
+  title="UpdaterProgressBar"
+  items={[
+    {
+      prop: "progress",
+      type: "UpdateProgressInfo",
+      description: "Progress data object containing downloaded bytes, total bytes, and percentage.",
+    },
+  ]}
+/>
+

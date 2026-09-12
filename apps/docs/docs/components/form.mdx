@@ -1,0 +1,386 @@
+---
+title: Form
+description: A semantic form layout wrapper designed to work with the createForm hook.
+addedAt: 2026-09-12
+---
+
+import { createSignal, Show } from "solid-js";
+import { Form } from "@/components/ui/form";
+import { Field, FieldLabel, FieldDescription } from "@/components/ui/field";
+import { FormMessage } from "@/components/ui/form-message";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { createForm } from "@/hooks/create-form";
+
+<ComponentViewer
+  name="form"
+  title="Form"
+  command="bunx @nikala-ui/cli add form"
+  lang="tsx"
+  code={`import { Form } from "@/components/ui/form";
+import { Field, FieldLabel, FieldDescription } from "@/components/ui/field";
+import { FormMessage } from "@/components/ui/form-message";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { createForm } from "@/hooks/create-form";
+import { createSignal, Show } from "solid-js";
+
+export default function FormDemo() {
+  const [submitted, setSubmitted] = createSignal(false);
+
+  const form = createForm({
+    initialValues: { email: "" },
+    validate: (values) => {
+      if (!values.email.trim()) return { email: "Email address is required." };
+      if (!values.email.includes("@")) return { email: "Enter a valid email address." };
+      return {};
+    },
+    onSubmit: async () => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      setSubmitted(true);
+    },
+  });
+
+  return (
+    <div class="w-full max-w-sm">
+      <Form onSubmit={form.handleSubmit} loading={form.isSubmitting()} class="rounded-lg border border-border bg-card p-5">
+        <Field>
+          <FieldLabel for="form-email">Email address</FieldLabel>
+          <Input
+            id="form-email"
+            type="email"
+            value={form.values().email}
+            onInput={form.handleChange("email")}
+            onBlur={form.handleBlur("email")}
+            placeholder="nikala@pirosmani.ge"
+          />
+          <FieldDescription>We will only use this for account notifications.</FieldDescription>
+          <FormMessage form={form} name="email" />
+        </Field>
+        <div class="flex items-center gap-2">
+          <Button type="submit" disabled={form.isSubmitting()}>
+            {form.isSubmitting() ? "Saving..." : "Save email"}
+          </Button>
+          <Button type="button" variant="outline" onClick={() => { form.resetForm(); setSubmitted(false); }}>
+            Reset
+          </Button>
+        </div>
+        <Show when={submitted()}>
+          <p class="text-sm text-emerald-600 dark:text-emerald-400">Form submitted successfully.</p>
+        </Show>
+      </Form>
+    </div>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    {(() => {
+      const [submitted, setSubmitted] = createSignal(false);
+
+      const form = createForm({
+        initialValues: { email: "" },
+        validate: (values) => {
+          if (!values.email.trim()) return { email: "Email address is required." };
+          if (!values.email.includes("@")) return { email: "Enter a valid email address." };
+          return {};
+        },
+        onSubmit: async () => {
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          setSubmitted(true);
+        },
+      });
+
+      return (
+        <div class="w-full max-w-sm">
+          <Form onSubmit={form.handleSubmit} loading={form.isSubmitting()} class="rounded-lg border border-border bg-card p-5">
+            <Field>
+              <FieldLabel for="demo-email">Email address</FieldLabel>
+              <Input
+                id="demo-email"
+                type="email"
+                value={form.values().email}
+                onInput={form.handleChange("email")}
+                onBlur={form.handleBlur("email")}
+                placeholder="nikala@pirosmani.ge"
+              />
+              <FieldDescription>We will only use this for account notifications.</FieldDescription>
+              <FormMessage form={form} name="email" />
+            </Field>
+            <div class="flex items-center gap-2">
+              <Button type="submit" disabled={form.isSubmitting()}>
+                {form.isSubmitting() ? "Saving..." : "Save email"}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => { form.resetForm(); setSubmitted(false); }}>
+                Reset
+              </Button>
+            </div>
+            <Show when={submitted()}>
+              <p class="text-sm text-emerald-600 dark:text-emerald-400">Form submitted successfully.</p>
+            </Show>
+          </Form>
+        </div>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Form } from "@/components/ui/form";
+import { createForm } from "@/hooks/create-form";
+```
+
+## Examples
+
+### Login Form
+
+Compose multiple `Field` components for a standard authentication layout.
+
+<ComponentViewer
+  name="form-login"
+  title="Login form"
+  lang="tsx"
+  code={`<Form class="w-full max-w-sm rounded-lg border border-border bg-card p-5">
+  <Field>
+    <FieldLabel for="login-email">Email address</FieldLabel>
+    <Input id="login-email" type="email" placeholder="you@example.com" />
+  </Field>
+  <Field>
+    <FieldLabel for="login-password">Password</FieldLabel>
+    <Input id="login-password" type="password" placeholder="Your password" />
+  </Field>
+  <Button type="submit" class="w-full">Sign in</Button>
+</Form>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <Form class="w-full max-w-sm rounded-lg border border-border bg-card p-5">
+      <Field>
+        <FieldLabel for="login-email">Email address</FieldLabel>
+        <Input id="login-email" type="email" placeholder="you@example.com" />
+      </Field>
+      <Field>
+        <FieldLabel for="login-password">Password</FieldLabel>
+        <Input id="login-password" type="password" placeholder="Your password" />
+      </Field>
+      <Button type="submit" class="w-full">Sign in</Button>
+    </Form>
+  </div>
+</ComponentViewer>
+
+### Contact Form
+
+Pair the `Form` wrapper with larger multiline controls such as `Textarea` for inquiry or feedback forms.
+
+<ComponentViewer
+  name="form-contact"
+  title="Contact form"
+  lang="tsx"
+  code={`<Form class="w-full max-w-sm rounded-lg border border-border bg-card p-5">
+  <Field>
+    <FieldLabel for="contact-name">Name</FieldLabel>
+    <Input id="contact-name" placeholder="Niko Pirosmani" />
+  </Field>
+  <Field>
+    <FieldLabel for="contact-message">Message</FieldLabel>
+    <Textarea id="contact-message" placeholder="How can we help?" rows={3} />
+  </Field>
+  <Button type="submit">Send message</Button>
+</Form>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <Form class="w-full max-w-sm rounded-lg border border-border bg-card p-5">
+      <Field>
+        <FieldLabel for="contact-name">Name</FieldLabel>
+        <Input id="contact-name" placeholder="Niko Pirosmani" />
+      </Field>
+      <Field>
+        <FieldLabel for="contact-message">Message</FieldLabel>
+        <Textarea id="contact-message" placeholder="How can we help?" rows={3} />
+      </Field>
+      <Button type="submit">Send message</Button>
+    </Form>
+  </div>
+</ComponentViewer>
+
+### Dynamic Field Validation
+
+Demonstrates real-time reactive validation across multiple inputs using `createForm` and `FormMessage`.
+
+<ComponentViewer
+  name="form-validation"
+  title="Dynamic field validation"
+  lang="tsx"
+  code={`import { Form } from "@/components/ui/form";
+import { Field, FieldLabel, FieldDescription } from "@/components/ui/field";
+import { FormMessage } from "@/components/ui/form-message";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { createForm } from "@/hooks/create-form";
+
+export default function RegistrationForm() {
+  const form = createForm({
+    initialValues: { username: "", email: "" },
+    validate: (values) => {
+      const errors = {};
+      if (!values.username.trim()) errors.username = "Username is required.";
+      else if (values.username.length < 3) errors.username = "Must be at least 3 characters.";
+      if (!values.email.trim()) errors.email = "Email is required.";
+      else if (!values.email.includes("@")) errors.email = "Enter a valid email address.";
+      return errors;
+    },
+    onSubmit: async (values) => {
+      alert(JSON.stringify(values));
+    },
+  });
+
+  return (
+    <Form onSubmit={form.handleSubmit} class="w-full max-w-sm rounded-lg border border-border bg-card p-5">
+      <Field>
+        <FieldLabel for="reg-username">Username</FieldLabel>
+        <Input
+          id="reg-username"
+          value={form.values().username}
+          onInput={form.handleChange("username")}
+          onBlur={form.handleBlur("username")}
+          placeholder="niko"
+        />
+        <FormMessage form={form} name="username" />
+      </Field>
+      <Field>
+        <FieldLabel for="reg-email">Email</FieldLabel>
+        <Input
+          id="reg-email"
+          type="email"
+          value={form.values().email}
+          onInput={form.handleChange("email")}
+          onBlur={form.handleBlur("email")}
+          placeholder="nikala@pirosmani.ge"
+        />
+        <FormMessage form={form} name="email" />
+      </Field>
+      <Button type="submit" class="w-full">Create Account</Button>
+    </Form>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    {(() => {
+      const [registered, setRegistered] = createSignal(false);
+
+      const form = createForm({
+        initialValues: { username: "", email: "" },
+        validate: (values) => {
+          const errors = {};
+          if (!values.username.trim()) errors.username = "Username is required.";
+          else if (values.username.length < 3) errors.username = "Must be at least 3 characters.";
+          if (!values.email.trim()) errors.email = "Email is required.";
+          else if (!values.email.includes("@")) errors.email = "Enter a valid email address.";
+          return errors;
+        },
+        onSubmit: async () => {
+          setRegistered(true);
+        },
+      });
+
+      return (
+        <Form onSubmit={form.handleSubmit} class="w-full max-w-sm rounded-lg border border-border bg-card p-5">
+          <Field>
+            <FieldLabel for="reg-username-preview">Username</FieldLabel>
+            <Input
+              id="reg-username-preview"
+              value={form.values().username}
+              onInput={form.handleChange("username")}
+              onBlur={form.handleBlur("username")}
+              placeholder="niko"
+            />
+            <FormMessage form={form} name="username" />
+          </Field>
+          <Field>
+            <FieldLabel for="reg-email-preview">Email</FieldLabel>
+            <Input
+              id="reg-email-preview"
+              type="email"
+              value={form.values().email}
+              onInput={form.handleChange("email")}
+              onBlur={form.handleBlur("email")}
+              placeholder="nikala@pirosmani.ge"
+            />
+            <FormMessage form={form} name="email" />
+          </Field>
+          <Button type="submit" class="w-full">Create Account</Button>
+          <Show when={registered()}>
+            <p class="text-sm text-emerald-600 dark:text-emerald-400">Account created successfully!</p>
+          </Show>
+        </Form>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Form"
+  items={[
+    {
+      prop: "loading",
+      type: "boolean",
+      default: "false",
+      description: "Marks the form as busy with aria-busy while an async submission is running.",
+    },
+    {
+      prop: "onSubmit",
+      type: "JSX.EventHandlerUnion<HTMLFormElement, SubmitEvent>",
+      default: "-",
+      description: "Native submit handler, typically set to createForm(...).handleSubmit.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for layout and visual styling.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Form fields, controls, and submission buttons.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="FormMessage"
+  items={[
+    {
+      prop: "form",
+      type: "CreateFormReturn<T>",
+      default: "-",
+      description: "The createForm return object used to read errors and touched state.",
+    },
+    {
+      prop: "name",
+      type: "keyof T",
+      default: "-",
+      description: "The form field name whose validation message should be displayed.",
+    },
+    {
+      prop: "showUntouched",
+      type: "boolean",
+      default: "false",
+      description: "Displays the message before the field has been touched.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for error message styling.",
+    },
+  ]}
+/>

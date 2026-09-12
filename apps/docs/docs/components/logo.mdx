@@ -1,0 +1,132 @@
+---
+title: Logo
+description: Official Nikala UI logo component featuring dynamic theme accents and scalable vector graphics.
+addedAt: 2026-09-12
+---
+
+import { Logo } from "@/components/ui/logo";
+
+<ComponentViewer
+  name="logo"
+  title="Logo"
+  command="bunx @nikala-ui/cli add logo"
+  lang="tsx"
+  code={`<div class="flex items-center gap-3">
+  <Logo class="h-10 w-10" />
+  <div class="flex flex-col">
+    <span class="text-lg font-bold tracking-tight">Nikala UI</span>
+    <span class="text-xs text-muted-foreground">SolidJS + Tailwind CSS</span>
+  </div>
+</div>`}
+>
+  <div class="flex items-center gap-3">
+    <Logo class="h-10 w-10" />
+    <div class="flex flex-col">
+      <span class="text-lg font-bold tracking-tight">Nikala UI</span>
+      <span class="text-xs text-muted-foreground">SolidJS + Tailwind CSS</span>
+    </div>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Logo } from "@/components/ui/logo";
+```
+
+## Examples
+
+### Sizes
+
+Adjust dimensions with Tailwind sizing utility classes (`h-*`, `w-*`).
+
+<ComponentViewer
+  name="logo-sizes"
+  title="Logo sizes"
+  lang="tsx"
+  code={`<div class="flex items-center gap-6">
+  <Logo class="h-5 w-5" />
+  <Logo class="h-7 w-7" />
+  <Logo class="h-9 w-9" />
+  <Logo class="h-12 w-12" />
+</div>`}
+>
+  <div class="flex items-center gap-6">
+    <Logo class="h-5 w-5" />
+    <Logo class="h-7 w-7" />
+    <Logo class="h-9 w-9" />
+    <Logo class="h-12 w-12" />
+  </div>
+</ComponentViewer>
+
+### Brand Header Card
+
+Pair the logo with typography and badges for application headers.
+
+<ComponentViewer
+  name="logo-brand-card"
+  title="Logo brand card"
+  lang="tsx"
+  code={`<div class="flex items-center gap-3 rounded-lg border border-border bg-card p-4 max-w-sm">
+  <Logo class="h-8 w-8" />
+  <div class="flex flex-col">
+    <span class="text-sm font-semibold leading-none">Nikala UI</span>
+    <span class="text-xs text-muted-foreground mt-1">Honoring iconic Georgian painter Niko Pirosmani</span>
+  </div>
+</div>`}
+>
+  <div class="flex items-center gap-3 rounded-lg border border-border bg-card p-4 max-w-sm">
+    <Logo class="h-8 w-8" />
+    <div class="flex flex-col">
+      <span class="text-sm font-semibold leading-none">Nikala UI</span>
+      <span class="text-xs text-muted-foreground mt-1">Honoring iconic Georgian painter Niko Pirosmani</span>
+    </div>
+  </div>
+</ComponentViewer>
+
+### In Navigation Bar
+
+Embed the logo inside headers, toolbars, or navigation triggers.
+
+<ComponentViewer
+  name="logo-navbar"
+  title="Logo in navigation bar"
+  lang="tsx"
+  code={`<div class="flex items-center justify-between w-full max-w-md rounded-lg border border-border bg-card px-4 py-2.5 shadow-xs">
+  <div class="flex items-center gap-2.5">
+    <Logo class="h-6 w-6" />
+    <span class="text-sm font-semibold">nikala.dev</span>
+  </div>
+  <span class="rounded-md bg-muted px-2 py-0.5 text-xs font-mono text-muted-foreground">v0.5.0</span>
+</div>`}
+>
+  <div class="flex items-center justify-between w-full max-w-md rounded-lg border border-border bg-card px-4 py-2.5 shadow-xs">
+    <div class="flex items-center gap-2.5">
+      <Logo class="h-6 w-6" />
+      <span class="text-sm font-semibold">nikala.dev</span>
+    </div>
+    <span class="rounded-md bg-muted px-2 py-0.5 text-xs font-mono text-muted-foreground">v0.5.0</span>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Logo"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: '"h-7 w-7 shrink-0 select-none"',
+      description: "Additional CSS classes to control dimensions, sizing, and spacing.",
+    },
+    {
+      prop: "...rest",
+      type: "JSX.SvgSVGAttributes<SVGSVGElement>",
+      default: "-",
+      description: "All native SVG element attributes (aria-label, role, id, etc.).",
+    },
+  ]}
+/>

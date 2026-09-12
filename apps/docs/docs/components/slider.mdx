@@ -1,0 +1,535 @@
+---
+title: Slider
+description: Numeric range selection slider supporting single/dual thumbs, custom steps, vertical orientation, and formatted value labels, built on Kobalte primitives.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import {
+  Slider,
+  SliderTrack,
+  SliderFill,
+  SliderThumb,
+  SliderLabel,
+  SliderValueLabel,
+} from "@/components/ui/slider";
+
+export const BasicSliderPreview = () => {
+  const [value, setValue] = createSignal([40]);
+
+  return (
+    <div class="flex items-center justify-center p-6 w-full">
+      <div class="w-full max-w-sm">
+        <Slider value={value()} onChange={setValue}>
+          <div class="flex items-center justify-between">
+            <SliderLabel>Volume</SliderLabel>
+            <SliderValueLabel />
+          </div>
+          <SliderTrack>
+            <SliderThumb />
+          </SliderTrack>
+        </Slider>
+      </div>
+    </div>
+  );
+};
+
+export const RangeSliderPreview = () => {
+  const [range, setRange] = createSignal([25, 75]);
+
+  return (
+    <div class="flex items-center justify-center p-6 w-full">
+      <div class="w-full max-w-sm">
+        <Slider
+          value={range()}
+          onChange={setRange}
+          getValueLabel={(params) => `$${params.values[0]} - $${params.values[1]}`}
+        >
+          <div class="flex items-center justify-between">
+            <SliderLabel>Price Range</SliderLabel>
+            <SliderValueLabel />
+          </div>
+          <SliderTrack>
+            <SliderThumb />
+            <SliderThumb />
+          </SliderTrack>
+        </Slider>
+      </div>
+    </div>
+  );
+};
+
+export const StepSliderPreview = () => {
+  const [step, setStep] = createSignal([50]);
+
+  return (
+    <div class="flex items-center justify-center p-6 w-full">
+      <div class="w-full max-w-sm space-y-2">
+        <Slider
+          value={step()}
+          onChange={setStep}
+          step={25}
+          minValue={0}
+          maxValue={100}
+          getValueLabel={(params) => `${params.values[0]}%`}
+        >
+          <div class="flex items-center justify-between">
+            <SliderLabel>Opacity (Step: 25%)</SliderLabel>
+            <SliderValueLabel />
+          </div>
+          <SliderTrack>
+            <SliderThumb />
+          </SliderTrack>
+        </Slider>
+        <div class="flex justify-between px-1 text-[10px] text-muted-foreground font-mono">
+          <span>0%</span>
+          <span>25%</span>
+          <span>50%</span>
+          <span>75%</span>
+          <span>100%</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const VerticalSliderPreview = () => {
+  const [bass, setBass] = createSignal([65]);
+  const [mid, setMid] = createSignal([40]);
+  const [treble, setTreble] = createSignal([80]);
+
+  return (
+    <div class="flex items-center justify-center p-6 w-full">
+      <div class="flex items-center justify-center gap-8 h-64 p-4 rounded-lg border border-border bg-card shadow-sm">
+        <div class="flex flex-col items-center gap-2 h-full">
+          <span class="text-xs font-mono font-medium text-muted-foreground">{bass()[0]}%</span>
+          <Slider
+            orientation="vertical"
+            value={bass()}
+            onChange={setBass}
+            class="h-40"
+          >
+            <SliderTrack>
+              <SliderThumb />
+            </SliderTrack>
+          </Slider>
+          <span class="text-xs font-semibold text-foreground">Bass</span>
+        </div>
+
+        <div class="flex flex-col items-center gap-2 h-full">
+          <span class="text-xs font-mono font-medium text-muted-foreground">{mid()[0]}%</span>
+          <Slider
+            orientation="vertical"
+            value={mid()}
+            onChange={setMid}
+            class="h-40"
+          >
+            <SliderTrack>
+              <SliderThumb />
+            </SliderTrack>
+          </Slider>
+          <span class="text-xs font-semibold text-foreground">Mid</span>
+        </div>
+
+        <div class="flex flex-col items-center gap-2 h-full">
+          <span class="text-xs font-mono font-medium text-muted-foreground">{treble()[0]}%</span>
+          <Slider
+            orientation="vertical"
+            value={treble()}
+            onChange={setTreble}
+            class="h-40"
+          >
+            <SliderTrack>
+              <SliderThumb />
+            </SliderTrack>
+          </Slider>
+          <span class="text-xs font-semibold text-foreground">Treble</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+<ComponentViewer
+  name="slider"
+  title="Slider"
+  command="bunx @nikala-ui/cli add slider"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import {
+  Slider,
+  SliderTrack,
+  SliderThumb,
+  SliderLabel,
+  SliderValueLabel,
+} from "@/components/ui/slider";
+
+export default function SliderDemo() {
+  const [value, setValue] = createSignal([40]);
+
+  return (
+    <div class="w-full max-w-sm">
+      <Slider value={value()} onChange={setValue}>
+        <div class="flex items-center justify-between">
+          <SliderLabel>Volume</SliderLabel>
+          <SliderValueLabel />
+        </div>
+        <SliderTrack>
+          <SliderThumb />
+        </SliderTrack>
+      </Slider>
+    </div>
+  );
+}`}
+>
+  <BasicSliderPreview />
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  Slider,
+  SliderTrack,
+  SliderFill,
+  SliderThumb,
+  SliderLabel,
+  SliderValueLabel,
+} from "@/components/ui/slider";
+```
+
+## Examples
+
+### Range Slider (Dual Thumbs)
+
+Pass multiple values to render dual thumbs, perfect for price or numerical range filters.
+
+<ComponentViewer
+  name="slider-range"
+  title="Range Slider (Dual Thumbs)"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import {
+  Slider,
+  SliderTrack,
+  SliderThumb,
+  SliderLabel,
+  SliderValueLabel,
+} from "@/components/ui/slider";
+
+export default function RangeSliderDemo() {
+  const [range, setRange] = createSignal([25, 75]);
+
+  return (
+    <div class="w-full max-w-sm">
+      <Slider
+        value={range()}
+        onChange={setRange}
+        getValueLabel={(params) => \`$\${params.values[0]} - $\${params.values[1]}\`}
+      >
+        <div class="flex items-center justify-between">
+          <SliderLabel>Price Range</SliderLabel>
+          <SliderValueLabel />
+        </div>
+        <SliderTrack>
+          <SliderThumb />
+          <SliderThumb />
+        </SliderTrack>
+      </Slider>
+    </div>
+  );
+}`}
+>
+  <RangeSliderPreview />
+</ComponentViewer>
+
+### Step Intervals & Ticks
+
+Constrain value selection to discrete increments using the `step` property with visual tick marks.
+
+<ComponentViewer
+  name="slider-step"
+  title="Step Intervals & Ticks"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import {
+  Slider,
+  SliderTrack,
+  SliderThumb,
+  SliderLabel,
+  SliderValueLabel,
+} from "@/components/ui/slider";
+
+export default function StepSliderDemo() {
+  const [step, setStep] = createSignal([50]);
+
+  return (
+    <div class="w-full max-w-sm space-y-2">
+      <Slider
+        value={step()}
+        onChange={setStep}
+        step={25}
+        minValue={0}
+        maxValue={100}
+        getValueLabel={(params) => \`\${params.values[0]}%\`}
+      >
+        <div class="flex items-center justify-between">
+          <SliderLabel>Opacity (Step: 25%)</SliderLabel>
+          <SliderValueLabel />
+        </div>
+        <SliderTrack>
+          <SliderThumb />
+        </SliderTrack>
+      </Slider>
+      <div class="flex justify-between px-1 text-[10px] text-muted-foreground font-mono">
+        <span>0%</span>
+        <span>25%</span>
+        <span>50%</span>
+        <span>75%</span>
+        <span>100%</span>
+      </div>
+    </div>
+  );
+}`}
+>
+  <StepSliderPreview />
+</ComponentViewer>
+
+### Vertical Orientation
+
+Set `orientation="vertical"` for equalizer mixers, faders, and vertical volume meters.
+
+<ComponentViewer
+  name="slider-vertical"
+  title="Vertical Orientation"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import {
+  Slider,
+  SliderTrack,
+  SliderThumb,
+} from "@/components/ui/slider";
+
+export default function VerticalEqualizerDemo() {
+  const [bass, setBass] = createSignal([65]);
+  const [mid, setMid] = createSignal([40]);
+  const [treble, setTreble] = createSignal([80]);
+
+  return (
+    <div class="flex items-center justify-center gap-8 h-64 p-4 rounded-lg border border-border bg-card shadow-sm">
+      <div class="flex flex-col items-center gap-2 h-full">
+        <span class="text-xs font-mono font-medium text-muted-foreground">{bass()[0]}%</span>
+        <Slider
+          orientation="vertical"
+          value={bass()}
+          onChange={setBass}
+          class="h-40"
+        >
+          <SliderTrack>
+            <SliderThumb />
+          </SliderTrack>
+        </Slider>
+        <span class="text-xs font-semibold text-foreground">Bass</span>
+      </div>
+
+      <div class="flex flex-col items-center gap-2 h-full">
+        <span class="text-xs font-mono font-medium text-muted-foreground">{mid()[0]}%</span>
+        <Slider
+          orientation="vertical"
+          value={mid()}
+          onChange={setMid}
+          class="h-40"
+        >
+          <SliderTrack>
+            <SliderThumb />
+          </SliderTrack>
+        </Slider>
+        <span class="text-xs font-semibold text-foreground">Mid</span>
+      </div>
+
+      <div class="flex flex-col items-center gap-2 h-full">
+        <span class="text-xs font-mono font-medium text-muted-foreground">{treble()[0]}%</span>
+        <Slider
+          orientation="vertical"
+          value={treble()}
+          onChange={setTreble}
+          class="h-40"
+        >
+          <SliderTrack>
+            <SliderThumb />
+          </SliderTrack>
+        </Slider>
+        <span class="text-xs font-semibold text-foreground">Treble</span>
+      </div>
+    </div>
+  );
+}`}
+>
+  <VerticalSliderPreview />
+</ComponentViewer>
+
+### Disabled State
+
+Add the `disabled` property to prevent user interaction and dim the slider track.
+
+<ComponentViewer
+  name="slider-disabled"
+  title="Disabled State"
+  lang="tsx"
+  code={`import {
+  Slider,
+  SliderTrack,
+  SliderThumb,
+  SliderLabel,
+  SliderValueLabel,
+} from "@/components/ui/slider";
+
+export default function DisabledSliderDemo() {
+  return (
+    <div class="w-full max-w-sm">
+      <Slider defaultValue={[50]} disabled>
+        <div class="flex items-center justify-between">
+          <SliderLabel class="text-muted-foreground">Disabled Slider</SliderLabel>
+          <SliderValueLabel />
+        </div>
+        <SliderTrack>
+          <SliderThumb />
+        </SliderTrack>
+      </Slider>
+    </div>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="w-full max-w-sm">
+      <Slider defaultValue={[50]} disabled>
+        <div class="flex items-center justify-between">
+          <SliderLabel class="text-muted-foreground">Disabled Slider</SliderLabel>
+          <SliderValueLabel />
+        </div>
+        <SliderTrack>
+          <SliderThumb />
+        </SliderTrack>
+      </Slider>
+    </div>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Slider Props"
+  items={[
+    {
+      prop: "value",
+      type: "number[]",
+      default: "[0]",
+      description: "Array of numeric values for single or dual thumbs (controlled).",
+    },
+    {
+      prop: "defaultValue",
+      type: "number[]",
+      default: "[0]",
+      description: "Initial numeric values for uncontrolled slider usage.",
+    },
+    {
+      prop: "onChange",
+      type: "(value: number[]) => void",
+      default: "-",
+      description: "Event callback fired when slider value updates during dragging.",
+    },
+    {
+      prop: "minValue",
+      type: "number",
+      default: "0",
+      description: "Minimum allowable numeric value.",
+    },
+    {
+      prop: "maxValue",
+      type: "number",
+      default: "100",
+      description: "Maximum allowable numeric value.",
+    },
+    {
+      prop: "step",
+      type: "number",
+      default: "1",
+      description: "Granularity step size of value adjustments.",
+    },
+    {
+      prop: "orientation",
+      type: '"horizontal" | "vertical"',
+      default: '"horizontal"',
+      description: "Physical layout direction of the slider.",
+    },
+    {
+      prop: "getValueLabel",
+      type: "(params: { values: number[] }) => string",
+      default: "-",
+      description: "Formatter function for accessible screen-reader and SliderValueLabel text.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Whether the slider is disabled from user interactions.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes applied to the root container.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="SliderTrack Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Styling classes applied to the track background rail.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="SliderThumb Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Styling classes applied to the draggable handle thumb.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="SliderLabel Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Styling classes for the accessible label.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="SliderValueLabel Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Styling classes for the current value output text.",
+    },
+  ]}
+/>
+

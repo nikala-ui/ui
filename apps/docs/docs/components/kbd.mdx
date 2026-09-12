@@ -1,0 +1,174 @@
+---
+title: Kbd (Keyboard Key)
+description: Keyboard key and shortcut group indicators for displaying hotkeys in SolidJS applications.
+addedAt: 2026-09-12
+---
+
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { Button } from "@/components/ui/button";
+
+<ComponentViewer
+  name="kbd"
+  title="Kbd (Keyboard Key)"
+  command="bunx @nikala-ui/cli add kbd"
+  lang="tsx"
+  code={`<KbdGroup>
+  <Kbd>⌘</Kbd>
+  <Kbd>K</Kbd>
+</KbdGroup>`}
+>
+  <KbdGroup>
+    <Kbd>⌘</Kbd>
+    <Kbd>K</Kbd>
+  </KbdGroup>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
+```
+
+## Examples
+
+### Variants
+
+Supports `default` (filled) and `outline` visual styles.
+
+<ComponentViewer
+  name="kbd-variants"
+  title="Kbd variants"
+  lang="tsx"
+  code={`<div class="flex flex-wrap items-center gap-4">
+  <Kbd variant="default">Ctrl + C</Kbd>
+  <Kbd variant="outline">⌘ + Shift + P</Kbd>
+</div>`}
+>
+  <div class="flex flex-wrap items-center gap-4">
+    <Kbd variant="default">Ctrl + C</Kbd>
+    <Kbd variant="outline">⌘ + Shift + P</Kbd>
+  </div>
+</ComponentViewer>
+
+### Sizes
+
+Available in `sm`, `md`, and `lg` dimensions.
+
+<ComponentViewer
+  name="kbd-sizes"
+  title="Kbd sizes"
+  lang="tsx"
+  code={`<div class="flex flex-wrap items-center gap-4">
+  <Kbd size="sm">Small ⌘K</Kbd>
+  <Kbd size="md">Default ⌘K</Kbd>
+  <Kbd size="lg">Large ⌘K</Kbd>
+</div>`}
+>
+  <div class="flex flex-wrap items-center gap-4">
+    <Kbd size="sm">Small ⌘K</Kbd>
+    <Kbd size="md">Default ⌘K</Kbd>
+    <Kbd size="lg">Large ⌘K</Kbd>
+  </div>
+</ComponentViewer>
+
+### Keyboard Key Groups
+
+Wrap multiple key badges with `KbdGroup` to display shortcut combinations.
+
+<ComponentViewer
+  name="kbd-groups"
+  title="Keyboard key groups"
+  lang="tsx"
+  code={`<KbdGroup>
+  <Kbd>Ctrl</Kbd>
+  <Kbd>Alt</Kbd>
+  <Kbd>Delete</Kbd>
+</KbdGroup>`}
+>
+  <KbdGroup>
+    <Kbd>Ctrl</Kbd>
+    <Kbd>Alt</Kbd>
+    <Kbd>Delete</Kbd>
+  </KbdGroup>
+</ComponentViewer>
+
+### Inside Interactive Buttons
+
+Embed keyboard badges inside trigger buttons or search triggers.
+
+<ComponentViewer
+  name="kbd-inside-button"
+  title="Kbd inside interactive buttons"
+  lang="tsx"
+  code={`<Button variant="outline" size="sm" class="gap-2">
+  <span>Search documentation...</span>
+  <KbdGroup>
+    <Kbd size="sm">⌘</Kbd>
+    <Kbd size="sm">K</Kbd>
+  </KbdGroup>
+</Button>`}
+>
+  <Button variant="outline" size="sm" class="gap-2">
+    <span>Search documentation...</span>
+    <KbdGroup>
+      <Kbd size="sm">⌘</Kbd>
+      <Kbd size="sm">K</Kbd>
+    </KbdGroup>
+  </Button>
+</ComponentViewer>
+
+## API Reference
+
+### Kbd
+
+<ApiTable
+  title="Kbd"
+  items={[
+    {
+      prop: "variant",
+      type: '"default" | "outline"',
+      default: '"default"',
+      description: "Visual style variant of the keyboard badge.",
+    },
+    {
+      prop: "size",
+      type: '"sm" | "md" | "lg"',
+      default: '"md"',
+      description: "Height and font size dimension of the key badge.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS class names.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "The key label, symbol, or content.",
+    },
+  ]}
+/>
+
+### KbdGroup
+
+<ApiTable
+  title="KbdGroup"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS class names.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Group of Kbd elements to display shortcut combinations.",
+    },
+  ]}
+/>

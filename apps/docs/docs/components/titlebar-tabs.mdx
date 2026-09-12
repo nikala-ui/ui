@@ -1,0 +1,619 @@
+---
+title: Titlebar Tabs
+description: Native draggable tab bar integrated directly inside desktop titlebars for multi-document applications.
+addedAt: 2026-09-12
+---
+
+import { createSignal, Show, For } from "solid-js";
+import {
+  TitlebarTabs,
+  TitlebarTabList,
+  TitlebarTab,
+  TitlebarTabAddButton,
+} from "@/components/ui/titlebar-tabs";
+import {
+  Titlebar,
+  TitlebarControls,
+} from "@/components/ui/titlebar";
+import { createDocumentTabs } from "@/hooks/create-document-tabs";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Callout } from "@/components/ui/callout";
+import {
+  FileCode,
+  FileJson,
+  Terminal,
+  Globe,
+  Plus,
+  Pin,
+  Layout,
+  Apple,
+  Monitor,
+} from "lucide-solid";
+
+A native, draggable tab bar integrated directly inside window titlebar chrome. Built for multi-document desktop applications (code editors, web browsers, terminal multiplexers). Powered by the `createDocumentTabs` reactive primitive with both a zero-boilerplate 1-liner mode and compound slot composition.
+
+<Callout variant="warning" title="Desktop / Tauri Component Only">
+  This component is designed exclusively for **Tauri v2 and frameless desktop applications**. It is **not intended for standard web websites**, as it relies on OS window-dragging regions (<code>[app-region: drag]</code>), native window control buttons (minimize, maximize, close), and desktop document management.
+</Callout>
+
+export function TitlebarTabsHeroDemo() {
+  const [platform, setPlatform] = createSignal("macos");
+  const [variant, setVariant] = createSignal("editor");
+
+  const tabsManager = createDocumentTabs({
+    initialTabs: [
+      { id: "main.rs", title: "main.rs", icon: Terminal, isPinned: true },
+      { id: "App.tsx", title: "App.tsx", icon: FileCode, isDirty: true },
+      { id: "tauri.conf.json", title: "tauri.conf.json", icon: FileJson },
+      { id: "nikala.dev", title: "nikala.dev", icon: Globe },
+    ],
+    enableKeybindings: true,
+  });
+
+  let counter = 1;
+  const handleAddTab = () => {
+    const id = `Untitled-${counter++}.tsx`;
+    tabsManager.addTab({ id, title: id, icon: FileCode });
+  };
+
+  return (
+    <div class="w-full space-y-4">
+      {/* Controls Bar */}
+      <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-card border border-border/70 text-xs">
+        {/* Style Variant Switcher */}
+        <div class="flex items-center gap-2">
+          <span class="text-muted-foreground font-medium">Style:</span>
+          <div class="inline-flex rounded-md border border-border/50 bg-muted/40 p-0.5 font-mono">
+            <Button
+              variant={variant() === "editor" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setVariant("editor")}
+              class="h-6.5 px-2.5 text-xs cursor-pointer"
+            >
+              Editor (VS Code)
+            </Button>
+            <Button
+              variant={variant() === "chrome" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setVariant("chrome")}
+              class="h-6.5 px-2.5 text-xs cursor-pointer"
+            >
+              Chrome
+            </Button>
+            <Button
+              variant={variant() === "pills" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setVariant("pills")}
+              class="h-6.5 px-2.5 text-xs cursor-pointer"
+            >
+              Pills
+            </Button>
+          </div>
+        </div>
+
+        {/* Platform Frame Switcher */}
+        <div class="flex items-center gap-2">
+          <span class="text-muted-foreground font-medium">Platform:</span>
+          <div class="inline-flex rounded-md border border-border/50 bg-muted/40 p-0.5 font-mono">
+            <Button
+              variant={platform() === "macos" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setPlatform("macos")}
+              class="h-6.5 px-2.5 text-xs gap-1.5 cursor-pointer"
+            >
+              <Apple class="size-3" />
+              <span>macOS</span>
+            </Button>
+            <Button
+              variant={platform() === "windows" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setPlatform("windows")}
+              class="h-6.5 px-2.5 text-xs gap-1.5 cursor-pointer"
+            >
+              <Monitor class="size-3" />
+              <span>Windows 11</span>
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Simulated Frameless Window Container */}
+      <div class="rounded-xl border border-border/80 bg-card/60 shadow-xl overflow-hidden">
+        {/* Titlebar with Tabs */}
+        <Titlebar
+          platform={platform()}
+          class="h-10 bg-muted/30 border-b border-border/60"
+        >
+          {/* Left Controls on macOS */}
+          <Show when={platform() === "macos"}>
+            <TitlebarControls platform="macos" class="mr-2" />
+          </Show>
+
+          {/* Central Tab Bar via createDocumentTabs Manager */}
+          <TitlebarTabs
+            manager={tabsManager}
+            variant={variant()}
+            onAddTab={handleAddTab}
+          />
+
+          {/* Right Controls on Windows */}
+          <Show when={platform() === "windows"}>
+            <TitlebarControls platform="windows" />
+          </Show>
+        </Titlebar>
+
+        {/* Window Content Body */}
+        <div class="p-8 text-center space-y-4 bg-background/50 min-h-[160px] flex flex-col items-center justify-center">
+          <div class="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+            <Layout class="size-5" />
+          </div>
+          <div class="space-y-1">
+            <p class="text-sm font-semibold text-foreground">
+              Active Document: <code class="font-mono text-primary font-bold">{tabsManager.activeTabId() || "None"}</code>
+            </p>
+            <p class="text-xs text-muted-foreground max-w-sm">
+              Powered by <code class="font-mono text-foreground font-semibold">createDocumentTabs</code>. Total Tabs: <strong class="text-foreground">{tabsManager.count()}</strong> ({tabsManager.pinnedTabs().length} pinned).
+            </p>
+          </div>
+
+          {/* Quick Actions Bar */}
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-2 border-t border-border/40 text-xs">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => tabsManager.togglePin(tabsManager.activeTabId())}
+              disabled={!tabsManager.activeTabId()}
+              class="h-7 text-xs gap-1.5 cursor-pointer"
+            >
+              <Pin class="size-3" />
+              <span>Toggle Pin</span>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => tabsManager.markDirty(tabsManager.activeTabId(), !tabsManager.activeTab()?.isDirty)}
+              disabled={!tabsManager.activeTabId()}
+              class="h-7 text-xs cursor-pointer"
+            >
+              {tabsManager.activeTab()?.isDirty ? "Mark Saved" : "Mark Unsaved"}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => tabsManager.closeOthers(tabsManager.activeTabId())}
+              disabled={tabsManager.count() <= 1}
+              class="h-7 text-xs cursor-pointer"
+            >
+              Close Others
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="titlebar-tabs"
+  title="Titlebar Tabs (Interactive Simulator)"
+  command="bunx @nikala-ui/cli add titlebar-tabs"
+  lang="tsx"
+  code={`import { Titlebar, TitlebarControls } from "@/components/ui/titlebar";
+import { TitlebarTabs } from "@/components/ui/titlebar-tabs";
+import { createDocumentTabs } from "@/hooks/create-document-tabs";
+import { FileCode, FileJson, Terminal, Globe } from "lucide-solid";
+
+export default function TitlebarTabsDemo() {
+  const tabs = createDocumentTabs({
+    initialTabs: [
+      { id: "main.rs", title: "main.rs", icon: Terminal, isPinned: true },
+      { id: "App.tsx", title: "App.tsx", icon: FileCode, isDirty: true },
+      { id: "tauri.conf.json", title: "tauri.conf.json", icon: FileJson },
+      { id: "nikala.dev", title: "nikala.dev", icon: Globe },
+    ],
+    enableKeybindings: true, // Enables Ctrl+W to close active tab
+  });
+
+  const handleAddTab = () => {
+    const id = "doc-" + (tabs.count() + 1) + ".ts";
+    tabs.addTab({ id, title: id, icon: FileCode });
+  };
+
+  return (
+    <Titlebar platform="macos" class="h-10 bg-card">
+      <TitlebarControls platform="macos" class="mr-2" />
+
+      {/* Zero-boilerplate declarative binding */}
+      <TitlebarTabs
+        manager={tabs}
+        variant="editor"
+        onAddTab={handleAddTab}
+      />
+    </Titlebar>
+  );
+}`}
+>
+  <TitlebarTabsHeroDemo />
+</ComponentViewer>
+
+## Usage
+
+Import the titlebar tabs components into your SolidJS application:
+
+```tsx
+import {
+  TitlebarTabs,
+  TitlebarTabList,
+  TitlebarTab,
+  TitlebarTabAddButton,
+  useTitlebarTabs,
+} from "@/components/ui/titlebar-tabs";
+```
+
+## Examples
+
+### VS Code Editor Style
+
+The `variant="editor"` style displays squared tabs with a top indicator highlight on the active tab and subtle borders between items.
+
+export function EditorStyleDemo() {
+  const [active, setActive] = createSignal("editor.tsx");
+
+  return (
+    <div class="w-full max-w-xl rounded-lg border border-border bg-card overflow-hidden">
+      <div class="h-9 bg-muted/40 border-b flex items-center">
+        <TitlebarTabs value={active()} onValueChange={setActive} variant="editor" class="w-full">
+          <TitlebarTabList>
+            <TitlebarTab value="editor.tsx">
+              <FileCode class="size-3.5 text-primary" />
+              <span>Editor.tsx</span>
+            </TitlebarTab>
+            <TitlebarTab value="schema.prisma" isDirty>
+              <FileCode class="size-3.5 text-muted-foreground" />
+              <span>schema.prisma</span>
+            </TitlebarTab>
+            <TitlebarTab value="config.json">
+              <FileJson class="size-3.5 text-muted-foreground" />
+              <span>config.json</span>
+            </TitlebarTab>
+          </TitlebarTabList>
+          <TitlebarTabAddButton onClick={() => {}} />
+        </TitlebarTabs>
+      </div>
+      <div class="p-4 text-xs text-muted-foreground text-center">
+        Active tab: <strong class="text-foreground font-mono">{active()}</strong>
+      </div>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="titlebar-tabs-editor"
+  title="Editor Variant"
+  command="bunx @nikala-ui/cli add titlebar-tabs"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import {
+  TitlebarTabs,
+  TitlebarTabList,
+  TitlebarTab,
+  TitlebarTabAddButton,
+} from "@/components/ui/titlebar-tabs";
+import { FileCode, FileJson } from "lucide-solid";
+
+export default function EditorTabsDemo() {
+  const [active, setActive] = createSignal("editor.tsx");
+
+  return (
+    <div class="w-full max-w-xl rounded-lg border border-border bg-card overflow-hidden">
+      <div class="h-9 bg-muted/40 border-b flex items-center">
+        <TitlebarTabs value={active()} onValueChange={setActive} variant="editor">
+          <TitlebarTabList>
+            <TitlebarTab value="editor.tsx">
+              <FileCode class="size-3.5 text-primary" />
+              <span>Editor.tsx</span>
+            </TitlebarTab>
+            <TitlebarTab value="schema.prisma" isDirty>
+              <FileCode class="size-3.5 text-muted-foreground" />
+              <span>schema.prisma</span>
+            </TitlebarTab>
+            <TitlebarTab value="config.json">
+              <FileJson class="size-3.5 text-muted-foreground" />
+              <span>config.json</span>
+            </TitlebarTab>
+          </TitlebarTabList>
+          <TitlebarTabAddButton onClick={() => {}} />
+        </TitlebarTabs>
+      </div>
+    </div>
+  );
+}`}
+>
+  <EditorStyleDemo />
+</ComponentViewer>
+
+### Chrome Browser Style
+
+The `variant="chrome"` style provides rounded-top tabs that rest directly on the content border, mimicking modern desktop browsers.
+
+export function ChromeStyleDemo() {
+  const [active, setActive] = createSignal("tab1");
+
+  return (
+    <div class="w-full max-w-xl rounded-lg border border-border bg-card overflow-hidden">
+      <div class="h-10 bg-muted/30 border-b flex items-end px-2 pt-1">
+        <TitlebarTabs value={active()} onValueChange={setActive} variant="chrome" class="w-full">
+          <TitlebarTabList>
+            <TitlebarTab value="tab1">
+              <Globe class="size-3.5 text-primary" />
+              <span>Nikala Documentation</span>
+            </TitlebarTab>
+            <TitlebarTab value="tab2">
+              <Globe class="size-3.5 text-muted-foreground" />
+              <span>SolidJS Portal</span>
+            </TitlebarTab>
+          </TitlebarTabList>
+          <TitlebarTabAddButton onClick={() => {}} />
+        </TitlebarTabs>
+      </div>
+      <div class="p-4 text-xs text-muted-foreground text-center">
+        Active tab: <strong class="text-foreground font-mono">{active()}</strong>
+      </div>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="titlebar-tabs-chrome"
+  title="Chrome Variant"
+  command="bunx @nikala-ui/cli add titlebar-tabs"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import {
+  TitlebarTabs,
+  TitlebarTabList,
+  TitlebarTab,
+  TitlebarTabAddButton,
+} from "@/components/ui/titlebar-tabs";
+import { Globe } from "lucide-solid";
+
+export default function ChromeTabsDemo() {
+  const [active, setActive] = createSignal("tab1");
+
+  return (
+    <div class="w-full max-w-xl rounded-lg border border-border bg-card overflow-hidden">
+      <div class="h-10 bg-muted/30 border-b flex items-end px-2 pt-1">
+        <TitlebarTabs value={active()} onValueChange={setActive} variant="chrome">
+          <TitlebarTabList>
+            <TitlebarTab value="tab1">
+              <Globe class="size-3.5 text-primary" />
+              <span>Nikala Documentation</span>
+            </TitlebarTab>
+            <TitlebarTab value="tab2">
+              <Globe class="size-3.5 text-muted-foreground" />
+              <span>SolidJS Portal</span>
+            </TitlebarTab>
+          </TitlebarTabList>
+          <TitlebarTabAddButton onClick={() => {}} />
+        </TitlebarTabs>
+      </div>
+    </div>
+  );
+}`}
+>
+  <ChromeStyleDemo />
+</ComponentViewer>
+
+### Pills Style
+
+The `variant="pills"` style renders floating pill badges with rounded corners, ideal for clean utility windows, settings panels, or terminals.
+
+export function PillsStyleDemo() {
+  const [active, setActive] = createSignal("bash");
+
+  return (
+    <div class="w-full max-w-xl rounded-lg border border-border bg-card overflow-hidden">
+      <div class="h-9 bg-muted/40 border-b flex items-center px-2">
+        <TitlebarTabs value={active()} onValueChange={setActive} variant="pills" class="w-full">
+          <TitlebarTabList>
+            <TitlebarTab value="bash">
+              <Terminal class="size-3.5 text-primary" />
+              <span>1. zsh (tbilisi)</span>
+            </TitlebarTab>
+            <TitlebarTab value="node">
+              <Terminal class="size-3.5 text-muted-foreground" />
+              <span>2. bun run dev</span>
+            </TitlebarTab>
+          </TitlebarTabList>
+          <TitlebarTabAddButton onClick={() => {}} />
+        </TitlebarTabs>
+      </div>
+      <div class="p-4 text-xs text-muted-foreground text-center">
+        Active tab: <strong class="text-foreground font-mono">{active()}</strong>
+      </div>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="titlebar-tabs-pills"
+  title="Pills Variant"
+  command="bunx @nikala-ui/cli add titlebar-tabs"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import {
+  TitlebarTabs,
+  TitlebarTabList,
+  TitlebarTab,
+  TitlebarTabAddButton,
+} from "@/components/ui/titlebar-tabs";
+import { Terminal } from "lucide-solid";
+
+export default function PillsTabsDemo() {
+  const [active, setActive] = createSignal("bash");
+
+  return (
+    <div class="w-full max-w-xl rounded-lg border border-border bg-card overflow-hidden">
+      <div class="h-9 bg-muted/40 border-b flex items-center px-2">
+        <TitlebarTabs value={active()} onValueChange={setActive} variant="pills">
+          <TitlebarTabList>
+            <TitlebarTab value="bash">
+              <Terminal class="size-3.5 text-primary" />
+              <span>1. zsh (tbilisi)</span>
+            </TitlebarTab>
+            <TitlebarTab value="node">
+              <Terminal class="size-3.5 text-muted-foreground" />
+              <span>2. bun run dev</span>
+            </TitlebarTab>
+          </TitlebarTabList>
+          <TitlebarTabAddButton onClick={() => {}} />
+        </TitlebarTabs>
+      </div>
+    </div>
+  );
+}`}
+>
+  <PillsStyleDemo />
+</ComponentViewer>
+
+## API Reference
+
+### TitlebarTabs
+
+<ApiTable
+  title="TitlebarTabs"
+  items={[
+    {
+      prop: "manager",
+      type: "CreateDocumentTabsReturn<T>",
+      description: "Direct reactive instance from createDocumentTabs(). Enables declarative zero-boilerplate auto-rendering.",
+    },
+    {
+      prop: "value",
+      type: "string",
+      description: "Controlled identifier value of the active tab (when not using manager).",
+    },
+    {
+      prop: "defaultValue",
+      type: "string",
+      description: "Uncontrolled initial active tab identifier value.",
+    },
+    {
+      prop: "onValueChange",
+      type: "(value: string) => void",
+      description: "Callback triggered when active tab selection changes.",
+    },
+    {
+      prop: "onAddTab",
+      type: "() => void",
+      description: "Callback invoked when the '+' add tab action button is clicked.",
+    },
+    {
+      prop: "variant",
+      type: '"editor" | "chrome" | "pills"',
+      default: '"editor"',
+      description: "Visual chrome styling variant of the tabs.",
+    },
+    {
+      prop: "reorderable",
+      type: "boolean",
+      default: "true",
+      description: "Whether tabs can be reordered via Drag & Drop.",
+    },
+    {
+      prop: "enableContextMenu",
+      type: "boolean",
+      default: "true",
+      description: "Whether right-click context menu is enabled on tabs and empty tabstrip space.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the root nav element.",
+    },
+  ]}
+/>
+
+### TitlebarTabList
+
+<ApiTable
+  title="TitlebarTabList"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes for the horizontal scroll container.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Individual TitlebarTab elements.",
+    },
+  ]}
+/>
+
+### TitlebarTab
+
+<ApiTable
+  title="TitlebarTab"
+  items={[
+    {
+      prop: "tab",
+      type: "TabItem<T>",
+      description: "Tab data object from createDocumentTabs(). Automatically wires id, title, icon, isDirty, isPinned, and close actions.",
+    },
+    {
+      prop: "value",
+      type: "string",
+      description: "Unique string identifier for this individual tab.",
+    },
+    {
+      prop: "isDirty",
+      type: "boolean",
+      default: "false",
+      description: "Displays an unsaved dot indicator that morphs into a close icon on hover.",
+    },
+    {
+      prop: "isPinned",
+      type: "boolean",
+      default: "false",
+      description: "Renders in compact pinned mode with pin icon and disables dragging.",
+    },
+    {
+      prop: "closable",
+      type: "boolean",
+      default: "true",
+      description: "Whether to render the close action button on this tab.",
+    },
+    {
+      prop: "onClose",
+      type: "(e: MouseEvent) => void",
+      description: "Callback invoked when the tab close action is clicked.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the tab item.",
+    },
+  ]}
+/>
+
+### TitlebarTabAddButton
+
+<ApiTable
+  title="TitlebarTabAddButton"
+  items={[
+    {
+      prop: "onClick",
+      type: "(e: MouseEvent) => void",
+      description: "Callback triggered when the '+' add button is clicked.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes for the button.",
+    },
+  ]}
+/>
+

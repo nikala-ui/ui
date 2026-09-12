@@ -1,0 +1,318 @@
+---
+title: Radio Group
+description: A set of checkable buttons built on Kobalte primitives where only one button can be checked at a time.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import {
+  RadioGroup,
+  RadioGroupItem,
+  RadioGroupItemLabel,
+} from "@/components/ui/radio-group";
+
+export const LiveControlledRadioGroup = () => {
+  const [selected, setSelected] = createSignal("light");
+
+  return (
+    <div class="flex items-center justify-center p-6 w-full">
+      <div class="space-y-3">
+        <RadioGroup value={selected()} onChange={setSelected}>
+          <RadioGroupItem value="light">
+            <RadioGroupItemLabel>Light Theme</RadioGroupItemLabel>
+          </RadioGroupItem>
+          <RadioGroupItem value="dark">
+            <RadioGroupItemLabel>Dark Theme</RadioGroupItemLabel>
+          </RadioGroupItem>
+          <RadioGroupItem value="system">
+            <RadioGroupItemLabel>System Preference</RadioGroupItemLabel>
+          </RadioGroupItem>
+        </RadioGroup>
+        <p class="text-xs text-muted-foreground font-mono">
+          Selected: <span class="text-foreground font-bold">{selected()}</span>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+<ComponentViewer
+  name="radio-group"
+  title="Radio Group"
+  command="bunx @nikala-ui/cli add radio-group"
+  lang="tsx"
+  code={`<RadioGroup defaultValue="comfortable">
+  <RadioGroupItem value="default">
+    <RadioGroupItemLabel>Default</RadioGroupItemLabel>
+  </RadioGroupItem>
+  <RadioGroupItem value="comfortable">
+    <RadioGroupItemLabel>Comfortable</RadioGroupItemLabel>
+  </RadioGroupItem>
+  <RadioGroupItem value="compact">
+    <RadioGroupItemLabel>Compact</RadioGroupItemLabel>
+  </RadioGroupItem>
+</RadioGroup>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <RadioGroup defaultValue="comfortable">
+      <RadioGroupItem value="default">
+        <RadioGroupItemLabel>Default</RadioGroupItemLabel>
+      </RadioGroupItem>
+      <RadioGroupItem value="comfortable">
+        <RadioGroupItemLabel>Comfortable</RadioGroupItemLabel>
+      </RadioGroupItem>
+      <RadioGroupItem value="compact">
+        <RadioGroupItemLabel>Compact</RadioGroupItemLabel>
+      </RadioGroupItem>
+    </RadioGroup>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  RadioGroup,
+  RadioGroupItem,
+  RadioGroupItemLabel,
+} from "@/components/ui/radio-group";
+```
+
+## Examples
+
+### Horizontal Orientation
+
+Render radio choices side-by-side using `orientation="horizontal"`.
+
+<ComponentViewer
+  name="radio-group-horizontal"
+  title="Horizontal Orientation"
+  lang="tsx"
+  code={`<RadioGroup orientation="horizontal" defaultValue="card">
+  <RadioGroupItem value="card">
+    <RadioGroupItemLabel>Card Payment</RadioGroupItemLabel>
+  </RadioGroupItem>
+  <RadioGroupItem value="paypal">
+    <RadioGroupItemLabel>PayPal</RadioGroupItemLabel>
+  </RadioGroupItem>
+  <RadioGroupItem value="apple">
+    <RadioGroupItemLabel>Apple Pay</RadioGroupItemLabel>
+  </RadioGroupItem>
+</RadioGroup>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <RadioGroup orientation="horizontal" defaultValue="card">
+      <RadioGroupItem value="card">
+        <RadioGroupItemLabel>Card Payment</RadioGroupItemLabel>
+      </RadioGroupItem>
+      <RadioGroupItem value="paypal">
+        <RadioGroupItemLabel>PayPal</RadioGroupItemLabel>
+      </RadioGroupItem>
+      <RadioGroupItem value="apple">
+        <RadioGroupItemLabel>Apple Pay</RadioGroupItemLabel>
+      </RadioGroupItem>
+    </RadioGroup>
+  </div>
+</ComponentViewer>
+
+### Card Style with Descriptions
+
+Enhance radio options with descriptions and card containers for selectable plan or feature tiers.
+
+<ComponentViewer
+  name="radio-group-cards"
+  title="Card Style with Descriptions"
+  lang="tsx"
+  code={`<RadioGroup defaultValue="starter" class="w-full max-w-md">
+  <RadioGroupItem value="starter" class="items-start gap-3 p-3 rounded-lg border border-border bg-card">
+    <div class="space-y-1">
+      <RadioGroupItemLabel class="font-semibold">Starter Plan</RadioGroupItemLabel>
+      <p class="text-xs text-muted-foreground">Up to 3 team members and 10GB cloud storage.</p>
+    </div>
+  </RadioGroupItem>
+  <RadioGroupItem value="pro" class="items-start gap-3 p-3 rounded-lg border border-border bg-card">
+    <div class="space-y-1">
+      <RadioGroupItemLabel class="font-semibold">Pro Plan</RadioGroupItemLabel>
+      <p class="text-xs text-muted-foreground">Unlimited members with 100GB fast cloud storage.</p>
+    </div>
+  </RadioGroupItem>
+  <RadioGroupItem value="enterprise" class="items-start gap-3 p-3 rounded-lg border border-border bg-card">
+    <div class="space-y-1">
+      <RadioGroupItemLabel class="font-semibold">Enterprise</RadioGroupItemLabel>
+      <p class="text-xs text-muted-foreground">Dedicated infrastructure and 24/7 priority SLA support.</p>
+    </div>
+  </RadioGroupItem>
+</RadioGroup>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <RadioGroup defaultValue="starter" class="w-full max-w-md">
+      <RadioGroupItem value="starter" class="items-start gap-3 p-3 rounded-lg border border-border bg-card">
+        <div class="space-y-1">
+          <RadioGroupItemLabel class="font-semibold">Starter Plan</RadioGroupItemLabel>
+          <p class="text-xs text-muted-foreground">Up to 3 team members and 10GB cloud storage.</p>
+        </div>
+      </RadioGroupItem>
+      <RadioGroupItem value="pro" class="items-start gap-3 p-3 rounded-lg border border-border bg-card">
+        <div class="space-y-1">
+          <RadioGroupItemLabel class="font-semibold">Pro Plan</RadioGroupItemLabel>
+          <p class="text-xs text-muted-foreground">Unlimited members with 100GB fast cloud storage.</p>
+        </div>
+      </RadioGroupItem>
+      <RadioGroupItem value="enterprise" class="items-start gap-3 p-3 rounded-lg border border-border bg-card">
+        <div class="space-y-1">
+          <RadioGroupItemLabel class="font-semibold">Enterprise</RadioGroupItemLabel>
+          <p class="text-xs text-muted-foreground">Dedicated infrastructure and 24/7 priority SLA support.</p>
+        </div>
+      </RadioGroupItem>
+    </RadioGroup>
+  </div>
+</ComponentViewer>
+
+### Disabled Option
+
+Prevent selection of specific items by providing `disabled`.
+
+<ComponentViewer
+  name="radio-group-disabled"
+  title="Disabled Option"
+  lang="tsx"
+  code={`<RadioGroup defaultValue="option-1">
+  <RadioGroupItem value="option-1">
+    <RadioGroupItemLabel>Available Option</RadioGroupItemLabel>
+  </RadioGroupItem>
+  <RadioGroupItem value="option-2" disabled>
+    <RadioGroupItemLabel>Disabled (Out of Stock)</RadioGroupItemLabel>
+  </RadioGroupItem>
+  <RadioGroupItem value="option-3">
+    <RadioGroupItemLabel>Another Option</RadioGroupItemLabel>
+  </RadioGroupItem>
+</RadioGroup>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <RadioGroup defaultValue="option-1">
+      <RadioGroupItem value="option-1">
+        <RadioGroupItemLabel>Available Option</RadioGroupItemLabel>
+      </RadioGroupItem>
+      <RadioGroupItem value="option-2" disabled>
+        <RadioGroupItemLabel>Disabled (Out of Stock)</RadioGroupItemLabel>
+      </RadioGroupItem>
+      <RadioGroupItem value="option-3">
+        <RadioGroupItemLabel>Another Option</RadioGroupItemLabel>
+      </RadioGroupItem>
+    </RadioGroup>
+  </div>
+</ComponentViewer>
+
+### Controlled State
+
+Manage the selected radio option programmatically with `value` and `onChange` using a SolidJS reactive signal.
+
+<ComponentViewer
+  name="radio-group-controlled"
+  title="Controlled State"
+  lang="tsx"
+  code={`const [selected, setSelected] = createSignal("light");
+
+return (
+  <div class="space-y-3">
+    <RadioGroup value={selected()} onChange={setSelected}>
+      <RadioGroupItem value="light">
+        <RadioGroupItemLabel>Light Theme</RadioGroupItemLabel>
+      </RadioGroupItem>
+      <RadioGroupItem value="dark">
+        <RadioGroupItemLabel>Dark Theme</RadioGroupItemLabel>
+      </RadioGroupItem>
+      <RadioGroupItem value="system">
+        <RadioGroupItemLabel>System Preference</RadioGroupItemLabel>
+      </RadioGroupItem>
+    </RadioGroup>
+    <p class="text-xs text-muted-foreground font-mono">
+      Selected: <span class="text-foreground font-bold">{selected()}</span>
+    </p>
+  </div>
+);`}
+>
+  <LiveControlledRadioGroup />
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="RadioGroup Props"
+  items={[
+    {
+      prop: "orientation",
+      type: '"vertical" | "horizontal"',
+      default: '"vertical"',
+      description: "Layout direction of the radio group items.",
+    },
+    {
+      prop: "value",
+      type: "string",
+      default: "-",
+      description: "Controlled string value of the currently selected radio item.",
+    },
+    {
+      prop: "defaultValue",
+      type: "string",
+      default: "-",
+      description: "Initial value for uncontrolled state.",
+    },
+    {
+      prop: "onChange",
+      type: "(value: string) => void",
+      default: "-",
+      description: "Callback function fired when selected item changes.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Whether all radio items in the group are disabled.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the container element.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="RadioGroupItem Props"
+  items={[
+    {
+      prop: "value",
+      type: "string",
+      default: "-",
+      description: "Unique string value identifying this item choice.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables interaction and reduces opacity on this radio item.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the item wrapper.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="RadioGroupItemLabel Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the item label text.",
+    },
+  ]}
+/>

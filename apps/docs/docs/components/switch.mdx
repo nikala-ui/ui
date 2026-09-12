@@ -1,0 +1,343 @@
+---
+title: Switch
+description: A control that allows the user to toggle between checked and unchecked boolean states.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+
+A binary toggle switch control for toggling between active and inactive states. Built natively for SolidJS fine-grained reactivity and styled with Tailwind CSS v4 tokens.
+
+<ComponentViewer
+  name="switch"
+  title="Switch"
+  command="bunx @nikala-ui/cli add switch"
+  lang="tsx"
+  code={`import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+
+export default function SwitchDemo() {
+  return (
+    <div class="flex items-center space-x-3">
+      <Switch id="airplane-mode" />
+      <Label for="airplane-mode" class="cursor-pointer text-sm font-medium">
+        Airplane Mode
+      </Label>
+    </div>
+  );
+}`}
+>
+  <div class="flex items-center space-x-3">
+    <Switch id="airplane-mode" />
+    <Label for="airplane-mode" class="cursor-pointer text-sm font-medium">
+      Airplane Mode
+    </Label>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import `Switch` into your SolidJS application:
+
+```tsx
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+```
+
+## Examples
+
+### Controlled Signal State
+
+Bind `Switch` to a reactive SolidJS signal using the `checked` and `onChange` props to respond to toggles in real-time.
+
+export function ControlledSwitchDemo() {
+  const [enabled, setEnabled] = createSignal(false);
+  return (
+    <div class="space-y-3">
+      <div class="flex items-center space-x-3">
+        <Switch
+          id="push-notifications"
+          checked={enabled()}
+          onChange={setEnabled}
+        />
+        <Label for="push-notifications" class="cursor-pointer text-sm font-medium">
+          Push Notifications
+        </Label>
+      </div>
+      <p class="text-xs font-mono text-muted-foreground">
+        Current state: <span class="font-semibold text-foreground">{enabled() ? "Enabled" : "Disabled"}</span>
+      </p>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="switch-controlled"
+  title="Controlled Signal State"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+
+export default function ControlledSwitchDemo() {
+  const [enabled, setEnabled] = createSignal(false);
+
+  return (
+    <div class="space-y-3">
+      <div class="flex items-center space-x-3">
+        <Switch
+          id="push-notifications"
+          checked={enabled()}
+          onChange={setEnabled}
+        />
+        <Label for="push-notifications" class="cursor-pointer text-sm font-medium">
+          Push Notifications
+        </Label>
+      </div>
+      <p class="text-xs font-mono text-muted-foreground">
+        Current state: <span class="font-semibold text-foreground">{enabled() ? "Enabled" : "Disabled"}</span>
+      </p>
+    </div>
+  );
+}`}
+>
+  <ControlledSwitchDemo />
+</ComponentViewer>
+
+### Disabled State
+
+Pass `disabled` to prevent user interaction. Use `defaultChecked` alongside `disabled` to showcase a locked active state.
+
+<ComponentViewer
+  name="switch-disabled"
+  title="Disabled State"
+  lang="tsx"
+  code={`import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+
+export default function DisabledSwitchDemo() {
+  return (
+    <div class="flex flex-col gap-4">
+      <div class="flex items-center space-x-3">
+        <Switch id="disabled-off" disabled />
+        <Label for="disabled-off" class="opacity-50 cursor-not-allowed text-sm">
+          Disabled (Off)
+        </Label>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <Switch id="disabled-on" defaultChecked disabled />
+        <Label for="disabled-on" class="opacity-50 cursor-not-allowed text-sm">
+          Disabled (On)
+        </Label>
+      </div>
+    </div>
+  );
+}`}
+>
+  <div class="flex flex-col gap-4">
+    <div class="flex items-center space-x-3">
+      <Switch id="disabled-off" disabled />
+      <Label for="disabled-off" class="opacity-50 cursor-not-allowed text-sm">
+        Disabled (Off)
+      </Label>
+    </div>
+
+    <div class="flex items-center space-x-3">
+      <Switch id="disabled-on" defaultChecked disabled />
+      <Label for="disabled-on" class="opacity-50 cursor-not-allowed text-sm">
+        Disabled (On)
+      </Label>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Settings Panel
+
+A realistic application settings group with descriptions and toggle switches.
+
+export function SettingsPanelDemo() {
+  const [securityAlerts, setSecurityAlerts] = createSignal(true);
+  const [marketingEmails, setMarketingEmails] = createSignal(false);
+  const [smsAuth, setSmsAuth] = createSignal(true);
+
+  return (
+    <div class="w-full max-w-md rounded-lg border border-border bg-card p-5 shadow-2xs space-y-4">
+      <div>
+        <h4 class="text-sm font-semibold text-foreground">Preferences</h4>
+        <p class="text-xs text-muted-foreground">Manage your notification and security preferences.</p>
+      </div>
+
+      <div class="divide-y divide-border/50">
+        <div class="flex items-center justify-between py-3">
+          <div class="space-y-0.5 pr-4">
+            <Label for="sec-alerts" class="text-sm font-medium cursor-pointer">
+              Security Alerts
+            </Label>
+            <p class="text-xs text-muted-foreground">
+              Receive immediate emails about suspicious logins.
+            </p>
+          </div>
+          <Switch
+            id="sec-alerts"
+            checked={securityAlerts()}
+            onChange={setSecurityAlerts}
+          />
+        </div>
+
+        <div class="flex items-center justify-between py-3">
+          <div class="space-y-0.5 pr-4">
+            <Label for="sms-auth" class="text-sm font-medium cursor-pointer">
+              Two-Factor SMS
+            </Label>
+            <p class="text-xs text-muted-foreground">
+              Require a verification code on new devices.
+            </p>
+          </div>
+          <Switch
+            id="sms-auth"
+            checked={smsAuth()}
+            onChange={setSmsAuth}
+          />
+        </div>
+
+        <div class="flex items-center justify-between py-3">
+          <div class="space-y-0.5 pr-4">
+            <Label for="mktg-emails" class="text-sm font-medium cursor-pointer">
+              Marketing Digest
+            </Label>
+            <p class="text-xs text-muted-foreground">
+              Weekly product highlights and release updates.
+            </p>
+          </div>
+          <Switch
+            id="mktg-emails"
+            checked={marketingEmails()}
+            onChange={setMarketingEmails}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="switch-settings"
+  title="Settings Panel"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+
+export default function SettingsPanelDemo() {
+  const [securityAlerts, setSecurityAlerts] = createSignal(true);
+  const [smsAuth, setSmsAuth] = createSignal(true);
+  const [marketingEmails, setMarketingEmails] = createSignal(false);
+
+  return (
+    <div class="w-full max-w-md rounded-lg border border-border bg-card p-5 shadow-2xs space-y-4">
+      <div>
+        <h4 class="text-sm font-semibold text-foreground">Preferences</h4>
+        <p class="text-xs text-muted-foreground">Manage your notification and security preferences.</p>
+      </div>
+
+      <div class="divide-y divide-border/50">
+        <div class="flex items-center justify-between py-3">
+          <div class="space-y-0.5 pr-4">
+            <Label for="sec-alerts" class="text-sm font-medium cursor-pointer">
+              Security Alerts
+            </Label>
+            <p class="text-xs text-muted-foreground">
+              Receive immediate emails about suspicious logins.
+            </p>
+          </div>
+          <Switch
+            id="sec-alerts"
+            checked={securityAlerts()}
+            onChange={setSecurityAlerts}
+          />
+        </div>
+
+        <div class="flex items-center justify-between py-3">
+          <div class="space-y-0.5 pr-4">
+            <Label for="sms-auth" class="text-sm font-medium cursor-pointer">
+              Two-Factor SMS
+            </Label>
+            <p class="text-xs text-muted-foreground">
+              Require a verification code on new devices.
+            </p>
+          </div>
+          <Switch
+            id="sms-auth"
+            checked={smsAuth()}
+            onChange={setSmsAuth}
+          />
+        </div>
+
+        <div class="flex items-center justify-between py-3">
+          <div class="space-y-0.5 pr-4">
+            <Label for="mktg-emails" class="text-sm font-medium cursor-pointer">
+              Marketing Digest
+            </Label>
+            <p class="text-xs text-muted-foreground">
+              Weekly product highlights and release updates.
+            </p>
+          </div>
+          <Switch
+            id="mktg-emails"
+            checked={marketingEmails()}
+            onChange={setMarketingEmails}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}`}
+>
+  <SettingsPanelDemo />
+</ComponentViewer>
+
+## API Reference
+
+### Switch
+
+<ApiTable
+  title="Switch"
+  items={[
+    {
+      prop: "checked",
+      type: "boolean",
+      description: "Controlled boolean checked state of the switch.",
+    },
+    {
+      prop: "defaultChecked",
+      type: "boolean",
+      default: "false",
+      description: "Initial checked state when operating in uncontrolled mode.",
+    },
+    {
+      prop: "onChange",
+      type: "(checked: boolean) => void",
+      description: "Event handler fired when the switch toggle state changes.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Prevents user interaction and visually mutes the switch control.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the root switch button.",
+    },
+    {
+      prop: "onClick",
+      type: "(e: MouseEvent) => void",
+      description: "Optional native click handler invoked alongside state toggle.",
+    },
+  ]}
+/>
+

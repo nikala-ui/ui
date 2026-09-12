@@ -1,0 +1,297 @@
+---
+title: Status
+description: A compact semantic status indicator combining an animated color dot and label.
+addedAt: 2026-09-12
+---
+
+import { Status } from "@/components/ui/status";
+import { Server, Database, Globe, Cpu } from "lucide-solid";
+
+A compact semantic status indicator combining a colored dot indicator with descriptive text. Designed for dashboards, tables, server monitors, and metadata headers.
+
+<ComponentViewer
+  name="status"
+  title="Status"
+  command="bunx @nikala-ui/cli add status"
+  lang="tsx"
+  code={`import { Status } from "@/components/ui/status";
+
+export default function StatusDemo() {
+  return (
+    <div class="flex flex-wrap items-center justify-center gap-6 p-4">
+      <Status variant="success" animation="pulse">Operational</Status>
+      <Status variant="info" animation="ping">Deploying</Status>
+      <Status variant="warning">Degraded</Status>
+      <Status variant="error">Offline</Status>
+      <Status variant="neutral">Archived</Status>
+    </div>
+  );
+}`}
+>
+  <div class="flex flex-wrap items-center justify-center gap-6 p-4">
+    <Status variant="success" animation="pulse">Operational</Status>
+    <Status variant="info" animation="ping">Deploying</Status>
+    <Status variant="warning">Degraded</Status>
+    <Status variant="error">Offline</Status>
+    <Status variant="neutral">Archived</Status>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Status } from "@/components/ui/status";
+```
+
+## Examples
+
+### Semantic Variants
+
+Nikala Status supports five semantic color variants: `neutral`, `info`, `success`, `warning`, and `error`.
+
+<ComponentViewer
+  name="status-variants"
+  title="Semantic Variants"
+  lang="tsx"
+  code={`import { Status } from "@/components/ui/status";
+
+export default function StatusVariantsDemo() {
+  return (
+    <div class="flex flex-wrap items-center justify-center gap-4 p-4">
+      <Status variant="neutral">Draft</Status>
+      <Status variant="info">In Review</Status>
+      <Status variant="success">Approved</Status>
+      <Status variant="warning">Needs Changes</Status>
+      <Status variant="error">Rejected</Status>
+    </div>
+  );
+}`}
+>
+  <div class="flex flex-wrap items-center justify-center gap-4 p-4">
+    <Status variant="neutral">Draft</Status>
+    <Status variant="info">In Review</Status>
+    <Status variant="success">Approved</Status>
+    <Status variant="warning">Needs Changes</Status>
+    <Status variant="error">Rejected</Status>
+  </div>
+</ComponentViewer>
+
+### Sizes
+
+Use `size="sm"` for compact contexts like table rows, dropdowns, and dense metadata badges, or `size="default"` for standard cards and headings.
+
+<ComponentViewer
+  name="status-sizes"
+  title="Sizes"
+  lang="tsx"
+  code={`import { Status } from "@/components/ui/status";
+
+export default function StatusSizesDemo() {
+  return (
+    <div class="flex flex-col items-center gap-4 p-4 sm:flex-row sm:justify-center">
+      <div class="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 shadow-2xs">
+        <span class="text-xs text-muted-foreground font-mono">size="sm":</span>
+        <Status size="sm" variant="success">Connected</Status>
+      </div>
+      <div class="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-2.5 shadow-2xs">
+        <span class="text-xs text-muted-foreground font-mono">size="default":</span>
+        <Status size="default" variant="success">Connected</Status>
+      </div>
+    </div>
+  );
+}`}
+>
+  <div class="flex flex-col items-center gap-4 p-4 sm:flex-row sm:justify-center">
+    <div class="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 shadow-2xs">
+      <span class="text-xs text-muted-foreground font-mono">size="sm":</span>
+      <Status size="sm" variant="success">Connected</Status>
+    </div>
+    <div class="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-2.5 shadow-2xs">
+      <span class="text-xs text-muted-foreground font-mono">size="default":</span>
+      <Status size="default" variant="success">Connected</Status>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Animations & Bordered Style
+
+Enable `animation="pulse"` or `animation="ping"` to draw attention to live processes, and `bordered` to add an enclosing badge-style border tinted to match the status color.
+
+<ComponentViewer
+  name="status-animations"
+  title="Animations & Bordered"
+  lang="tsx"
+  code={`import { Status } from "@/components/ui/status";
+
+export default function StatusAnimationsDemo() {
+  return (
+    <div class="flex flex-wrap items-center justify-center gap-4 p-4">
+      <Status variant="success" animation="pulse" bordered>
+        Live Feed
+      </Status>
+      <Status variant="info" animation="ping" bordered>
+        Building v2.4.0
+      </Status>
+      <Status variant="warning" bordered>
+        High Latency
+      </Status>
+      <Status variant="error" animation="pulse" bordered>
+        Critical Alert
+      </Status>
+    </div>
+  );
+}`}
+>
+  <div class="flex flex-wrap items-center justify-center gap-4 p-4">
+    <Status variant="success" animation="pulse" bordered>Live Feed</Status>
+    <Status variant="info" animation="ping" bordered>Building v2.4.0</Status>
+    <Status variant="warning" bordered>High Latency</Status>
+    <Status variant="error" animation="pulse" bordered>Critical Alert</Status>
+  </div>
+</ComponentViewer>
+
+### System Status Dashboard
+
+A realistic service health dashboard card showcasing status indicators across multiple microservices.
+
+<ComponentViewer
+  name="status-dashboard"
+  title="System Status Dashboard"
+  lang="tsx"
+  code={`import { Status } from "@/components/ui/status";
+import { Server, Database, Globe, Cpu } from "lucide-solid";
+
+export default function ServiceHealthDemo() {
+  return (
+    <div class="w-full max-w-md rounded-lg border border-border bg-card p-5 shadow-2xs">
+      <div class="flex items-center justify-between border-b border-border/70 pb-3">
+        <div>
+          <h4 class="text-sm font-semibold text-foreground">Infrastructure Status</h4>
+          <p class="text-xs text-muted-foreground">Global production clusters</p>
+        </div>
+        <Status size="sm" variant="success" animation="pulse" bordered>
+          99.98% Uptime
+        </Status>
+      </div>
+
+      <div class="divide-y divide-border/50 pt-1">
+        <div class="flex items-center justify-between py-2.5 text-sm">
+          <div class="flex items-center gap-2.5 text-foreground font-medium">
+            <Globe class="size-4 text-muted-foreground" />
+            <span>Edge CDN Network</span>
+          </div>
+          <Status size="sm" variant="success">Operational</Status>
+        </div>
+        <div class="flex items-center justify-between py-2.5 text-sm">
+          <div class="flex items-center gap-2.5 text-foreground font-medium">
+            <Server class="size-4 text-muted-foreground" />
+            <span>API Gateway (us-east)</span>
+          </div>
+          <Status size="sm" variant="success" animation="pulse">Operational</Status>
+        </div>
+        <div class="flex items-center justify-between py-2.5 text-sm">
+          <div class="flex items-center gap-2.5 text-foreground font-medium">
+            <Database class="size-4 text-muted-foreground" />
+            <span>PostgreSQL Primary</span>
+          </div>
+          <Status size="sm" variant="warning">High Load (88%)</Status>
+        </div>
+        <div class="flex items-center justify-between py-2.5 text-sm">
+          <div class="flex items-center gap-2.5 text-foreground font-medium">
+            <Cpu class="size-4 text-muted-foreground" />
+            <span>Redis Cache Cluster</span>
+          </div>
+          <Status size="sm" variant="info" animation="ping">Reindexing</Status>
+        </div>
+      </div>
+    </div>
+  );
+}`}
+>
+  <div class="w-full max-w-md rounded-lg border border-border bg-card p-5 shadow-2xs">
+    <div class="flex items-center justify-between border-b border-border/70 pb-3">
+      <div>
+        <h4 class="text-sm font-semibold text-foreground">Infrastructure Status</h4>
+        <p class="text-xs text-muted-foreground">Global production clusters</p>
+      </div>
+      <Status size="sm" variant="success" animation="pulse" bordered>99.98% Uptime</Status>
+    </div>
+
+    <div class="divide-y divide-border/50 pt-1">
+      <div class="flex items-center justify-between py-2.5 text-sm">
+        <div class="flex items-center gap-2.5 text-foreground font-medium">
+          <Globe class="size-4 text-muted-foreground" />
+          <span>Edge CDN Network</span>
+        </div>
+        <Status size="sm" variant="success">Operational</Status>
+      </div>
+      <div class="flex items-center justify-between py-2.5 text-sm">
+        <div class="flex items-center gap-2.5 text-foreground font-medium">
+          <Server class="size-4 text-muted-foreground" />
+          <span>API Gateway (us-east)</span>
+        </div>
+        <Status size="sm" variant="success" animation="pulse">Operational</Status>
+      </div>
+      <div class="flex items-center justify-between py-2.5 text-sm">
+        <div class="flex items-center gap-2.5 text-foreground font-medium">
+          <Database class="size-4 text-muted-foreground" />
+          <span>PostgreSQL Primary</span>
+        </div>
+        <Status size="sm" variant="warning">High Load (88%)</Status>
+      </div>
+      <div class="flex items-center justify-between py-2.5 text-sm">
+        <div class="flex items-center gap-2.5 text-foreground font-medium">
+          <Cpu class="size-4 text-muted-foreground" />
+          <span>Redis Cache Cluster</span>
+        </div>
+        <Status size="sm" variant="info" animation="ping">Reindexing</Status>
+      </div>
+    </div>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+### Status
+
+<ApiTable
+  title="Status"
+  items={[
+    {
+      prop: "variant",
+      type: '"neutral" | "info" | "success" | "warning" | "error"',
+      default: '"neutral"',
+      description: "Semantic color scheme applied to the indicator dot and label text.",
+    },
+    {
+      prop: "size",
+      type: '"sm" | "default"',
+      default: '"default"',
+      description: "Visual scale controlling text size, dot diameter, and element spacing.",
+    },
+    {
+      prop: "animation",
+      type: '"none" | "pulse" | "ping"',
+      default: '"none"',
+      description: "Animation effect applied to the status dot. 'pulse' gently breathes, while 'ping' creates an outward radar ripple.",
+    },
+    {
+      prop: "bordered",
+      type: "boolean",
+      default: "false",
+      description: "Whether to wrap the indicator in a rounded container with a tinted border matching the variant.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS class names to apply to the root span.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Label text or supplementary content rendered alongside the status dot.",
+    },
+  ]}
+/>

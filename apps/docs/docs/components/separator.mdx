@@ -1,0 +1,183 @@
+---
+title: Separator
+description: Visually or semantically separates content horizontally or vertically.
+addedAt: 2026-09-12
+---
+
+import { Separator } from "@/components/ui/separator";
+
+<ComponentViewer
+  name="separator"
+  title="Separator"
+  command="bunx @nikala-ui/cli add separator"
+  lang="tsx"
+  code={`<div class="w-full max-w-sm space-y-3">
+  <div class="space-y-1">
+    <h4 class="text-sm font-semibold leading-none text-foreground">Nikala UI</h4>
+    <p class="text-xs text-muted-foreground">SolidJS & Tailwind CSS v4 component system.</p>
+  </div>
+  <Separator />
+  <div class="flex h-5 items-center space-x-3 text-xs font-mono text-muted-foreground">
+    <span class="hover:text-foreground cursor-pointer transition-colors">Docs</span>
+    <Separator orientation="vertical" />
+    <span class="hover:text-foreground cursor-pointer transition-colors">Components</span>
+    <Separator orientation="vertical" />
+    <span class="hover:text-foreground cursor-pointer transition-colors">Source</span>
+  </div>
+</div>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <div class="w-full max-w-sm space-y-3">
+      <div class="space-y-1">
+        <h4 class="text-sm font-semibold leading-none text-foreground">Nikala UI</h4>
+        <p class="text-xs text-muted-foreground">SolidJS & Tailwind CSS v4 component system.</p>
+      </div>
+      <Separator />
+      <div class="flex h-5 items-center space-x-3 text-xs font-mono text-muted-foreground">
+        <span class="hover:text-foreground cursor-pointer transition-colors">Docs</span>
+        <Separator orientation="vertical" />
+        <span class="hover:text-foreground cursor-pointer transition-colors">Components</span>
+        <Separator orientation="vertical" />
+        <span class="hover:text-foreground cursor-pointer transition-colors">Source</span>
+      </div>
+    </div>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Separator } from "@/components/ui/separator";
+```
+
+## Examples
+
+### Vertical Orientation
+
+Use `orientation="vertical"` to render vertical divider rules inside flex containers or breadcrumbs.
+
+<ComponentViewer
+  name="separator-vertical"
+  title="Vertical Orientation"
+  lang="tsx"
+  code={`<div class="flex h-5 items-center space-x-3 sm:space-x-4 text-xs sm:text-sm font-medium">
+  <span class="text-foreground hover:text-primary cursor-pointer transition-colors">Blog</span>
+  <Separator orientation="vertical" />
+  <span class="text-foreground hover:text-primary cursor-pointer transition-colors">Docs</span>
+  <Separator orientation="vertical" />
+  <span class="text-foreground hover:text-primary cursor-pointer transition-colors">Components</span>
+  <Separator orientation="vertical" />
+  <span class="text-muted-foreground hover:text-foreground cursor-pointer transition-colors">GitHub</span>
+</div>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <div class="flex h-5 items-center space-x-3 sm:space-x-4 text-xs sm:text-sm font-medium">
+      <span class="text-foreground hover:text-primary cursor-pointer transition-colors">Blog</span>
+      <Separator orientation="vertical" />
+      <span class="text-foreground hover:text-primary cursor-pointer transition-colors">Docs</span>
+      <Separator orientation="vertical" />
+      <span class="text-foreground hover:text-primary cursor-pointer transition-colors">Components</span>
+      <Separator orientation="vertical" />
+      <span class="text-muted-foreground hover:text-foreground cursor-pointer transition-colors">GitHub</span>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Content Section Dividers
+
+Divide rich paragraphs, card sections, or list items with a clear horizontal visual boundary.
+
+<ComponentViewer
+  name="separator-content"
+  title="Content Section Dividers"
+  lang="tsx"
+  code={`<div class="w-full max-w-md space-y-4">
+  <div>
+    <h4 class="text-sm font-semibold text-foreground">Fine-Grained Reactivity</h4>
+    <p class="text-xs text-muted-foreground mt-1 leading-relaxed">
+      SolidJS signals update only the precise DOM nodes tied to dynamic values, eliminating VDOM diffing.
+    </p>
+  </div>
+  <Separator />
+  <div>
+    <h4 class="text-sm font-semibold text-foreground">Zero Runtime CSS</h4>
+    <p class="text-xs text-muted-foreground mt-1 leading-relaxed">
+      Tailwind CSS v4 precompiles semantic design tokens using native modern CSS properties and OKLCH color spaces.
+    </p>
+  </div>
+</div>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <div class="w-full max-w-md space-y-4">
+      <div>
+        <h4 class="text-sm font-semibold text-foreground">Fine-Grained Reactivity</h4>
+        <p class="text-xs text-muted-foreground mt-1 leading-relaxed">
+          SolidJS signals update only the precise DOM nodes tied to dynamic values, eliminating VDOM diffing.
+        </p>
+      </div>
+      <Separator />
+      <div>
+        <h4 class="text-sm font-semibold text-foreground">Zero Runtime CSS</h4>
+        <p class="text-xs text-muted-foreground mt-1 leading-relaxed">
+          Tailwind CSS v4 precompiles semantic design tokens using native modern CSS properties and OKLCH color spaces.
+        </p>
+      </div>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Labeled Divider
+
+Combine horizontal separators with centered text for authentication flows, search filters, or multi-step divisions.
+
+<ComponentViewer
+  name="separator-labeled"
+  title="Labeled Divider"
+  lang="tsx"
+  code={`<div class="relative flex items-center justify-center w-full max-w-sm">
+  <div class="grow border-t border-border" />
+  <span class="mx-3 text-xs uppercase tracking-wider text-muted-foreground font-mono select-none">
+    Or continue with
+  </span>
+  <div class="grow border-t border-border" />
+</div>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <div class="relative flex items-center justify-center w-full max-w-sm">
+      <div class="grow border-t border-border" />
+      <span class="mx-3 text-xs uppercase tracking-wider text-muted-foreground font-mono select-none">
+        Or continue with
+      </span>
+      <div class="grow border-t border-border" />
+    </div>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Separator Props"
+  items={[
+    {
+      prop: "orientation",
+      type: '"horizontal" | "vertical"',
+      default: '"horizontal"',
+      description: "Line direction orientation axis (horizontal fills width with 1px height; vertical fills height with 1px width).",
+    },
+    {
+      prop: "decorative",
+      type: "boolean",
+      default: "true",
+      description: "Determines if the separator is purely visual (role='none') or announced as a semantic separator to screen readers (role='separator').",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes applied to the divider element.",
+    },
+  ]}
+/>
+

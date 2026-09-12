@@ -1,0 +1,191 @@
+---
+title: Callout
+description: Displays a semantic callout notification block for documentation, articles, and notices with automatic status icons and theme variants.
+addedAt: 2026-09-05
+---
+
+import { Callout, CalloutTitle, CalloutDescription } from "@/components/ui/callout";
+import { Sparkles } from "lucide-solid";
+
+<ComponentViewer
+  name="callout"
+  title="Callout"
+  command="bunx @nikala-ui/cli add callout"
+  lang="tsx"
+  code={`<Callout title="Heads up!">
+  Nikala UI is a lightweight, copy-paste component system built natively for Tailwind CSS v4 and SolidJS.
+</Callout>`}
+>
+  <div class="w-full max-w-xl">
+    <Callout title="Heads up!">
+      Nikala UI is a lightweight, copy-paste component system built natively for Tailwind CSS v4 and SolidJS.
+    </Callout>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Callout, CalloutTitle, CalloutDescription } from "@/components/ui/callout";
+```
+
+## Examples
+
+### Status Variants
+
+Supports `note`, `info`, `tip`, `warning`, `danger`, and `success` styles.
+
+<ComponentViewer
+  name="callout-variants"
+  title="Status variants"
+  lang="tsx"
+  code={`<div class="flex flex-col gap-4 w-full">
+  <Callout variant="note" title="Note">
+    This is a standard informational note highlighting general context.
+  </Callout>
+
+  <Callout variant="info" title="Important Information">
+    Always wrap dynamic children with SolidJS's native children() memoization helper.
+  </Callout>
+
+  <Callout variant="tip" title="Pro Tip">
+    Use bunx @nikala-ui/cli add &lt;component&gt; to install components directly into your codebase.
+  </Callout>
+
+  <Callout variant="warning" title="Deprecation Warning">
+    Avoid direct prop destructuring in SolidJS to preserve fine-grained reactivity tracking.
+  </Callout>
+
+  <Callout variant="danger" title="Breaking Change">
+    The maximum allowed border radius across Nikala UI is rounded-lg.
+  </Callout>
+</div>`}
+>
+  <div class="flex flex-col gap-4 w-full max-w-xl">
+    <Callout variant="note" title="Note">
+      This is a standard informational note highlighting general context.
+    </Callout>
+    <Callout variant="info" title="Important Information">
+      Always wrap dynamic children with SolidJS's native children() memoization helper.
+    </Callout>
+    <Callout variant="tip" title="Pro Tip">
+      Use bunx @nikala-ui/cli add &lt;component&gt; to install components directly into your codebase.
+    </Callout>
+    <Callout variant="warning" title="Deprecation Warning">
+      Avoid direct prop destructuring in SolidJS to preserve fine-grained reactivity tracking.
+    </Callout>
+    <Callout variant="danger" title="Breaking Change">
+      The maximum allowed border radius across Nikala UI is rounded-lg.
+    </Callout>
+  </div>
+</ComponentViewer>
+
+### Custom Icon
+
+Pass any Lucide or custom icon component to override the default variant icon.
+
+<ComponentViewer
+  name="callout-custom-icon"
+  title="Custom icon"
+  lang="tsx"
+  code={`<Callout
+  icon={Sparkles}
+  variant="tip"
+  title="AI Automation"
+>
+  You can integrate Nikala UI with Model Context Protocol (MCP) servers for Cursor, Claude Code, and Antigravity.
+</Callout>`}
+>
+  <div class="w-full max-w-xl">
+    <Callout
+      icon={Sparkles}
+      variant="tip"
+      title="AI Automation"
+    >
+      You can integrate Nikala UI with Model Context Protocol (MCP) servers for Cursor, Claude Code, and Antigravity.
+    </Callout>
+  </div>
+</ComponentViewer>
+
+### Compound Composition
+
+Compose custom layouts with `CalloutTitle` and `CalloutDescription`.
+
+<ComponentViewer
+  name="callout-compound"
+  title="Compound composition"
+  lang="tsx"
+  code={`<Callout variant="info">
+  <CalloutTitle>Compound Composition</CalloutTitle>
+  <CalloutDescription>
+    You can also use Callout with explicit sub-components for advanced customized layouts.
+  </CalloutDescription>
+</Callout>`}
+>
+  <div class="w-full max-w-xl">
+    <Callout variant="info">
+      <CalloutTitle>Compound Composition</CalloutTitle>
+      <CalloutDescription>
+        You can also use Callout with explicit sub-components for advanced customized layouts.
+      </CalloutDescription>
+    </Callout>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Callout"
+  items={[
+    {
+      prop: "variant",
+      type: '"note" | "info" | "tip" | "warning" | "danger" | "success"',
+      default: '"note"',
+      description: "Visual status style and theme variant for the callout container.",
+    },
+    {
+      prop: "title",
+      type: "string",
+      default: "-",
+      description: "Optional heading title text rendered at the top of the callout.",
+    },
+    {
+      prop: "icon",
+      type: "Component<{ class?: string }> | false",
+      default: "variant default",
+      description: "Custom icon component or false to disable the leading icon.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the callout root.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="CalloutTitle"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the heading element.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="CalloutDescription"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the description container.",
+    },
+  ]}
+/>

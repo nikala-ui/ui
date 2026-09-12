@@ -1,0 +1,220 @@
+---
+title: Checkbox
+description: A control that allows the user to toggle between checked and unchecked boolean states.
+addedAt: 2026-09-05
+---
+
+import { createSignal } from "solid-js";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+
+export const ControlledCheckboxDemo = () => {
+  const [agreed, setAgreed] = createSignal(false);
+  return (
+    <div class="space-y-3">
+      <div class="flex items-center space-x-2">
+        <Checkbox
+          id="controlled-demo"
+          checked={agreed()}
+          onChange={(val) => setAgreed(val)}
+        />
+        <Label for="controlled-demo" class="cursor-pointer">
+          Subscribe to newsletter
+        </Label>
+      </div>
+      <p class="text-xs font-mono text-muted-foreground">
+        Status: <span class="font-bold text-foreground">{agreed() ? "Subscribed" : "Unsubscribed"}</span>
+      </p>
+    </div>
+  );
+};
+
+<ComponentViewer
+  name="checkbox"
+  title="Checkbox"
+  command="bunx @nikala-ui/cli add checkbox"
+  lang="tsx"
+  code={`<div class="flex items-center space-x-2">
+  <Checkbox id="terms" />
+  <Label for="terms" class="cursor-pointer">
+    Accept terms and conditions
+  </Label>
+</div>`}
+>
+  <div class="flex items-center space-x-2">
+    <Checkbox id="terms" />
+    <Label for="terms" class="cursor-pointer">
+      Accept terms and conditions
+    </Label>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+```
+
+## Examples
+
+### Disabled State
+
+Pass `disabled={true}` to prevent user interaction.
+
+<ComponentViewer
+  name="checkbox-disabled"
+  title="Disabled state"
+  lang="tsx"
+  code={`<div class="flex flex-col gap-3">
+  <div class="flex items-center space-x-2">
+    <Checkbox id="disabled-1" disabled />
+    <Label for="disabled-1" class="opacity-50 cursor-not-allowed">Disabled unchecked</Label>
+  </div>
+
+  <div class="flex items-center space-x-2">
+    <Checkbox id="disabled-2" defaultChecked disabled />
+    <Label for="disabled-2" class="opacity-50 cursor-not-allowed">Disabled checked</Label>
+  </div>
+</div>`}
+>
+  <div class="flex flex-col gap-3">
+    <div class="flex items-center space-x-2">
+      <Checkbox id="disabled-1" disabled />
+      <Label for="disabled-1" class="opacity-50 cursor-not-allowed">Disabled unchecked</Label>
+    </div>
+
+    <div class="flex items-center space-x-2">
+      <Checkbox id="disabled-2" defaultChecked disabled />
+      <Label for="disabled-2" class="opacity-50 cursor-not-allowed">Disabled checked</Label>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Controlled State
+
+Use `checked` and `onChange` for reactive signal tracking.
+
+<ComponentViewer
+  name="checkbox-controlled"
+  title="Controlled state"
+  lang="tsx"
+  code={`const [agreed, setAgreed] = createSignal(false);
+
+return (
+  <div class="space-y-3">
+    <div class="flex items-center space-x-2">
+      <Checkbox
+        id="controlled"
+        checked={agreed()}
+        onChange={(val) => setAgreed(val)}
+      />
+      <Label for="controlled" class="cursor-pointer">
+        Subscribe to newsletter
+      </Label>
+    </div>
+    <p class="text-xs font-mono text-muted-foreground">
+      Status: <span class="font-bold text-foreground">{agreed() ? "Subscribed" : "Unsubscribed"}</span>
+    </p>
+  </div>
+);`}
+>
+  <ControlledCheckboxDemo />
+</ComponentViewer>
+
+### Form Preferences
+
+Combine checkboxes with sub-titles and cards for preference settings.
+
+<ComponentViewer
+  name="checkbox-form"
+  title="Form preference list"
+  lang="tsx"
+  code={`<div class="space-y-4 max-w-sm w-full rounded-lg border border-border p-4 bg-card">
+  <div class="space-y-1">
+    <h4 class="text-sm font-semibold">Notification Preferences</h4>
+    <p class="text-xs text-muted-foreground">Select the types of emails you would like to receive.</p>
+  </div>
+  <div class="space-y-3 pt-2">
+    <div class="flex items-start space-x-2">
+      <Checkbox id="marketing" defaultChecked class="mt-0.5" />
+      <div class="grid gap-1 leading-none">
+        <Label for="marketing" class="text-xs font-medium cursor-pointer">Marketing emails</Label>
+        <p class="text-[11px] text-muted-foreground">Receive promotional news and feature releases.</p>
+      </div>
+    </div>
+
+    <div class="flex items-start space-x-2">
+      <Checkbox id="security" defaultChecked disabled class="mt-0.5" />
+      <div class="grid gap-1 leading-none">
+        <Label for="security" class="text-xs font-medium opacity-70">Security alerts</Label>
+        <p class="text-[11px] text-muted-foreground">Mandatory system and login security notices.</p>
+      </div>
+    </div>
+  </div>
+</div>`}
+>
+  <div class="space-y-4 max-w-sm w-full rounded-lg border border-border p-4 bg-card">
+    <div class="space-y-1">
+      <h4 class="text-sm font-semibold">Notification Preferences</h4>
+      <p class="text-xs text-muted-foreground">Select the types of emails you would like to receive.</p>
+    </div>
+    <div class="space-y-3 pt-2">
+      <div class="flex items-start space-x-2">
+        <Checkbox id="marketing" defaultChecked class="mt-0.5" />
+        <div class="grid gap-1 leading-none">
+          <Label for="marketing" class="text-xs font-medium cursor-pointer">Marketing emails</Label>
+          <p class="text-[11px] text-muted-foreground">Receive promotional news and feature releases.</p>
+        </div>
+      </div>
+
+      <div class="flex items-start space-x-2">
+        <Checkbox id="security" defaultChecked disabled class="mt-0.5" />
+        <div class="grid gap-1 leading-none">
+          <Label for="security" class="text-xs font-medium opacity-70">Security alerts</Label>
+          <p class="text-[11px] text-muted-foreground">Mandatory system and login security notices.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Checkbox"
+  items={[
+    {
+      prop: "checked",
+      type: "boolean",
+      default: "-",
+      description: "Controlled boolean checked state.",
+    },
+    {
+      prop: "defaultChecked",
+      type: "boolean",
+      default: "false",
+      description: "Initial uncontrolled checked state.",
+    },
+    {
+      prop: "onChange",
+      type: "(checked: boolean) => void",
+      default: "-",
+      description: "Event handler callback triggered when the checked state changes.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables interaction and reduces opacity.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the checkbox button.",
+    },
+  ]}
+/>

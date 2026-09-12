@@ -1,0 +1,252 @@
+---
+title: Rating
+description: An accessible star rating component supporting interactive inputs, hover preview states, and read-only score badges.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import { Rating } from "@/components/ui/rating";
+
+export const LiveRatingDemo = () => {
+  const [rating, setRating] = createSignal(4);
+
+  return (
+    <div class="flex items-center justify-center p-6 w-full">
+      <div class="flex flex-col items-center gap-3">
+        <Rating value={rating()} onChange={setRating} size="lg" />
+        <span class="text-sm text-muted-foreground font-mono">
+          Selected: {rating()} of 5 stars
+        </span>
+      </div>
+    </div>
+  );
+};
+
+<ComponentViewer
+  name="rating"
+  title="Rating"
+  command="bunx @nikala-ui/cli add rating"
+  lang="tsx"
+  code={`const [rating, setRating] = createSignal(4);
+
+return (
+  <div class="flex flex-col items-center gap-3">
+    <Rating value={rating()} onChange={setRating} size="lg" />
+    <span class="text-sm text-muted-foreground font-mono">
+      Selected: {rating()} of 5 stars
+    </span>
+  </div>
+);`}
+>
+  <LiveRatingDemo />
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Rating } from "@/components/ui/rating";
+```
+
+## Examples
+
+### Size Scale
+
+Choose between `sm`, `default`, and `lg` star dimensions.
+
+<ComponentViewer
+  name="rating-sizes"
+  title="Size Scale"
+  lang="tsx"
+  code={`<div class="flex flex-col items-start gap-4">
+  <div class="flex items-center gap-4">
+    <span class="text-xs font-mono text-muted-foreground w-16">sm</span>
+    <Rating size="sm" defaultValue={4} />
+  </div>
+  <div class="flex items-center gap-4">
+    <span class="text-xs font-mono text-muted-foreground w-16">default</span>
+    <Rating size="default" defaultValue={4} />
+  </div>
+  <div class="flex items-center gap-4">
+    <span class="text-xs font-mono text-muted-foreground w-16">lg</span>
+    <Rating size="lg" defaultValue={4} />
+  </div>
+</div>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="flex flex-col items-start gap-4">
+      <div class="flex items-center gap-4">
+        <span class="text-xs font-mono text-muted-foreground w-16">sm</span>
+        <Rating size="sm" defaultValue={4} />
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="text-xs font-mono text-muted-foreground w-16">default</span>
+        <Rating size="default" defaultValue={4} />
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="text-xs font-mono text-muted-foreground w-16">lg</span>
+        <Rating size="lg" defaultValue={4} />
+      </div>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Color Variants
+
+Choose between semantic color variants like `yellow`, `primary`, or `destructive`.
+
+<ComponentViewer
+  name="rating-variants"
+  title="Color Variants"
+  lang="tsx"
+  code={`<div class="flex flex-col items-start gap-4">
+  <div class="flex items-center gap-4">
+    <span class="text-xs font-mono text-muted-foreground w-24">yellow</span>
+    <Rating variant="yellow" defaultValue={5} />
+  </div>
+  <div class="flex items-center gap-4">
+    <span class="text-xs font-mono text-muted-foreground w-24">primary</span>
+    <Rating variant="primary" defaultValue={5} />
+  </div>
+  <div class="flex items-center gap-4">
+    <span class="text-xs font-mono text-muted-foreground w-24">destructive</span>
+    <Rating variant="destructive" defaultValue={5} />
+  </div>
+</div>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="flex flex-col items-start gap-4">
+      <div class="flex items-center gap-4">
+        <span class="text-xs font-mono text-muted-foreground w-24">yellow</span>
+        <Rating variant="yellow" defaultValue={5} />
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="text-xs font-mono text-muted-foreground w-24">primary</span>
+        <Rating variant="primary" defaultValue={5} />
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="text-xs font-mono text-muted-foreground w-24">destructive</span>
+        <Rating variant="destructive" defaultValue={5} />
+      </div>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Read-Only Review Score
+
+Disable user interaction with `readOnly` to showcase customer testimonials and social proof ratings.
+
+<ComponentViewer
+  name="rating-readonly"
+  title="Read-Only Review Score"
+  lang="tsx"
+  code={`<div class="flex items-center gap-3 p-3.5 rounded-lg border border-border bg-card shadow-xs">
+  <Rating value={5} readOnly size="sm" />
+  <span class="text-sm font-semibold text-foreground">4.9 / 5.0</span>
+  <span class="text-xs text-muted-foreground">(1,240 verified reviews)</span>
+</div>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="flex items-center gap-3 p-3.5 rounded-lg border border-border bg-card shadow-xs">
+      <Rating value={5} readOnly size="sm" />
+      <span class="text-sm font-semibold text-foreground">4.9 / 5.0</span>
+      <span class="text-xs text-muted-foreground">(1,240 verified reviews)</span>
+    </div>
+  </div>
+</ComponentViewer>
+
+### 10-Star Scale
+
+Configure `max` to display custom rating scales, such as a 10-star quality rating.
+
+<ComponentViewer
+  name="rating-ten-stars"
+  title="10-Star Scale"
+  lang="tsx"
+  code={`<div class="flex flex-col items-center gap-2">
+  <Rating defaultValue={7} max={10} size="default" />
+  <span class="text-xs text-muted-foreground">Rating out of 10 stars</span>
+</div>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="flex flex-col items-center gap-2">
+      <Rating defaultValue={7} max={10} size="default" />
+      <span class="text-xs text-muted-foreground">Rating out of 10 stars</span>
+    </div>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Rating Props"
+  items={[
+    {
+      prop: "value",
+      type: "number",
+      default: "-",
+      description: "Controlled star rating score value.",
+    },
+    {
+      prop: "defaultValue",
+      type: "number",
+      default: "0",
+      description: "Initial rating score for uncontrolled state.",
+    },
+    {
+      prop: "max",
+      type: "number",
+      default: "5",
+      description: "Maximum number of stars rendered.",
+    },
+    {
+      prop: "size",
+      type: '"sm" | "default" | "lg"',
+      default: '"default"',
+      description: "Dimensions and spacing of the star elements.",
+    },
+    {
+      prop: "variant",
+      type: '"yellow" | "primary" | "destructive"',
+      default: '"yellow"',
+      description: "Color theme for the filled star icons.",
+    },
+    {
+      prop: "readOnly",
+      type: "boolean",
+      default: "false",
+      description: "Disables click and hover interaction for static display.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables interaction and applies muted opacity.",
+    },
+    {
+      prop: "onChange",
+      type: "(value: number) => void",
+      default: "-",
+      description: "Callback invoked when a star score is selected.",
+    },
+    {
+      prop: "onHover",
+      type: "(value: number | null) => void",
+      default: "-",
+      description: "Callback invoked when the cursor hovers over or leaves a star.",
+    },
+    {
+      prop: "starClass",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes applied directly to the Star icons.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the root container element.",
+    },
+  ]}
+/>

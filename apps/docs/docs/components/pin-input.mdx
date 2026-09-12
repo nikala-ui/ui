@@ -1,0 +1,374 @@
+---
+title: Pin Input
+description: Interactive multi-slot PIN/OTP input component for SMS and 2FA authentication verification codes.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import {
+  PinInput,
+  PinInputInput,
+  PinInputLabel,
+} from "@/components/ui/pin-input";
+
+export const LiveBasicPinInput = () => {
+  const [value, setValue] = createSignal("");
+  return (
+    <div class="flex items-center justify-center p-6 w-full">
+      <PinInput
+        type="numeric"
+        length={4}
+        value={value()}
+        onValueChange={setValue}
+        class="flex-col items-center gap-2.5"
+      >
+        <PinInputLabel>Enter 4-Digit Verification Code</PinInputLabel>
+        <div class="flex items-center gap-2">
+          <PinInputInput index={0} />
+          <PinInputInput index={1} />
+          <PinInputInput index={2} />
+          <PinInputInput index={3} />
+        </div>
+      </PinInput>
+    </div>
+  );
+};
+
+export const LiveAlphaPinInput = () => {
+  const [value, setValue] = createSignal("");
+  return (
+    <div class="flex items-center justify-center p-6 w-full">
+      <PinInput
+        type="alphanumeric"
+        length={6}
+        value={value()}
+        onValueChange={setValue}
+        class="flex-col items-center gap-2.5"
+      >
+        <PinInputLabel>License or Promo Code</PinInputLabel>
+        <div class="flex items-center gap-2">
+          <PinInputInput index={0} />
+          <PinInputInput index={1} />
+          <PinInputInput index={2} />
+          <PinInputInput index={3} />
+          <PinInputInput index={4} />
+          <PinInputInput index={5} />
+        </div>
+      </PinInput>
+    </div>
+  );
+};
+
+export const LiveMaskedPinInput = () => {
+  const [value, setValue] = createSignal("");
+  return (
+    <div class="flex items-center justify-center p-6 w-full">
+      <PinInput
+        mask
+        length={4}
+        value={value()}
+        onValueChange={setValue}
+        class="flex-col items-center gap-2.5"
+      >
+        <PinInputLabel>Secret Security PIN</PinInputLabel>
+        <div class="flex items-center gap-2">
+          <PinInputInput index={0} />
+          <PinInputInput index={1} />
+          <PinInputInput index={2} />
+          <PinInputInput index={3} />
+        </div>
+      </PinInput>
+    </div>
+  );
+};
+
+export const LiveGroupedPinInput = () => {
+  const [value, setValue] = createSignal("");
+  return (
+    <div class="flex items-center justify-center p-6 w-full">
+      <PinInput
+        length={6}
+        value={value()}
+        onValueChange={setValue}
+        class="flex-col items-center gap-2.5"
+      >
+        <PinInputLabel>Split 6-Digit Code</PinInputLabel>
+        <div class="flex items-center gap-2">
+          <PinInputInput index={0} />
+          <PinInputInput index={1} />
+          <PinInputInput index={2} />
+          <span class="text-muted-foreground font-bold select-none">-</span>
+          <PinInputInput index={3} />
+          <PinInputInput index={4} />
+          <PinInputInput index={5} />
+        </div>
+      </PinInput>
+    </div>
+  );
+};
+
+export const LiveDisabledPinInput = () => {
+  return (
+    <div class="flex items-center justify-center p-6 w-full">
+      <PinInput
+        disabled
+        value="4829"
+        length={4}
+        class="flex-col items-center gap-2.5"
+      >
+        <PinInputLabel>Locked PIN Input</PinInputLabel>
+        <div class="flex items-center gap-2">
+          <PinInputInput index={0} />
+          <PinInputInput index={1} />
+          <PinInputInput index={2} />
+          <PinInputInput index={3} />
+        </div>
+      </PinInput>
+    </div>
+  );
+};
+
+<ComponentViewer
+  name="pin-input"
+  title="Pin Input"
+  command="bunx @nikala-ui/cli add pin-input"
+  lang="tsx"
+  code={`const [value, setValue] = createSignal("");
+
+return (
+  <PinInput
+    type="numeric"
+    length={4}
+    value={value()}
+    onValueChange={setValue}
+    class="flex-col items-center gap-2.5"
+  >
+    <PinInputLabel>Enter 4-Digit Verification Code</PinInputLabel>
+    <div class="flex items-center gap-2">
+      <PinInputInput index={0} />
+      <PinInputInput index={1} />
+      <PinInputInput index={2} />
+      <PinInputInput index={3} />
+    </div>
+  </PinInput>
+);`}
+>
+  <LiveBasicPinInput />
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  PinInput,
+  PinInputInput,
+  PinInputLabel,
+} from "@/components/ui/pin-input";
+```
+
+## Examples
+
+### Alphanumeric Mode
+
+Allow both letters and digits for promo codes, license keys, or alphanumeric security tokens by setting `type="alphanumeric"`.
+
+<ComponentViewer
+  name="pin-input-alpha"
+  title="Alphanumeric Mode"
+  lang="tsx"
+  code={`const [value, setValue] = createSignal("");
+
+return (
+  <PinInput
+    type="alphanumeric"
+    length={6}
+    value={value()}
+    onValueChange={setValue}
+    class="flex-col items-center gap-2.5"
+  >
+    <PinInputLabel>License or Promo Code</PinInputLabel>
+    <div class="flex items-center gap-2">
+      <PinInputInput index={0} />
+      <PinInputInput index={1} />
+      <PinInputInput index={2} />
+      <PinInputInput index={3} />
+      <PinInputInput index={4} />
+      <PinInputInput index={5} />
+    </div>
+  </PinInput>
+);`}
+>
+  <LiveAlphaPinInput />
+</ComponentViewer>
+
+### Masked Password Mode
+
+Mask entered characters as password dots by setting `mask` to protect sensitive financial or security PIN codes.
+
+<ComponentViewer
+  name="pin-input-masked"
+  title="Masked Password Mode"
+  lang="tsx"
+  code={`const [value, setValue] = createSignal("");
+
+return (
+  <PinInput
+    mask
+    length={4}
+    value={value()}
+    onValueChange={setValue}
+    class="flex-col items-center gap-2.5"
+  >
+    <PinInputLabel>Secret Security PIN</PinInputLabel>
+    <div class="flex items-center gap-2">
+      <PinInputInput index={0} />
+      <PinInputInput index={1} />
+      <PinInputInput index={2} />
+      <PinInputInput index={3} />
+    </div>
+  </PinInput>
+);`}
+>
+  <LiveMaskedPinInput />
+</ComponentViewer>
+
+### Separated Groups
+
+Organize multi-digit inputs into readable clusters with custom separators, such as a hyphen between two 3-digit groups.
+
+<ComponentViewer
+  name="pin-input-grouped"
+  title="Separated Groups"
+  lang="tsx"
+  code={`const [value, setValue] = createSignal("");
+
+return (
+  <PinInput
+    length={6}
+    value={value()}
+    onValueChange={setValue}
+    class="flex-col items-center gap-2.5"
+  >
+    <PinInputLabel>Split 6-Digit Code</PinInputLabel>
+    <div class="flex items-center gap-2">
+      <PinInputInput index={0} />
+      <PinInputInput index={1} />
+      <PinInputInput index={2} />
+      <span class="text-muted-foreground font-bold select-none">-</span>
+      <PinInputInput index={3} />
+      <PinInputInput index={4} />
+      <PinInputInput index={5} />
+    </div>
+  </PinInput>
+);`}
+>
+  <LiveGroupedPinInput />
+</ComponentViewer>
+
+### Disabled State
+
+Disable user interaction across all slots with `disabled`.
+
+<ComponentViewer
+  name="pin-input-disabled"
+  title="Disabled State"
+  lang="tsx"
+  code={`<PinInput
+  disabled
+  value="4829"
+  length={4}
+  class="flex-col items-center gap-2.5"
+>
+  <PinInputLabel>Locked PIN Input</PinInputLabel>
+  <div class="flex items-center gap-2">
+    <PinInputInput index={0} />
+    <PinInputInput index={1} />
+    <PinInputInput index={2} />
+    <PinInputInput index={3} />
+  </div>
+</PinInput>`}
+>
+  <LiveDisabledPinInput />
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="PinInput Props"
+  items={[
+    {
+      prop: "value",
+      type: "string",
+      default: '""',
+      description: "Controlled string value of the entire PIN code.",
+    },
+    {
+      prop: "onValueChange",
+      type: "(value: string) => void",
+      default: "-",
+      description: "Callback invoked whenever any slot value changes.",
+    },
+    {
+      prop: "length",
+      type: "number",
+      default: "6",
+      description: "Total number of PIN/OTP input slots.",
+    },
+    {
+      prop: "type",
+      type: '"numeric" | "alphanumeric"',
+      default: '"numeric"',
+      description: "Restricts input to digits [0-9] or allows alphanumeric characters [a-zA-Z0-9].",
+    },
+    {
+      prop: "mask",
+      type: "boolean",
+      default: "false",
+      description: "Masks slot content as password characters.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables interaction across all slot inputs.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the root container.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="PinInputInput Props"
+  items={[
+    {
+      prop: "index",
+      type: "number",
+      default: "-",
+      description: "Required 0-based index indicating the slot position in the PIN sequence.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the individual slot input.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="PinInputLabel Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the label element.",
+    },
+  ]}
+/>

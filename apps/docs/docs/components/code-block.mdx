@@ -1,0 +1,186 @@
+---
+title: Code Block
+description: A structured code block container with filename header, language indicator, and interactive copy to clipboard button.
+addedAt: 2026-09-05
+---
+
+import { CodeBlock } from "@/components/ui/code-block";
+
+export const defaultSnippet = `bunx @nikala-ui/cli add button`;
+
+export const appSnippet = `import { createSignal } from "solid-js";
+import { Button } from "@/components/ui/button";
+
+export default function App() {
+  const [count, setCount] = createSignal(0);
+  return <Button onClick={() => setCount(c => c + 1)}>Count: {count()}</Button>;
+}`;
+
+export const jsSnippet = `const greeting = 'Hello, Nikala UI!';
+console.log(greeting);`;
+
+<ComponentViewer
+  name="code-block"
+  title="Code Block"
+  command="bunx @nikala-ui/cli add code-block"
+  lang="tsx"
+  code={`<CodeBlock
+  code="bunx @nikala-ui/cli add button"
+  lang="bash"
+/>`}
+>
+  <div class="w-full max-w-xl">
+    <CodeBlock
+      code={defaultSnippet}
+      lang="bash"
+    />
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { CodeBlock } from "@/components/ui/code-block";
+```
+
+## Examples
+
+### Package Manager Switcher
+
+Pass `showPmSwitcher` and customize runner options using `managers`.
+
+<ComponentViewer
+  name="code-block-pm"
+  title="Package manager switcher"
+  lang="tsx"
+  code={`<CodeBlock
+  code="bunx @nikala-ui/cli add button"
+  lang="bash"
+  showPmSwitcher={true}
+  managers={["bunx", "npx", "pnpm", "yarn"]}
+/>`}
+>
+  <div class="w-full max-w-xl">
+    <CodeBlock
+      code={defaultSnippet}
+      lang="bash"
+      showPmSwitcher={true}
+      managers={["bunx", "npx", "pnpm", "yarn"]}
+    />
+  </div>
+</ComponentViewer>
+
+### With Filename & Language
+
+Displays a top header bar with the filename and language indicator badge.
+
+<ComponentViewer
+  name="code-block-filename"
+  title="With filename and language"
+  lang="tsx"
+  code={`<CodeBlock
+  filename="App.tsx"
+  lang="tsx"
+  code={\`import { createSignal } from "solid-js";
+import { Button } from "@/components/ui/button";
+
+export default function App() {
+  const [count, setCount] = createSignal(0);
+  return <Button onClick={() => setCount(c => c + 1)}>Count: {count()}</Button>;
+}\`}
+/>`}
+>
+  <div class="w-full max-w-xl">
+    <CodeBlock
+      filename="App.tsx"
+      lang="tsx"
+      code={appSnippet}
+    />
+  </div>
+</ComponentViewer>
+
+### Floating Copy Button
+
+When no header bar is displayed, the copy button smoothly floats in on hover.
+
+<ComponentViewer
+  name="code-block-floating"
+  title="Floating copy button"
+  lang="tsx"
+  code={`<CodeBlock
+  lang="javascript"
+  code={\`const greeting = 'Hello, Nikala UI!';
+console.log(greeting);\`}
+/>`}
+>
+  <div class="w-full max-w-xl">
+    <CodeBlock
+      lang="javascript"
+      code={jsSnippet}
+    />
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="CodeBlock"
+  items={[
+    {
+      prop: "code",
+      type: "string",
+      default: "-",
+      description: "The raw source code text to display and copy to the clipboard.",
+    },
+    {
+      prop: "filename",
+      type: "string",
+      default: "-",
+      description: "Optional file name displayed in the top header bar (e.g. 'App.tsx').",
+    },
+    {
+      prop: "language",
+      type: "string",
+      default: "-",
+      description: "Optional language label badge (e.g. 'tsx', 'rust', 'bash').",
+    },
+    {
+      prop: "lang",
+      type: "string",
+      default: '"tsx"',
+      description: "Shorthand alias for language.",
+    },
+    {
+      prop: "isCli",
+      type: "boolean",
+      default: "false",
+      description: "Whether the code snippet is an executable CLI command with bash token highlighting.",
+    },
+    {
+      prop: "showPmSwitcher",
+      type: "boolean",
+      default: "false",
+      description: "Shows interactive package manager runner tabs (bunx, npx, pnpm, yarn) in the header.",
+    },
+    {
+      prop: "managers",
+      type: '("bunx" | "npx" | "pnpm" | "yarn")[]',
+      default: '["bunx", "npx", "pnpm", "yarn"]',
+      description: "Custom array of package manager runner tabs to display.",
+    },
+    {
+      prop: "copyable",
+      type: "boolean",
+      default: "true",
+      description: "Whether the interactive copy to clipboard button is enabled.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the code block container.",
+    },
+  ]}
+/>

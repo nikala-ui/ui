@@ -1,0 +1,134 @@
+---
+title: Label
+description: Accessible caption label for form controls and inputs.
+addedAt: 2026-09-12
+---
+
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+
+<ComponentViewer
+  name="label"
+  title="Label"
+  command="bunx @nikala-ui/cli add label"
+  lang="tsx"
+  code={`<div class="flex items-center space-x-2">
+  <Checkbox id="terms-demo" />
+  <Label for="terms-demo" class="cursor-pointer">Accept terms and conditions</Label>
+</div>`}
+>
+  <div class="flex items-center space-x-2">
+    <Checkbox id="terms-demo" />
+    <Label for="terms-demo" class="cursor-pointer">Accept terms and conditions</Label>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Label } from "@/components/ui/label";
+```
+
+## Examples
+
+### With Input Field
+
+Connect `Label` to an input via `for` and matching `id`.
+
+<ComponentViewer
+  name="label-input"
+  title="Label with input field"
+  lang="tsx"
+  code={`<div class="grid w-full max-w-sm items-center gap-1.5">
+  <Label for="email-input">Email Address</Label>
+  <Input type="email" id="email-input" placeholder="nikala@pirosmani.ge" />
+</div>`}
+>
+  <div class="grid w-full max-w-sm items-center gap-1.5">
+    <Label for="email-input">Email Address</Label>
+    <Input type="email" id="email-input" placeholder="nikala@pirosmani.ge" />
+  </div>
+</ComponentViewer>
+
+### Disabled Peer States
+
+Automatically reduces label opacity when associated with a disabled form control via `peer-disabled` styles.
+
+<ComponentViewer
+  name="label-disabled"
+  title="Label disabled peer states"
+  lang="tsx"
+  code={`<div class="flex flex-col gap-4 max-w-sm w-full">
+  <div class="flex items-center space-x-2">
+    <Checkbox id="check-disabled" disabled />
+    <Label for="check-disabled">Disabled Checkbox Label</Label>
+  </div>
+
+  <div class="grid gap-1.5">
+    <Label for="input-disabled">Disabled Input Label</Label>
+    <Input id="input-disabled" disabled placeholder="Disabled input field" />
+  </div>
+</div>`}
+>
+  <div class="flex flex-col gap-4 max-w-sm w-full">
+    <div class="flex items-center space-x-2">
+      <Checkbox id="check-disabled" disabled />
+      <Label for="check-disabled">Disabled Checkbox Label</Label>
+    </div>
+
+    <div class="grid gap-1.5">
+      <Label for="input-disabled">Disabled Input Label</Label>
+      <Input id="input-disabled" disabled placeholder="Disabled input field" />
+    </div>
+  </div>
+</ComponentViewer>
+
+### Required Indicator
+
+Labels can include custom indicators or helper captions for mandatory form inputs.
+
+<ComponentViewer
+  name="label-required"
+  title="Label with required indicator"
+  lang="tsx"
+  code={`<div class="grid w-full max-w-sm items-center gap-1.5">
+  <Label for="username" class="flex items-center gap-1">Username <span class="text-destructive">*</span></Label>
+  <Input id="username" placeholder="pirosmani" required />
+  <p class="text-xs text-muted-foreground">This will be your public display name.</p>
+</div>`}
+>
+  <div class="grid w-full max-w-sm items-center gap-1.5">
+    <Label for="username" class="flex items-center gap-1">Username <span class="text-destructive">*</span></Label>
+    <Input id="username" placeholder="pirosmani" required />
+    <p class="text-xs text-muted-foreground">This will be your public display name.</p>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Label"
+  items={[
+    {
+      prop: "for",
+      type: "string",
+      default: "-",
+      description: "Associates the label with a form control id for accessibility and focus targeting.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS class names to apply to the label element.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Text content or elements displayed inside the label.",
+    },
+  ]}
+/>

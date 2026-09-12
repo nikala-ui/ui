@@ -1,0 +1,816 @@
+---
+title: Timeline
+description: A responsive chronological display for event streams, activity logs, order tracking, and multi-step workflows.
+addedAt: 2026-09-12
+---
+
+import {
+  Timeline,
+  TimelineItem,
+  TimelineSeparator,
+  TimelinePoint,
+  TimelineConnector,
+  TimelineContent,
+  TimelineOppositeContent,
+  TimelineTitle,
+  TimelineDescription,
+  TimelineTime,
+} from "@/components/ui/timeline";
+import { Badge } from "@/components/ui/badge";
+import {
+  Check,
+  CreditCard,
+  Package,
+  Truck,
+  Rocket,
+  Sparkles,
+  GitBranch,
+  Clock,
+  Home,
+  AlertTriangle,
+} from "lucide-solid";
+
+A compound chronological display for event streams, activity logs, shipment tracking, deployment pipelines, and roadmap milestones. Supports vertical, horizontal, and alternating layouts.
+
+export function TimelineHeroDemo() {
+  return (
+    <div class="w-full max-w-lg p-2">
+      <Timeline>
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="success">
+              <Check class="size-4" />
+            </TimelinePoint>
+            <TimelineConnector />
+          </TimelineSeparator>
+          <TimelineContent>
+            <div class="flex items-center justify-between gap-2">
+              <TimelineTitle>Order Placed</TimelineTitle>
+              <TimelineTime>Oct 14, 09:30 AM</TimelineTime>
+            </div>
+            <TimelineDescription>Your order #NK-9281 has been received and logged.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="success">
+              <CreditCard class="size-4" />
+            </TimelinePoint>
+            <TimelineConnector />
+          </TimelineSeparator>
+          <TimelineContent>
+            <div class="flex items-center justify-between gap-2">
+              <TimelineTitle>Payment Confirmed</TimelineTitle>
+              <TimelineTime>Oct 14, 09:32 AM</TimelineTime>
+            </div>
+            <TimelineDescription>Payment of $149.00 processed via Stripe.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="primary">
+              <Package class="size-4" />
+            </TimelinePoint>
+            <TimelineConnector dashed />
+          </TimelineSeparator>
+          <TimelineContent>
+            <div class="flex items-center justify-between gap-2">
+              <TimelineTitle class="text-primary">Fulfillment & Packaging</TimelineTitle>
+              <Badge variant="outline" class="text-[10px] h-5">In Progress</Badge>
+            </div>
+            <TimelineDescription>Items packed at Tbilisi Logistics Hub.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="muted">
+              <Truck class="size-4" />
+            </TimelinePoint>
+          </TimelineSeparator>
+          <TimelineContent>
+            <div class="flex items-center justify-between gap-2">
+              <TimelineTitle class="text-muted-foreground">Out for Delivery</TimelineTitle>
+              <TimelineTime>Pending</TimelineTime>
+            </div>
+            <TimelineDescription>Courier dispatch scheduled for tomorrow morning.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+      </Timeline>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="timeline"
+  title="Timeline (Order Tracking)"
+  command="bunx @nikala-ui/cli add timeline"
+  lang="tsx"
+  code={`import {
+  Timeline,
+  TimelineItem,
+  TimelineSeparator,
+  TimelinePoint,
+  TimelineConnector,
+  TimelineContent,
+  TimelineTitle,
+  TimelineDescription,
+  TimelineTime,
+} from "@/components/ui/timeline";
+import { Badge } from "@/components/ui/badge";
+import { Check, CreditCard, Package, Truck } from "lucide-solid";
+
+export default function OrderTrackingDemo() {
+  return (
+    <div class="w-full max-w-lg p-2">
+      <Timeline>
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="success">
+              <Check class="size-4" />
+            </TimelinePoint>
+            <TimelineConnector />
+          </TimelineSeparator>
+          <TimelineContent>
+            <div class="flex items-center justify-between gap-2">
+              <TimelineTitle>Order Placed</TimelineTitle>
+              <TimelineTime>Oct 14, 09:30 AM</TimelineTime>
+            </div>
+            <TimelineDescription>Your order #NK-9281 has been received and logged.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="success">
+              <CreditCard class="size-4" />
+            </TimelinePoint>
+            <TimelineConnector />
+          </TimelineSeparator>
+          <TimelineContent>
+            <div class="flex items-center justify-between gap-2">
+              <TimelineTitle>Payment Confirmed</TimelineTitle>
+              <TimelineTime>Oct 14, 09:32 AM</TimelineTime>
+            </div>
+            <TimelineDescription>Payment of $149.00 processed via Stripe.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="primary">
+              <Package class="size-4" />
+            </TimelinePoint>
+            <TimelineConnector dashed />
+          </TimelineSeparator>
+          <TimelineContent>
+            <div class="flex items-center justify-between gap-2">
+              <TimelineTitle class="text-primary">Fulfillment & Packaging</TimelineTitle>
+              <Badge variant="outline" class="text-[10px] h-5">In Progress</Badge>
+            </div>
+            <TimelineDescription>Items packed at Tbilisi Logistics Hub.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="muted">
+              <Truck class="size-4" />
+            </TimelinePoint>
+          </TimelineSeparator>
+          <TimelineContent>
+            <div class="flex items-center justify-between gap-2">
+              <TimelineTitle class="text-muted-foreground">Out for Delivery</TimelineTitle>
+              <TimelineTime>Pending</TimelineTime>
+            </div>
+            <TimelineDescription>Courier dispatch scheduled for tomorrow morning.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+      </Timeline>
+    </div>
+  );
+}`}
+>
+  <TimelineHeroDemo />
+</ComponentViewer>
+
+## Usage
+
+Import the timeline components into your SolidJS application:
+
+```tsx
+import {
+  Timeline,
+  TimelineItem,
+  TimelineSeparator,
+  TimelinePoint,
+  TimelineConnector,
+  TimelineContent,
+  TimelineOppositeContent,
+  TimelineTitle,
+  TimelineDescription,
+  TimelineTime,
+} from "@/components/ui/timeline";
+```
+
+## Examples
+
+### Alternating Layout
+
+Use `align="alternate"` on the root `Timeline` along with `TimelineOppositeContent` to render timestamps and metadata alternating on opposite sides of the track line.
+
+export function TimelineAlternateDemo() {
+  return (
+    <div class="w-full max-w-2xl p-2">
+      <Timeline align="alternate">
+        <TimelineItem>
+          <TimelineOppositeContent>
+            <TimelineTime>Q1 2026</TimelineTime>
+          </TimelineOppositeContent>
+          <TimelineSeparator>
+            <TimelinePoint status="success">
+              <Rocket class="size-4" />
+            </TimelinePoint>
+            <TimelineConnector />
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle>Nikala UI v1.0 Launch</TimelineTitle>
+            <TimelineDescription>Official public release with 40+ primitives and Tailwind CSS v4 support.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineOppositeContent>
+            <TimelineTime>Q2 2026</TimelineTime>
+          </TimelineOppositeContent>
+          <TimelineSeparator>
+            <TimelinePoint status="primary">
+              <Sparkles class="size-4" />
+            </TimelinePoint>
+            <TimelineConnector />
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle>AI MCP Server Integration</TimelineTitle>
+            <TimelineDescription>Context-aware Model Context Protocol tools for Cursor, Windsurf, and Claude.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineOppositeContent>
+            <TimelineTime>Q3 2026</TimelineTime>
+          </TimelineOppositeContent>
+          <TimelineSeparator>
+            <TimelinePoint status="muted">
+              <GitBranch class="size-4" />
+            </TimelinePoint>
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle>Enterprise Template Suite</TimelineTitle>
+            <TimelineDescription>Full-stack dashboard boilerplates with SSR authentication and TanStack table presets.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+      </Timeline>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="timeline-alternate"
+  title="Alternating Milestones"
+  command="bunx @nikala-ui/cli add timeline"
+  lang="tsx"
+  code={`import {
+  Timeline,
+  TimelineItem,
+  TimelineSeparator,
+  TimelinePoint,
+  TimelineConnector,
+  TimelineContent,
+  TimelineOppositeContent,
+  TimelineTitle,
+  TimelineDescription,
+  TimelineTime,
+} from "@/components/ui/timeline";
+import { Rocket, Sparkles, GitBranch } from "lucide-solid";
+
+export default function AlternatingTimelineDemo() {
+  return (
+    <div class="w-full max-w-2xl p-2">
+      <Timeline align="alternate">
+        <TimelineItem>
+          <TimelineOppositeContent>
+            <TimelineTime>Q1 2026</TimelineTime>
+          </TimelineOppositeContent>
+          <TimelineSeparator>
+            <TimelinePoint status="success">
+              <Rocket class="size-4" />
+            </TimelinePoint>
+            <TimelineConnector />
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle>Nikala UI v1.0 Launch</TimelineTitle>
+            <TimelineDescription>Official public release with 40+ primitives and Tailwind CSS v4 support.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineOppositeContent>
+            <TimelineTime>Q2 2026</TimelineTime>
+          </TimelineOppositeContent>
+          <TimelineSeparator>
+            <TimelinePoint status="primary">
+              <Sparkles class="size-4" />
+            </TimelinePoint>
+            <TimelineConnector />
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle>AI MCP Server Integration</TimelineTitle>
+            <TimelineDescription>Context-aware Model Context Protocol tools for Cursor, Windsurf, and Claude.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineOppositeContent>
+            <TimelineTime>Q3 2026</TimelineTime>
+          </TimelineOppositeContent>
+          <TimelineSeparator>
+            <TimelinePoint status="muted">
+              <GitBranch class="size-4" />
+            </TimelinePoint>
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle>Enterprise Template Suite</TimelineTitle>
+            <TimelineDescription>Full-stack dashboard boilerplates with SSR authentication and TanStack table presets.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+      </Timeline>
+    </div>
+  );
+}`}
+>
+  <TimelineAlternateDemo />
+</ComponentViewer>
+
+### Horizontal Pipeline
+
+Set `orientation="horizontal"` on the root `Timeline` to build linear pipelines, CI/CD runners, and step progress indicators.
+
+export function TimelineHorizontalDemo() {
+  return (
+    <div class="w-full max-w-xl p-4">
+      <Timeline orientation="horizontal">
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="success"><Check class="size-3.5" /></TimelinePoint>
+            <TimelineConnector />
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle class="text-xs">1. Build</TimelineTitle>
+            <TimelineTime>24s</TimelineTime>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="success"><Check class="size-3.5" /></TimelinePoint>
+            <TimelineConnector />
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle class="text-xs">2. Tests</TimelineTitle>
+            <TimelineTime>12s</TimelineTime>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="primary"><Clock class="size-3.5" /></TimelinePoint>
+            <TimelineConnector dashed />
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle class="text-xs text-primary">3. Deploy</TimelineTitle>
+            <TimelineTime>Running</TimelineTime>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="muted"><Home class="size-3.5" /></TimelinePoint>
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle class="text-xs text-muted-foreground">4. Live</TimelineTitle>
+            <TimelineTime>Queued</TimelineTime>
+          </TimelineContent>
+        </TimelineItem>
+      </Timeline>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="timeline-horizontal"
+  title="Horizontal Pipeline"
+  command="bunx @nikala-ui/cli add timeline"
+  lang="tsx"
+  code={`import {
+  Timeline,
+  TimelineItem,
+  TimelineSeparator,
+  TimelinePoint,
+  TimelineConnector,
+  TimelineContent,
+  TimelineTitle,
+  TimelineTime,
+} from "@/components/ui/timeline";
+import { Check, Clock, Home } from "lucide-solid";
+
+export default function PipelineDemo() {
+  return (
+    <div class="w-full max-w-xl p-4">
+      <Timeline orientation="horizontal">
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="success"><Check class="size-3.5" /></TimelinePoint>
+            <TimelineConnector />
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle class="text-xs">1. Build</TimelineTitle>
+            <TimelineTime>24s</TimelineTime>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="success"><Check class="size-3.5" /></TimelinePoint>
+            <TimelineConnector />
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle class="text-xs">2. Tests</TimelineTitle>
+            <TimelineTime>12s</TimelineTime>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="primary"><Clock class="size-3.5" /></TimelinePoint>
+            <TimelineConnector dashed />
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle class="text-xs text-primary">3. Deploy</TimelineTitle>
+            <TimelineTime>Running</TimelineTime>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="muted"><Home class="size-3.5" /></TimelinePoint>
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle class="text-xs text-muted-foreground">4. Live</TimelineTitle>
+            <TimelineTime>Queued</TimelineTime>
+          </TimelineContent>
+        </TimelineItem>
+      </Timeline>
+    </div>
+  );
+}`}
+>
+  <TimelineHorizontalDemo />
+</ComponentViewer>
+
+### Status & Marker Variants
+
+`TimelinePoint` supports semantic status tones (`primary`, `success`, `warning`, `destructive`, `muted`) and styling variants (`default`, `solid`, `subtle`, `outline`).
+
+export function TimelineStatusDemo() {
+  return (
+    <div class="w-full max-w-md p-2">
+      <Timeline size="sm">
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="success">
+              <Check class="size-3" />
+            </TimelinePoint>
+            <TimelineConnector />
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle class="text-xs">Task Complete (Success)</TimelineTitle>
+            <TimelineDescription class="text-xs">All unit tests passed successfully.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="warning">
+              <AlertTriangle class="size-3" />
+            </TimelinePoint>
+            <TimelineConnector dashed />
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle class="text-xs text-amber-500">Warning Emitted</TimelineTitle>
+            <TimelineDescription class="text-xs">Performance degradation detected in bundle analyzer.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="destructive">
+              <AlertTriangle class="size-3" />
+            </TimelinePoint>
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle class="text-xs text-destructive">Build Failed (Destructive)</TimelineTitle>
+            <TimelineDescription class="text-xs">TypeScript compilation error on line 42.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+      </Timeline>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="timeline-status"
+  title="Status Variants"
+  command="bunx @nikala-ui/cli add timeline"
+  lang="tsx"
+  code={`import {
+  Timeline,
+  TimelineItem,
+  TimelineSeparator,
+  TimelinePoint,
+  TimelineConnector,
+  TimelineContent,
+  TimelineTitle,
+  TimelineDescription,
+} from "@/components/ui/timeline";
+import { Check, AlertTriangle } from "lucide-solid";
+
+export default function StatusTimelineDemo() {
+  return (
+    <div class="w-full max-w-md p-2">
+      <Timeline size="sm">
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="success">
+              <Check class="size-3" />
+            </TimelinePoint>
+            <TimelineConnector />
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle class="text-xs">Task Complete (Success)</TimelineTitle>
+            <TimelineDescription class="text-xs">All unit tests passed successfully.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="warning">
+              <AlertTriangle class="size-3" />
+            </TimelinePoint>
+            <TimelineConnector dashed />
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle class="text-xs text-amber-500">Warning Emitted</TimelineTitle>
+            <TimelineDescription class="text-xs">Performance degradation detected in bundle analyzer.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+
+        <TimelineItem>
+          <TimelineSeparator>
+            <TimelinePoint status="destructive">
+              <AlertTriangle class="size-3" />
+            </TimelinePoint>
+          </TimelineSeparator>
+          <TimelineContent>
+            <TimelineTitle class="text-xs text-destructive">Build Failed (Destructive)</TimelineTitle>
+            <TimelineDescription class="text-xs">TypeScript compilation error on line 42.</TimelineDescription>
+          </TimelineContent>
+        </TimelineItem>
+      </Timeline>
+    </div>
+  );
+}`}
+>
+  <TimelineStatusDemo />
+</ComponentViewer>
+
+## API Reference
+
+### Timeline
+
+<ApiTable
+  title="Timeline"
+  items={[
+    {
+      prop: "orientation",
+      type: '"vertical" | "horizontal"',
+      default: '"vertical"',
+      description: "Layout direction of the timeline flow.",
+    },
+    {
+      prop: "align",
+      type: '"left" | "right" | "alternate"',
+      default: '"left"',
+      description: "Alignment of content relative to the separator line track.",
+    },
+    {
+      prop: "size",
+      type: '"sm" | "default" | "lg"',
+      default: '"default"',
+      description: "Size scale for point markers and line connector spacing.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the root ordered list element.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Sequential TimelineItem elements.",
+    },
+  ]}
+/>
+
+### TimelineItem
+
+<ApiTable
+  title="TimelineItem"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the list item container.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Compound timeline components (TimelineSeparator, TimelineContent, TimelineOppositeContent).",
+    },
+  ]}
+/>
+
+### TimelineSeparator
+
+<ApiTable
+  title="TimelineSeparator"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the separator flex wrapper.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "TimelinePoint dot and TimelineConnector line elements.",
+    },
+  ]}
+/>
+
+### TimelinePoint
+
+<ApiTable
+  title="TimelinePoint"
+  items={[
+    {
+      prop: "variant",
+      type: '"default" | "solid" | "subtle" | "outline"',
+      default: '"default"',
+      description: "Visual container styling variant of the point marker.",
+    },
+    {
+      prop: "status",
+      type: '"default" | "primary" | "success" | "warning" | "destructive" | "muted"',
+      default: '"default"',
+      description: "Semantic color indicator state for the point marker.",
+    },
+    {
+      prop: "size",
+      type: '"sm" | "default" | "lg"',
+      default: '"default"',
+      description: "Dimensions of the marker node. Overrides parent Timeline size if specified.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes for the marker element.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Optional icon or numeric index displayed inside the marker dot.",
+    },
+  ]}
+/>
+
+### TimelineConnector
+
+<ApiTable
+  title="TimelineConnector"
+  items={[
+    {
+      prop: "dashed",
+      type: "boolean",
+      default: "false",
+      description: "Renders a dashed connecting line instead of a solid track.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to customize color, width, or animation.",
+    },
+  ]}
+/>
+
+### TimelineContent
+
+<ApiTable
+  title="TimelineContent"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the content container.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Event body elements including TimelineTitle, TimelineDescription, and TimelineTime.",
+    },
+  ]}
+/>
+
+### TimelineOppositeContent
+
+<ApiTable
+  title="TimelineOppositeContent"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes for the opposite side container.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Metadata or timestamps rendered on the opposing side in alternate layouts.",
+    },
+  ]}
+/>
+
+### TimelineTitle
+
+<ApiTable
+  title="TimelineTitle"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the heading element.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Title text content.",
+    },
+  ]}
+/>
+
+### TimelineDescription
+
+<ApiTable
+  title="TimelineDescription"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the description paragraph.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Description text content.",
+    },
+  ]}
+/>
+
+### TimelineTime
+
+<ApiTable
+  title="TimelineTime"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the time element.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Timestamp or duration text content.",
+    },
+  ]}
+/>
+

@@ -1,0 +1,124 @@
+---
+title: Button Group
+description: Groups related buttons into a connected horizontal or vertical control.
+addedAt: 2026-09-05
+---
+
+import { ButtonGroup } from "@/components/ui/button-group";
+import { Button } from "@/components/ui/button";
+
+<ComponentViewer
+  name="button-group"
+  title="Button Group"
+  command="bunx @nikala-ui/cli add button-group"
+  lang="tsx"
+  code={`<ButtonGroup aria-label="Document actions">
+  <Button variant="default">Copy</Button>
+  <Button variant="default">Share</Button>
+  <Button variant="default">Export</Button>
+</ButtonGroup>`}
+>
+  <ButtonGroup aria-label="Document actions">
+    <Button variant="default">Copy</Button>
+    <Button variant="default">Share</Button>
+    <Button variant="default">Export</Button>
+  </ButtonGroup>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
+```
+
+## Examples
+
+### Vertical
+
+Use `orientation="vertical"` for stacked actions.
+
+<ComponentViewer
+  name="button-group-vertical"
+  title="Vertical"
+  lang="tsx"
+  code={`<ButtonGroup orientation="vertical" aria-label="View options">
+  <Button variant="secondary">List</Button>
+  <Button variant="secondary">Grid</Button>
+  <Button variant="secondary">Calendar</Button>
+</ButtonGroup>`}
+>
+  <ButtonGroup orientation="vertical" aria-label="View options">
+    <Button variant="secondary">List</Button>
+    <Button variant="secondary">Grid</Button>
+    <Button variant="secondary">Calendar</Button>
+  </ButtonGroup>
+</ComponentViewer>
+
+### Mixed variants
+
+Each child remains a regular Button, so variants and disabled states can be mixed.
+
+<ComponentViewer
+  name="button-group-mixed"
+  title="Mixed variants"
+  lang="tsx"
+  code={`<ButtonGroup aria-label="File actions">
+  <Button>Save</Button>
+  <Button variant="secondary">Save as...</Button>
+  <Button variant="outline">Cancel</Button>
+</ButtonGroup>`}
+>
+  <ButtonGroup aria-label="File actions">
+    <Button>Save</Button>
+    <Button variant="secondary">Save as...</Button>
+    <Button variant="outline">Cancel</Button>
+  </ButtonGroup>
+</ComponentViewer>
+
+### Outline
+
+Use `variant="outline"` on all buttons for a subtle segmented appearance.
+
+<ComponentViewer
+  name="button-group-outline"
+  title="Outline"
+  lang="tsx"
+  code={`<ButtonGroup aria-label="Pagination">
+  <Button variant="outline">Previous</Button>
+  <Button variant="outline">Next</Button>
+</ButtonGroup>`}
+>
+  <ButtonGroup aria-label="Pagination">
+    <Button variant="outline">Previous</Button>
+    <Button variant="outline">Next</Button>
+  </ButtonGroup>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="ButtonGroup"
+  items={[
+    {
+      prop: "orientation",
+      type: '"horizontal" | "vertical"',
+      default: '"horizontal"',
+      description: "Controls whether child buttons are arranged in a row or column.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional classes merged onto the group wrapper.",
+    },
+    {
+      prop: "aria-label",
+      type: "string",
+      default: "-",
+      description: "Accessible label describing the purpose of the button group.",
+    },
+  ]}
+/>

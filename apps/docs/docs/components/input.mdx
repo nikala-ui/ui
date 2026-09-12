@@ -1,0 +1,208 @@
+---
+title: Input
+description: A standard text input field with styling variants.
+addedAt: 2026-09-12
+---
+
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+<ComponentViewer
+  name="input"
+  title="Input"
+  command="bunx @nikala-ui/cli add input"
+  lang="tsx"
+  code={`import { Input } from "@/components/ui/input";
+
+export default function InputDemo() {
+  return (
+    <Input type="email" placeholder="Email" class="max-w-xs" />
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <Input type="email" placeholder="Email" class="max-w-xs" />
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Input } from "@/components/ui/input";
+```
+
+## Examples
+
+### With Label
+
+Combine the `Input` component with `Label` for accessible form controls.
+
+<ComponentViewer
+  name="input-label"
+  title="With label"
+  lang="tsx"
+  code={`<div class="grid w-full max-w-sm items-center gap-1.5">
+  <Label for="email-demo">Email address</Label>
+  <Input type="email" id="email-demo" placeholder="nikala@pirosmani.ge" />
+</div>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="grid w-full max-w-sm items-center gap-1.5">
+      <Label for="email-demo">Email address</Label>
+      <Input type="email" id="email-demo" placeholder="nikala@pirosmani.ge" />
+    </div>
+  </div>
+</ComponentViewer>
+
+### Input Types
+
+Supports standard HTML input types including `text`, `password`, and `file` uploads.
+
+<ComponentViewer
+  name="input-types"
+  title="Input types"
+  lang="tsx"
+  code={`<div class="flex flex-col gap-4 max-w-sm w-full">
+  <div class="grid gap-1.5">
+    <Label for="text-demo">Text Input</Label>
+    <Input type="text" id="text-demo" placeholder="Niko Pirosmani" />
+  </div>
+  <div class="grid gap-1.5">
+    <Label for="password-demo">Password Input</Label>
+    <Input type="password" id="password-demo" value="secretpassword" />
+  </div>
+  <div class="grid gap-1.5">
+    <Label for="file-demo">File Upload Input</Label>
+    <Input type="file" id="file-demo" />
+  </div>
+</div>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="flex flex-col gap-4 max-w-sm w-full">
+      <div class="grid gap-1.5">
+        <Label for="text-demo">Text Input</Label>
+        <Input type="text" id="text-demo" placeholder="Niko Pirosmani" />
+      </div>
+      <div class="grid gap-1.5">
+        <Label for="password-demo">Password Input</Label>
+        <Input type="password" id="password-demo" value="secretpassword" />
+      </div>
+      <div class="grid gap-1.5">
+        <Label for="file-demo">File Upload Input</Label>
+        <Input type="file" id="file-demo" />
+      </div>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Validation State
+
+Apply `aria-invalid="true"` alongside destructive border and ring classes to represent validation errors.
+
+<ComponentViewer
+  name="input-validation"
+  title="Validation state"
+  lang="tsx"
+  code={`<div class="grid w-full max-w-sm items-center gap-1.5">
+  <Label for="error-demo" class="text-destructive font-medium">Username</Label>
+  <Input
+    id="error-demo"
+    aria-invalid="true"
+    value="niko pirosmani"
+    class="border-destructive focus-visible:ring-destructive"
+  />
+  <p class="text-xs text-destructive">Spaces are not allowed in usernames.</p>
+</div>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="grid w-full max-w-sm items-center gap-1.5">
+      <Label for="error-demo" class="text-destructive font-medium">Username</Label>
+      <Input
+        id="error-demo"
+        aria-invalid="true"
+        value="niko pirosmani"
+        class="border-destructive focus-visible:ring-destructive"
+      />
+      <p class="text-xs text-destructive">Spaces are not allowed in usernames.</p>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Disabled State
+
+Pass `disabled={true}` to prevent user interaction and dim the input field styling.
+
+<ComponentViewer
+  name="input-disabled"
+  title="Disabled state"
+  lang="tsx"
+  code={`<div class="grid w-full max-w-sm items-center gap-1.5">
+  <Label for="disabled-demo" class="opacity-50">Disabled Email</Label>
+  <Input
+    disabled={true}
+    type="email"
+    id="disabled-demo"
+    placeholder="Email"
+    value="disabled@pirosmani.ge"
+  />
+</div>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="grid w-full max-w-sm items-center gap-1.5">
+      <Label for="disabled-demo" class="opacity-50">Disabled Email</Label>
+      <Input
+        disabled={true}
+        type="email"
+        id="disabled-demo"
+        placeholder="Email"
+        value="disabled@pirosmani.ge"
+      />
+    </div>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Input"
+  items={[
+    {
+      prop: "type",
+      type: "string",
+      default: '"text"',
+      description: "Standard HTML input type (e.g. 'text', 'email', 'password', 'file', 'number').",
+    },
+    {
+      prop: "placeholder",
+      type: "string",
+      default: "-",
+      description: "Placeholder text displayed when the input field is empty.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables pointer interaction and reduces container opacity.",
+    },
+    {
+      prop: "value",
+      type: "string | number",
+      default: "-",
+      description: "Controlled value of the input element.",
+    },
+    {
+      prop: "defaultValue",
+      type: "string | number",
+      default: "-",
+      description: "Initial uncontrolled default value of the input.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the input element.",
+    },
+  ]}
+/>

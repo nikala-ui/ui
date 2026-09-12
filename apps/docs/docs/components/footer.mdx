@@ -1,0 +1,550 @@
+---
+title: Footer
+description: A responsive, accessible, and structured bottom navigation layout suite supporting multi-column link directories, brand sections, and newsletter inputs.
+addedAt: 2026-09-12
+---
+
+import {
+  Footer,
+  FooterContainer,
+  FooterContent,
+  FooterColumn,
+  FooterColumnTitle,
+  FooterColumnList,
+  FooterLink,
+  FooterBrand,
+  FooterBottom,
+  FooterCopyright,
+  FooterSocials,
+} from "@/components/ui/footer";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { ArrowRight, Globe, Send } from "lucide-solid";
+
+<ComponentViewer
+  name="footer"
+  title="Footer"
+  command="bunx @nikala-ui/cli add footer"
+  lang="tsx"
+  code={`import {
+  Footer,
+  FooterContainer,
+  FooterContent,
+  FooterColumn,
+  FooterColumnTitle,
+  FooterColumnList,
+  FooterLink,
+  FooterBrand,
+  FooterBottom,
+  FooterCopyright,
+  FooterSocials,
+} from "@/components/ui/footer";
+import { Badge } from "@/components/ui/badge";
+import { Globe } from "lucide-solid";
+
+export default function FooterDemo() {
+  return (
+    <Footer variant="default" maxWidth="full" class="rounded-lg border border-border bg-card shadow-xs">
+      <FooterContainer class="py-8 md:py-10">
+        <FooterContent>
+          <FooterBrand>
+            <div class="flex items-center gap-2 font-bold text-base tracking-tight">
+              <div class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground font-bold text-xs shadow-2xs">N</div>
+              <span>Nikala UI</span>
+              <Badge variant="outline" class="text-[10px] px-1.5 py-0 border-primary/30 text-primary">v0.11.0</Badge>
+            </div>
+            <p class="text-xs text-muted-foreground max-w-sm leading-relaxed">
+              Fine-grained copy-paste component system built natively for SolidJS and Tailwind CSS v4.
+            </p>
+          </FooterBrand>
+
+          <FooterColumn>
+            <FooterColumnTitle>Products</FooterColumnTitle>
+            <FooterColumnList>
+              <FooterLink href="#primitives">UI Primitives</FooterLink>
+              <FooterLink href="#hooks">Reactive Hooks</FooterLink>
+              <FooterLink href="#theming">Tailwind v4 Themes</FooterLink>
+              <FooterLink href="#mcp">AI MCP Server</FooterLink>
+            </FooterColumnList>
+          </FooterColumn>
+
+          <FooterColumn>
+            <FooterColumnTitle>Resources</FooterColumnTitle>
+            <FooterColumnList>
+              <FooterLink href="#docs">Documentation</FooterLink>
+              <FooterLink href="#cli">CLI Reference</FooterLink>
+              <FooterLink href="#playground">Playground</FooterLink>
+              <FooterLink href="#roadmap">Roadmap</FooterLink>
+            </FooterColumnList>
+          </FooterColumn>
+
+          <FooterColumn>
+            <FooterColumnTitle>Legal</FooterColumnTitle>
+            <FooterColumnList>
+              <FooterLink href="#privacy">Privacy Policy</FooterLink>
+              <FooterLink href="#terms">Terms of Service</FooterLink>
+              <FooterLink href="#license">MIT License</FooterLink>
+            </FooterColumnList>
+          </FooterColumn>
+        </FooterContent>
+
+        <FooterBottom>
+          <FooterCopyright>© 2026 Nikala UI. Created with ❤️ for SolidJS.</FooterCopyright>
+          <FooterSocials>
+            <a href="#globe" class="hover:text-foreground transition-colors"><Globe class="size-4" /></a>
+          </FooterSocials>
+        </FooterBottom>
+      </FooterContainer>
+    </Footer>
+  );
+}`}
+>
+  <div class="w-full max-w-4xl p-2">
+    <Footer variant="default" maxWidth="full" class="rounded-lg border border-border bg-card shadow-xs">
+      <FooterContainer class="py-8 md:py-10">
+        <FooterContent>
+          <FooterBrand>
+            <div class="flex items-center gap-2 font-bold text-base tracking-tight">
+              <div class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground font-bold text-xs shadow-2xs">N</div>
+              <span>Nikala UI</span>
+              <Badge variant="outline" class="text-[10px] px-1.5 py-0 border-primary/30 text-primary">v0.11.0</Badge>
+            </div>
+            <p class="text-xs text-muted-foreground max-w-sm leading-relaxed">
+              Fine-grained copy-paste component system built natively for SolidJS and Tailwind CSS v4.
+            </p>
+          </FooterBrand>
+
+          <FooterColumn>
+            <FooterColumnTitle>Products</FooterColumnTitle>
+            <FooterColumnList>
+              <FooterLink href="#primitives">UI Primitives</FooterLink>
+              <FooterLink href="#hooks">Reactive Hooks</FooterLink>
+              <FooterLink href="#theming">Tailwind v4 Themes</FooterLink>
+              <FooterLink href="#mcp">AI MCP Server</FooterLink>
+            </FooterColumnList>
+          </FooterColumn>
+
+          <FooterColumn>
+            <FooterColumnTitle>Resources</FooterColumnTitle>
+            <FooterColumnList>
+              <FooterLink href="#docs">Documentation</FooterLink>
+              <FooterLink href="#cli">CLI Reference</FooterLink>
+              <FooterLink href="#playground">Playground</FooterLink>
+              <FooterLink href="#roadmap">Roadmap</FooterLink>
+            </FooterColumnList>
+          </FooterColumn>
+
+          <FooterColumn>
+            <FooterColumnTitle>Legal</FooterColumnTitle>
+            <FooterColumnList>
+              <FooterLink href="#privacy">Privacy Policy</FooterLink>
+              <FooterLink href="#terms">Terms of Service</FooterLink>
+              <FooterLink href="#license">MIT License</FooterLink>
+            </FooterColumnList>
+          </FooterColumn>
+        </FooterContent>
+
+        <FooterBottom>
+          <FooterCopyright>© 2026 Nikala UI. Created with ❤️ for SolidJS.</FooterCopyright>
+          <FooterSocials>
+            <a href="#globe" class="hover:text-foreground transition-colors"><Globe class="size-4" /></a>
+          </FooterSocials>
+        </FooterBottom>
+      </FooterContainer>
+    </Footer>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component and subcomponents into your SolidJS application:
+
+```tsx
+import {
+  Footer,
+  FooterContainer,
+  FooterContent,
+  FooterColumn,
+  FooterColumnTitle,
+  FooterColumnList,
+  FooterLink,
+  FooterBrand,
+  FooterBottom,
+  FooterCopyright,
+  FooterSocials,
+} from "@/components/ui/footer";
+```
+
+## Examples
+
+### With Newsletter Form
+
+Add email subscription forms and split headers above navigation columns for SaaS products and applications.
+
+<ComponentViewer
+  name="footer-newsletter"
+  title="With newsletter form"
+  lang="tsx"
+  code={`<Footer variant="muted" maxWidth="full" class="rounded-lg border border-border shadow-xs">
+  <FooterContainer class="py-8 md:py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-6 border-b border-border/50">
+      <div class="lg:col-span-6 space-y-1.5">
+        <h3 class="text-sm font-semibold tracking-tight text-foreground">Subscribe to Product Updates</h3>
+        <p class="text-xs text-muted-foreground leading-relaxed">
+          Get weekly releases, new component alerts, and reactive primitive recipes in your inbox.
+        </p>
+      </div>
+      <div class="lg:col-span-6 flex flex-col sm:flex-row gap-2 items-start sm:items-center">
+        <Input placeholder="Enter your work email..." class="h-8 text-xs bg-background max-w-sm" />
+        <Button size="sm" class="h-8 gap-1.5 shrink-0"><Send class="size-3" />Subscribe</Button>
+      </div>
+    </div>
+
+    <FooterContent class="pt-6">
+      <FooterColumn>
+        <FooterColumnTitle>Components</FooterColumnTitle>
+        <FooterColumnList>
+          <FooterLink href="#btn">Buttons & Inputs</FooterLink>
+          <FooterLink href="#nav">Navigation & Bars</FooterLink>
+          <FooterLink href="#mod">Overlays & Modals</FooterLink>
+        </FooterColumnList>
+      </FooterColumn>
+
+      <FooterColumn>
+        <FooterColumnTitle>Hooks</FooterColumnTitle>
+        <FooterColumnList>
+          <FooterLink href="#clip">createClipboard</FooterLink>
+          <FooterLink href="#col">createColorMode</FooterLink>
+          <FooterLink href="#ws">createWebSocket</FooterLink>
+        </FooterColumnList>
+      </FooterColumn>
+
+      <FooterColumn>
+        <FooterColumnTitle>Ecosystem</FooterColumnTitle>
+        <FooterColumnList>
+          <FooterLink href="#solid">SolidJS</FooterLink>
+          <FooterLink href="#tw">Tailwind CSS v4</FooterLink>
+          <FooterLink href="#kob">Kobalte UI</FooterLink>
+        </FooterColumnList>
+      </FooterColumn>
+
+      <FooterColumn>
+        <FooterColumnTitle>Community</FooterColumnTitle>
+        <FooterColumnList>
+          <FooterLink href="#disc">Discussions</FooterLink>
+          <FooterLink href="#chat">Discord</FooterLink>
+          <FooterLink href="#x">Twitter / X</FooterLink>
+        </FooterColumnList>
+      </FooterColumn>
+    </FooterContent>
+
+    <FooterBottom class="mt-6 pt-4">
+      <FooterCopyright>© 2026 Studio Inc. All rights reserved.</FooterCopyright>
+      <div class="flex items-center gap-4 text-xs text-muted-foreground">
+        <a href="#sec" class="hover:text-foreground">Security</a>
+        <a href="#priv" class="hover:text-foreground">Privacy</a>
+        <a href="#cook" class="hover:text-foreground">Cookies</a>
+      </div>
+    </FooterBottom>
+  </FooterContainer>
+</Footer>`}
+>
+  <div class="w-full max-w-4xl p-2">
+    <Footer variant="muted" maxWidth="full" class="rounded-lg border border-border shadow-xs">
+      <FooterContainer class="py-8 md:py-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-6 border-b border-border/50">
+          <div class="lg:col-span-6 space-y-1.5">
+            <h3 class="text-sm font-semibold tracking-tight text-foreground">Subscribe to Product Updates</h3>
+            <p class="text-xs text-muted-foreground leading-relaxed">
+              Get weekly releases, new component alerts, and reactive primitive recipes in your inbox.
+            </p>
+          </div>
+          <div class="lg:col-span-6 flex flex-col sm:flex-row gap-2 items-start sm:items-center">
+            <Input placeholder="Enter your work email..." class="h-8 text-xs bg-background max-w-sm" />
+            <Button size="sm" class="h-8 gap-1.5 shrink-0"><Send class="size-3" />Subscribe</Button>
+          </div>
+        </div>
+
+        <FooterContent class="pt-6">
+          <FooterColumn>
+            <FooterColumnTitle>Components</FooterColumnTitle>
+            <FooterColumnList>
+              <FooterLink href="#btn">Buttons & Inputs</FooterLink>
+              <FooterLink href="#nav">Navigation & Bars</FooterLink>
+              <FooterLink href="#mod">Overlays & Modals</FooterLink>
+            </FooterColumnList>
+          </FooterColumn>
+
+          <FooterColumn>
+            <FooterColumnTitle>Hooks</FooterColumnTitle>
+            <FooterColumnList>
+              <FooterLink href="#clip">createClipboard</FooterLink>
+              <FooterLink href="#col">createColorMode</FooterLink>
+              <FooterLink href="#ws">createWebSocket</FooterLink>
+            </FooterColumnList>
+          </FooterColumn>
+
+          <FooterColumn>
+            <FooterColumnTitle>Ecosystem</FooterColumnTitle>
+            <FooterColumnList>
+              <FooterLink href="#solid">SolidJS</FooterLink>
+              <FooterLink href="#tw">Tailwind CSS v4</FooterLink>
+              <FooterLink href="#kob">Kobalte UI</FooterLink>
+            </FooterColumnList>
+          </FooterColumn>
+
+          <FooterColumn>
+            <FooterColumnTitle>Community</FooterColumnTitle>
+            <FooterColumnList>
+              <FooterLink href="#disc">Discussions</FooterLink>
+              <FooterLink href="#chat">Discord</FooterLink>
+              <FooterLink href="#x">Twitter / X</FooterLink>
+            </FooterColumnList>
+          </FooterColumn>
+        </FooterContent>
+
+        <FooterBottom class="mt-6 pt-4">
+          <FooterCopyright>© 2026 Studio Inc. All rights reserved.</FooterCopyright>
+          <div class="flex items-center gap-4 text-xs text-muted-foreground">
+            <a href="#sec" class="hover:text-foreground">Security</a>
+            <a href="#priv" class="hover:text-foreground">Privacy</a>
+            <a href="#cook" class="hover:text-foreground">Cookies</a>
+          </div>
+        </FooterBottom>
+      </FooterContainer>
+    </Footer>
+  </div>
+</ComponentViewer>
+
+### Minimalist Single Row
+
+A compact single-row footer layout for dashboards, authentication screens, or clean utility applications.
+
+<ComponentViewer
+  name="footer-minimal"
+  title="Minimalist single row"
+  lang="tsx"
+  code={`<Footer variant="bordered" maxWidth="full" class="rounded-lg border border-border shadow-xs">
+  <FooterContainer class="py-4 px-4 sm:px-6">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2 font-bold text-sm">
+        <div class="size-6 rounded-md bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">N</div>
+        <span>Nikala UI</span>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+        <a href="#doc" class="hover:text-foreground transition-colors">Documentation</a>
+        <a href="#comp" class="hover:text-foreground transition-colors">Components</a>
+        <a href="#hook" class="hover:text-foreground transition-colors">Hooks</a>
+        <a href="#mcp" class="hover:text-foreground transition-colors">MCP Server</a>
+      </nav>
+
+      <p class="text-xs text-muted-foreground">© 2026 Nikala UI. MIT License.</p>
+    </div>
+  </FooterContainer>
+</Footer>`}
+>
+  <div class="w-full max-w-4xl p-2">
+    <Footer variant="bordered" maxWidth="full" class="rounded-lg border border-border shadow-xs">
+      <FooterContainer class="py-4 px-4 sm:px-6">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-2 font-bold text-sm">
+            <div class="size-6 rounded-md bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">N</div>
+            <span>Nikala UI</span>
+          </div>
+
+          <nav class="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+            <a href="#doc" class="hover:text-foreground transition-colors">Documentation</a>
+            <a href="#comp" class="hover:text-foreground transition-colors">Components</a>
+            <a href="#hook" class="hover:text-foreground transition-colors">Hooks</a>
+            <a href="#mcp" class="hover:text-foreground transition-colors">MCP Server</a>
+          </nav>
+
+          <p class="text-xs text-muted-foreground">© 2026 Nikala UI. MIT License.</p>
+        </div>
+      </FooterContainer>
+    </Footer>
+  </div>
+</ComponentViewer>
+
+### Floating Card Call-To-Action
+
+A floating card container (`variant="floating"`) with an integrated call-to-action banner and action buttons.
+
+<ComponentViewer
+  name="footer-floating"
+  title="Floating card call-to-action"
+  lang="tsx"
+  code={`<Footer variant="floating" maxWidth="full" class="my-0">
+  <FooterContainer class="py-6 px-6">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+      <div class="space-y-1">
+        <div class="font-bold text-sm tracking-tight text-card-foreground">Ready to build with Nikala UI?</div>
+        <p class="text-xs text-muted-foreground">Explore our reactive SolidJS primitives suite and copy-paste components.</p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <Button variant="outline" size="sm" class="h-8">Explore Docs</Button>
+        <Button size="sm" class="h-8 gap-1.5"><ArrowRight class="size-3.5" />Get Started</Button>
+      </div>
+    </div>
+  </FooterContainer>
+</Footer>`}
+>
+  <div class="w-full max-w-4xl p-2">
+    <Footer variant="floating" maxWidth="full" class="my-0">
+      <FooterContainer class="py-6 px-6">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+          <div class="space-y-1">
+            <div class="font-bold text-sm tracking-tight text-card-foreground">Ready to build with Nikala UI?</div>
+            <p class="text-xs text-muted-foreground">Explore our reactive SolidJS primitives suite and copy-paste components.</p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <Button variant="outline" size="sm" class="h-8">Explore Docs</Button>
+            <Button size="sm" class="h-8 gap-1.5"><ArrowRight class="size-3.5" />Get Started</Button>
+          </div>
+        </div>
+      </FooterContainer>
+    </Footer>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Footer"
+  items={[
+    {
+      prop: "variant",
+      type: '"default" | "muted" | "bordered" | "floating" | "transparent"',
+      default: '"default"',
+      description: "Visual appearance style variant controlling background and border treatment.",
+    },
+    {
+      prop: "maxWidth",
+      type: '"sm" | "md" | "lg" | "xl" | "2xl" | "full"',
+      default: '"2xl"',
+      description: "Maximum inner content width constraint.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes to pass to the root footer element.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "FooterContainer or custom footer contents.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="FooterContainer"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for inner horizontal padding and vertical spacing.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Child sections such as FooterContent, forms, and FooterBottom.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="FooterContent"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for custom grid column layouts.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "FooterBrand section and FooterColumn directory groups.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="FooterColumn"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for vertical flex column spacing.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Column heading and link list elements.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="FooterLink"
+  items={[
+    {
+      prop: "href",
+      type: "string",
+      default: "-",
+      description: "Destination URL for the anchor element.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for typography and hover color transitions.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Link text label or icon content.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="FooterBottom"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for bottom bar row layout and border.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Copyright notices, policy links, and social links.",
+    },
+  ]}
+/>

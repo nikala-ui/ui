@@ -1,0 +1,720 @@
+---
+title: Pagination
+description: An accessible multi-page navigation bar with previous, next, direct page numbers, and ellipsis jump controls.
+addedAt: 2026-09-05
+---
+
+import { For, createSignal } from "solid-js";
+import { createPagination } from "@/hooks/create-pagination";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationPrevious,
+  PaginationNext,
+  PaginationFirst,
+  PaginationLast,
+  PaginationEllipsis,
+  PaginationSummary,
+} from "@/components/ui/pagination";
+
+export const LiveDefaultPagination = () => {
+  const pagination = createPagination({
+    totalPages: 10,
+    defaultPage: 2,
+    siblingCount: 1,
+    boundaries: 1,
+  });
+
+  return (
+    <div class="flex flex-col items-center justify-center p-8 w-full min-h-[160px] space-y-4">
+      <PaginationSummary>
+        Page {pagination.page()} of {pagination.totalPages()}
+      </PaginationSummary>
+
+      <Pagination>
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious
+              disabled={!pagination.hasPrevious()}
+              onClick={pagination.previous}
+            />
+          </PaginationItem>
+
+          <For each={pagination.range()}>
+            {(item) =>
+              item === "ellipsis" ? (
+                <PaginationItem>
+                  <PaginationEllipsis />
+                </PaginationItem>
+              ) : (
+                <PaginationItem>
+                  <PaginationLink
+                    isActive={pagination.page() === item}
+                    onClick={() => pagination.setPage(item)}
+                  >
+                    {item}
+                  </PaginationLink>
+                </PaginationItem>
+              )
+            }
+          </For>
+
+          <PaginationItem>
+            <PaginationNext
+              disabled={!pagination.hasNext()}
+              onClick={pagination.next}
+            />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+    </div>
+  );
+};
+
+export const LiveOutlinePagination = () => {
+  const pagination = createPagination({
+    totalPages: 8,
+    defaultPage: 3,
+  });
+
+  return (
+    <div class="flex flex-col items-center justify-center p-6 w-full space-y-3">
+      <PaginationSummary>
+        Selected Page: {pagination.page()} of {pagination.totalPages()}
+      </PaginationSummary>
+
+      <Pagination>
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationFirst
+              variant="outline"
+              disabled={!pagination.hasPrevious()}
+              onClick={pagination.first}
+            />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationPrevious
+              variant="outline"
+              disabled={!pagination.hasPrevious()}
+              onClick={pagination.previous}
+            />
+          </PaginationItem>
+
+          <For each={pagination.range()}>
+            {(item) =>
+              item === "ellipsis" ? (
+                <PaginationItem>
+                  <PaginationEllipsis />
+                </PaginationItem>
+              ) : (
+                <PaginationItem>
+                  <PaginationLink
+                    variant="outline"
+                    isActive={pagination.page() === item}
+                    onClick={() => pagination.setPage(item)}
+                  >
+                    {item}
+                  </PaginationLink>
+                </PaginationItem>
+              )
+            }
+          </For>
+
+          <PaginationItem>
+            <PaginationNext
+              variant="outline"
+              disabled={!pagination.hasNext()}
+              onClick={pagination.next}
+            />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLast
+              variant="outline"
+              disabled={!pagination.hasNext()}
+              onClick={pagination.last}
+            />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+    </div>
+  );
+};
+
+export const LiveCompactPagination = () => {
+  const [page, setPage] = createSignal(1);
+
+  return (
+    <div class="flex items-center justify-center p-6 w-full">
+      <div class="flex items-center justify-between gap-4 w-full max-w-xs p-3 rounded-lg border border-border bg-card">
+        <span class="text-xs text-muted-foreground font-mono">Page {page()} of 12</span>
+        <div class="flex items-center gap-1">
+          <PaginationPrevious
+            variant="outline"
+            size="sm"
+            hideText
+            disabled={page() <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          />
+          <PaginationNext
+            variant="outline"
+            size="sm"
+            hideText
+            disabled={page() >= 12}
+            onClick={() => setPage((p) => Math.min(12, p + 1))}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+<ComponentViewer
+  name="pagination"
+  title="Pagination"
+  command="bunx @nikala-ui/cli add pagination"
+  lang="tsx"
+  code={`const pagination = createPagination({
+  totalPages: 10,
+  defaultPage: 2,
+  siblingCount: 1,
+  boundaries: 1,
+});
+
+return (
+  <div class="flex flex-col items-center gap-4">
+    <PaginationSummary>
+      Page {pagination.page()} of {pagination.totalPages()}
+    </PaginationSummary>
+
+    <Pagination>
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationPrevious
+            disabled={!pagination.hasPrevious()}
+            onClick={pagination.previous}
+          />
+        </PaginationItem>
+
+        <For each={pagination.range()}>
+          {(item) =>
+            item === "ellipsis" ? (
+              <PaginationItem>
+                <PaginationEllipsis />
+              </PaginationItem>
+            ) : (
+              <PaginationItem>
+                <PaginationLink
+                  isActive={pagination.page() === item}
+                  onClick={() => pagination.setPage(item)}
+                >
+                  {item}
+                </PaginationLink>
+              </PaginationItem>
+            )
+          }
+        </For>
+
+        <PaginationItem>
+          <PaginationNext
+            disabled={!pagination.hasNext()}
+            onClick={pagination.next}
+          />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  </div>
+);`}
+>
+  <LiveDefaultPagination />
+</ComponentViewer>
+
+## Usage
+
+Import the components and reactive primitive into your SolidJS application:
+
+```tsx
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationPrevious,
+  PaginationNext,
+  PaginationFirst,
+  PaginationLast,
+  PaginationEllipsis,
+  PaginationSummary,
+} from "@/components/ui/pagination";
+import { createPagination } from "@/hooks/create-pagination";
+```
+
+## Examples
+
+### Outline Variant & First/Last Buttons
+
+Add `PaginationFirst` and `PaginationLast` buttons with `variant="outline"` for rapid boundary navigation across large data sets.
+
+<ComponentViewer
+  name="pagination-outline"
+  title="Outline Variant & First/Last Buttons"
+  lang="tsx"
+  code={`const pagination = createPagination({
+  totalPages: 8,
+  defaultPage: 3,
+});
+
+return (
+  <div class="flex flex-col items-center gap-3">
+    <PaginationSummary>
+      Selected Page: {pagination.page()} of {pagination.totalPages()}
+    </PaginationSummary>
+
+    <Pagination>
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationFirst
+            variant="outline"
+            disabled={!pagination.hasPrevious()}
+            onClick={pagination.first}
+          />
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationPrevious
+            variant="outline"
+            disabled={!pagination.hasPrevious()}
+            onClick={pagination.previous}
+          />
+        </PaginationItem>
+
+        <For each={pagination.range()}>
+          {(item) =>
+            item === "ellipsis" ? (
+              <PaginationItem>
+                <PaginationEllipsis />
+              </PaginationItem>
+            ) : (
+              <PaginationItem>
+                <PaginationLink
+                  variant="outline"
+                  isActive={pagination.page() === item}
+                  onClick={() => pagination.setPage(item)}
+                >
+                  {item}
+                </PaginationLink>
+              </PaginationItem>
+            )
+          }
+        </For>
+
+        <PaginationItem>
+          <PaginationNext
+            variant="outline"
+            disabled={!pagination.hasNext()}
+            onClick={pagination.next}
+          />
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationLast
+            variant="outline"
+            disabled={!pagination.hasNext()}
+            onClick={pagination.last}
+          />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  </div>
+);`}
+>
+  <LiveOutlinePagination />
+</ComponentViewer>
+
+### Compact Mobile Layout
+
+Pass `hideText` to `PaginationPrevious` and `PaginationNext` to hide text labels and show only chevron icons for compact viewports and data tables.
+
+export const LiveCustomSiblingsPagination = () => {
+  const pagination = createPagination({
+    totalPages: 15,
+    defaultPage: 8,
+    siblingCount: 2,
+    boundaries: 2,
+  });
+
+  return (
+    <div class="flex flex-col items-center justify-center p-6 w-full space-y-3">
+      <PaginationSummary>
+        Page {pagination.page()} of {pagination.totalPages()} (siblingCount: 2, boundaries: 2)
+      </PaginationSummary>
+
+      <Pagination>
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious
+              disabled={!pagination.hasPrevious()}
+              onClick={pagination.previous}
+            />
+          </PaginationItem>
+
+          <For each={pagination.range()}>
+            {(item) =>
+              item === "ellipsis" ? (
+                <PaginationItem>
+                  <PaginationEllipsis />
+                </PaginationItem>
+              ) : (
+                <PaginationItem>
+                  <PaginationLink
+                    isActive={pagination.page() === item}
+                    onClick={() => pagination.setPage(item)}
+                  >
+                    {item}
+                  </PaginationLink>
+                </PaginationItem>
+              )
+            }
+          </For>
+
+          <PaginationItem>
+            <PaginationNext
+              disabled={!pagination.hasNext()}
+              onClick={pagination.next}
+            />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+    </div>
+  );
+};
+
+<ComponentViewer
+  name="pagination-compact"
+  title="Compact Mobile Layout"
+  lang="tsx"
+  code={`const [page, setPage] = createSignal(1);
+
+return (
+  <div class="flex items-center justify-between gap-4 w-full max-w-xs p-3 rounded-lg border border-border bg-card">
+    <span class="text-xs text-muted-foreground font-mono">Page {page()} of 12</span>
+    <div class="flex items-center gap-1">
+      <PaginationPrevious
+        variant="outline"
+        size="sm"
+        hideText
+        disabled={page() <= 1}
+        onClick={() => setPage((p) => Math.max(1, p - 1))}
+      />
+      <PaginationNext
+        variant="outline"
+        size="sm"
+        hideText
+        disabled={page() >= 12}
+        onClick={() => setPage((p) => Math.min(12, p + 1))}
+      />
+    </div>
+  </div>
+);`}
+>
+  <LiveCompactPagination />
+</ComponentViewer>
+
+### Custom Sibling Count & Boundaries
+
+Configure `siblingCount` to set how many pages appear on each side of the active page (e.g. `2`), and `boundaries` to specify how many edge pages remain pinned at the start and end (e.g. `2`).
+
+<ComponentViewer
+  name="pagination-siblings"
+  title="Custom Sibling Count & Boundaries"
+  lang="tsx"
+  code={`const pagination = createPagination({
+  totalPages: 15,
+  defaultPage: 8,
+  siblingCount: 2,
+  boundaries: 2,
+});
+
+return (
+  <div class="flex flex-col items-center gap-3">
+    <PaginationSummary>
+      Page {pagination.page()} of {pagination.totalPages()} (siblingCount: 2, boundaries: 2)
+    </PaginationSummary>
+
+    <Pagination>
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationPrevious
+            disabled={!pagination.hasPrevious()}
+            onClick={pagination.previous}
+          />
+        </PaginationItem>
+
+        <For each={pagination.range()}>
+          {(item) =>
+            item === "ellipsis" ? (
+              <PaginationItem>
+                <PaginationEllipsis />
+              </PaginationItem>
+            ) : (
+              <PaginationItem>
+                <PaginationLink
+                  isActive={pagination.page() === item}
+                  onClick={() => pagination.setPage(item)}
+                >
+                  {item}
+                </PaginationLink>
+              </PaginationItem>
+            )
+          }
+        </For>
+
+        <PaginationItem>
+          <PaginationNext
+            disabled={!pagination.hasNext()}
+            onClick={pagination.next}
+          />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  </div>
+);`}
+>
+  <LiveCustomSiblingsPagination />
+</ComponentViewer>
+
+## Reactive State Integration
+
+To drive `Pagination` with full dynamic state, range calculation, and boundary ellipsis, combine it with the `createPagination` hook from `@nikala-ui/hooks`:
+
+```tsx
+import { For } from "solid-js";
+import { createPagination } from "@/hooks/create-pagination";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationPrevious,
+  PaginationNext,
+  PaginationEllipsis,
+} from "@/components/ui/pagination";
+
+export function TablePagination() {
+  const pagination = createPagination({
+    totalPages: 10,
+    defaultPage: 1,
+    siblingCount: 1,
+    boundaries: 1,
+  });
+
+  return (
+    <Pagination>
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationPrevious
+            disabled={!pagination.hasPrevious()}
+            onClick={pagination.previous}
+          />
+        </PaginationItem>
+
+        <For each={pagination.range()}>
+          {(item) =>
+            item === "ellipsis" ? (
+              <PaginationItem>
+                <PaginationEllipsis />
+              </PaginationItem>
+            ) : (
+              <PaginationItem>
+                <PaginationLink
+                  isActive={pagination.page() === item}
+                  onClick={() => pagination.setPage(item)}
+                >
+                  {item}
+                </PaginationLink>
+              </PaginationItem>
+            )
+          }
+        </For>
+
+        <PaginationItem>
+          <PaginationNext
+            disabled={!pagination.hasNext()}
+            onClick={pagination.next}
+          />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  );
+}
+```
+
+## API Reference
+
+<ApiTable
+  title="createPagination Options"
+  items={[
+    {
+      prop: "siblingCount",
+      type: "number | Accessor<number>",
+      default: "1",
+      description: "Number of sibling page buttons visible on each side of the current active page.",
+    },
+    {
+      prop: "boundaries",
+      type: "number | Accessor<number>",
+      default: "1",
+      description: "Number of boundary pages visible at the beginning and end of the page range.",
+    },
+    {
+      prop: "totalPages",
+      type: "number | Accessor<number>",
+      default: "-",
+      description: "Explicit total number of pages. If provided, overrides count / pageSize calculation.",
+    },
+    {
+      prop: "count",
+      type: "number | Accessor<number>",
+      default: "0",
+      description: "Total number of items across all pages for automatic totalPages calculation.",
+    },
+    {
+      prop: "pageSize",
+      type: "number | Accessor<number>",
+      default: "10",
+      description: "Number of items displayed per page.",
+    },
+    {
+      prop: "page",
+      type: "number | Accessor<number>",
+      default: "-",
+      description: "Controlled active page number (1-indexed).",
+    },
+    {
+      prop: "defaultPage",
+      type: "number",
+      default: "1",
+      description: "Default active page number for uncontrolled state.",
+    },
+    {
+      prop: "onChange",
+      type: "(page: number) => void",
+      default: "-",
+      description: "Callback fired whenever the active page changes.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="createPagination Return Values"
+  items={[
+    {
+      prop: "page",
+      type: "Accessor<number>",
+      default: "-",
+      description: "Accessor returning the current active page number (1-indexed).",
+    },
+    {
+      prop: "totalPages",
+      type: "Accessor<number>",
+      default: "-",
+      description: "Accessor returning the calculated total number of pages.",
+    },
+    {
+      prop: "range",
+      type: "Accessor<(number | 'ellipsis')[]>",
+      default: "-",
+      description: "Accessor returning computed array of page numbers and 'ellipsis' jump indicators.",
+    },
+    {
+      prop: "setPage",
+      type: "(page: number) => void",
+      default: "-",
+      description: "Function to programmatically change to a specific page number.",
+    },
+    {
+      prop: "next / previous",
+      type: "() => void",
+      default: "-",
+      description: "Functions to navigate one page forward or backward.",
+    },
+    {
+      prop: "first / last",
+      type: "() => void",
+      default: "-",
+      description: "Functions to navigate directly to the first or last page.",
+    },
+    {
+      prop: "hasNext / hasPrevious",
+      type: "Accessor<boolean>",
+      default: "-",
+      description: "Accessors indicating whether forward or backward navigation is available.",
+    },
+    {
+      prop: "startIndex / endIndex",
+      type: "Accessor<number>",
+      default: "-",
+      description: "1-based start and end item indices for the current active page.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="PaginationLink Props"
+  items={[
+    {
+      prop: "isActive",
+      type: "boolean",
+      default: "false",
+      description: "Highlights the button as the current active page with aria-current='page'.",
+    },
+    {
+      prop: "variant",
+      type: '"default" | "outline" | "ghost" | "flat"',
+      default: '"default"',
+      description: "Visual button appearance style.",
+    },
+    {
+      prop: "size",
+      type: '"default" | "sm" | "lg" | "icon"',
+      default: '"default"',
+      description: "Dimensions and padding of the button.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the button.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="PaginationPrevious & PaginationNext Props"
+  items={[
+    {
+      prop: "hideText",
+      type: "boolean",
+      default: "false",
+      description: "Hides the text label and displays only the chevron icon for compact layouts.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables interaction when at the beginning or end of the page range.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="PaginationSummary Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the monospace summary text wrapper.",
+    },
+  ]}
+/>
+

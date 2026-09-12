@@ -1,0 +1,412 @@
+---
+title: Collapsible
+description: An interactive component that expands and collapses content panels with smooth height animations, built on Kobalte primitives.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "@/components/ui/collapsible";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ChevronsUpDown, FolderOpen, FileCode, ChevronRight } from "lucide-solid";
+
+<ComponentViewer
+  name="collapsible"
+  title="Collapsible"
+  command="bunx @nikala-ui/cli add collapsible"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "@/components/ui/collapsible";
+import { ChevronsUpDown } from "lucide-solid";
+
+export default function CollapsibleDemo() {
+  const [isOpen, setIsOpen] = createSignal(false);
+
+  return (
+    <Collapsible
+      open={isOpen()}
+      onOpenChange={setIsOpen}
+      class="w-full max-w-sm space-y-2 border border-border p-4 rounded-lg bg-card text-card-foreground shadow-2xs"
+    >
+      <div class="flex items-center justify-between gap-4">
+        <h4 class="text-sm font-semibold">@magradze starred 3 repositories</h4>
+        <CollapsibleTrigger class="h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0">
+          <ChevronsUpDown class="size-4" />
+        </CollapsibleTrigger>
+      </div>
+
+      <div class="rounded-md border border-border px-4 py-2 font-mono text-sm shadow-2xs bg-muted/30">
+        @nikala-ui/ui
+      </div>
+
+      <CollapsibleContent class="space-y-2">
+        <div class="rounded-md border border-border px-4 py-2 font-mono text-sm shadow-2xs bg-muted/30">
+          solid-js/solid
+        </div>
+        <div class="rounded-md border border-border px-4 py-2 font-mono text-sm shadow-2xs bg-muted/30">
+          tailwindlabs/tailwindcss
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}`}
+>
+  <div class="flex w-full justify-center p-4">
+    {(() => {
+      const [isOpen, setIsOpen] = createSignal(false);
+      return (
+        <Collapsible
+          open={isOpen()}
+          onOpenChange={setIsOpen}
+          class="w-full max-w-sm space-y-2 border border-border p-4 rounded-lg bg-card text-card-foreground shadow-2xs"
+        >
+          <div class="flex items-center justify-between gap-4">
+            <h4 class="text-sm font-semibold">@magradze starred 3 repositories</h4>
+            <CollapsibleTrigger class="h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0">
+              <ChevronsUpDown class={`size-4 transition-transform duration-200 ${isOpen() ? "rotate-180" : ""}`} />
+            </CollapsibleTrigger>
+          </div>
+
+          <div class="rounded-md border border-border px-4 py-2 font-mono text-sm shadow-2xs bg-muted/30">
+            @nikala-ui/ui
+          </div>
+
+          <CollapsibleContent class="space-y-2">
+            <div class="rounded-md border border-border px-4 py-2 font-mono text-sm shadow-2xs bg-muted/30">
+              solid-js/solid
+            </div>
+            <div class="rounded-md border border-border px-4 py-2 font-mono text-sm shadow-2xs bg-muted/30">
+              tailwindlabs/tailwindcss
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "@/components/ui/collapsible";
+```
+
+## Examples
+
+### Default Open State
+
+Initialize the collapsible panel in the expanded state using `defaultOpen={true}`.
+
+<ComponentViewer
+  name="collapsible-default-open"
+  title="Default open state"
+  lang="tsx"
+  code={`<Collapsible defaultOpen={true} class="w-full max-w-sm space-y-2 border border-border p-4 rounded-lg bg-card text-card-foreground shadow-2xs">
+  <div class="flex items-center justify-between">
+    <span class="text-sm font-medium">Developer Settings</span>
+    <CollapsibleTrigger class="h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0">
+      <ChevronsUpDown class="size-4" />
+    </CollapsibleTrigger>
+  </div>
+
+  <CollapsibleContent class="pt-2 text-xs text-muted-foreground space-y-1">
+    <p>• Enable experimental reactivity flags</p>
+    <p>• Enable Tailwind CSS v4 OKLCH color engine</p>
+  </CollapsibleContent>
+</Collapsible>`}
+>
+  <div class="flex w-full justify-center p-4">
+    <Collapsible defaultOpen={true} class="w-full max-w-sm space-y-2 border border-border p-4 rounded-lg bg-card text-card-foreground shadow-2xs">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-medium">Developer Settings</span>
+        <CollapsibleTrigger class="h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0">
+          <ChevronsUpDown class="size-4" />
+        </CollapsibleTrigger>
+      </div>
+
+      <CollapsibleContent class="pt-2 text-xs text-muted-foreground space-y-1">
+        <p>• Enable experimental reactivity flags</p>
+        <p>• Enable Tailwind CSS v4 OKLCH color engine</p>
+      </CollapsibleContent>
+    </Collapsible>
+  </div>
+</ComponentViewer>
+
+### Controlled State
+
+Manage the expansion state programmatically using SolidJS signals and `open` / `onOpenChange`.
+
+<ComponentViewer
+  name="collapsible-controlled"
+  title="Controlled state"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "@/components/ui/collapsible";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ChevronsUpDown } from "lucide-solid";
+
+export default function ControlledDemo() {
+  const [open, setOpen] = createSignal(false);
+
+  return (
+    <div class="w-full max-w-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setOpen(!open())}
+        >
+          {open() ? "Close panel" : "Expand panel"}
+        </Button>
+        <Badge variant={open() ? "default" : "secondary"}>
+          {open() ? "Expanded" : "Collapsed"}
+        </Badge>
+      </div>
+
+      <Collapsible
+        open={open()}
+        onOpenChange={setOpen}
+        class="border border-border p-4 rounded-lg bg-card text-card-foreground shadow-2xs space-y-2"
+      >
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium">System Metrics</span>
+          <CollapsibleTrigger class="h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0">
+            <ChevronsUpDown class="size-4" />
+          </CollapsibleTrigger>
+        </div>
+
+        <CollapsibleContent class="pt-2 text-xs space-y-2 border-t border-border/60">
+          <div class="flex justify-between py-1 text-muted-foreground">
+            <span>CPU Utilization</span>
+            <span class="font-mono text-foreground font-medium">12.4%</span>
+          </div>
+          <div class="flex justify-between py-1 text-muted-foreground">
+            <span>Memory Allocated</span>
+            <span class="font-mono text-foreground font-medium">348 MB</span>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+    </div>
+  );
+}`}
+>
+  <div class="flex w-full justify-center p-4">
+    {(() => {
+      const [open, setOpen] = createSignal(false);
+      return (
+        <div class="w-full max-w-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setOpen(!open())}
+            >
+              <span>{open() ? "Close panel" : "Expand panel"}</span>
+            </Button>
+            <Badge variant={open() ? "default" : "secondary"}>
+              {open() ? "Expanded" : "Collapsed"}
+            </Badge>
+          </div>
+
+          <Collapsible
+            open={open()}
+            onOpenChange={setOpen}
+            class="border border-border p-4 rounded-lg bg-card text-card-foreground shadow-2xs space-y-2"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium">System Metrics</span>
+              <CollapsibleTrigger class="h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0">
+                <ChevronsUpDown class="size-4" />
+              </CollapsibleTrigger>
+            </div>
+
+            <CollapsibleContent class="pt-2 text-xs space-y-2 border-t border-border/60">
+              <div class="flex justify-between py-1 text-muted-foreground">
+                <span>CPU Utilization</span>
+                <span class="font-mono text-foreground font-medium">12.4%</span>
+              </div>
+              <div class="flex justify-between py-1 text-muted-foreground">
+                <span>Memory Allocated</span>
+                <span class="font-mono text-foreground font-medium">348 MB</span>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+        </div>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+### File Tree Navigation
+
+Use Collapsible to construct interactive expandable directory structures and file trees.
+
+<ComponentViewer
+  name="collapsible-file-tree"
+  title="File tree navigation"
+  lang="tsx"
+  code={`<Collapsible defaultOpen={true} class="w-full max-w-sm border border-border rounded-lg bg-card text-card-foreground shadow-2xs overflow-hidden">
+  <CollapsibleTrigger class="flex w-full items-center gap-2 p-3 hover:bg-muted/50 transition-colors text-sm font-medium">
+    <FolderOpen class="size-4 text-amber-500" />
+    <span>src/components</span>
+    <ChevronRight class="size-4 ml-auto text-muted-foreground" />
+  </CollapsibleTrigger>
+
+  <CollapsibleContent class="border-t border-border/60 bg-muted/20 px-3 py-2 space-y-1.5 text-xs font-mono">
+    <div class="flex items-center gap-2 pl-4 py-1 text-muted-foreground hover:text-foreground">
+      <FileCode class="size-3.5 text-sky-500" />
+      <span>button.tsx</span>
+    </div>
+    <div class="flex items-center gap-2 pl-4 py-1 text-muted-foreground hover:text-foreground">
+      <FileCode class="size-3.5 text-sky-500" />
+      <span>card.tsx</span>
+    </div>
+    <div class="flex items-center gap-2 pl-4 py-1 text-muted-foreground hover:text-foreground">
+      <FileCode class="size-3.5 text-sky-500" />
+      <span>collapsible.tsx</span>
+    </div>
+  </CollapsibleContent>
+</Collapsible>`}
+>
+  <div class="flex w-full justify-center p-4">
+    <Collapsible defaultOpen={true} class="w-full max-w-sm border border-border rounded-lg bg-card text-card-foreground shadow-2xs overflow-hidden">
+      <CollapsibleTrigger class="flex w-full items-center gap-2 p-3 hover:bg-muted/50 transition-colors text-sm font-medium">
+        <FolderOpen class="size-4 text-amber-500" />
+        <span>src/components</span>
+        <ChevronRight class="size-4 ml-auto text-muted-foreground" />
+      </CollapsibleTrigger>
+
+      <CollapsibleContent class="border-t border-border/60 bg-muted/20 px-3 py-2 space-y-1.5 text-xs font-mono">
+        <div class="flex items-center gap-2 pl-4 py-1 text-muted-foreground hover:text-foreground">
+          <FileCode class="size-3.5 text-sky-500" />
+          <span>button.tsx</span>
+        </div>
+        <div class="flex items-center gap-2 pl-4 py-1 text-muted-foreground hover:text-foreground">
+          <FileCode class="size-3.5 text-sky-500" />
+          <span>card.tsx</span>
+        </div>
+        <div class="flex items-center gap-2 pl-4 py-1 text-muted-foreground hover:text-foreground">
+          <FileCode class="size-3.5 text-sky-500" />
+          <span>collapsible.tsx</span>
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Collapsible"
+  items={[
+    {
+      prop: "open",
+      type: "boolean",
+      default: "false",
+      description: "Controlled open state of the collapsible content panel.",
+    },
+    {
+      prop: "defaultOpen",
+      type: "boolean",
+      default: "false",
+      description: "Initial open state for uncontrolled usage.",
+    },
+    {
+      prop: "onOpenChange",
+      type: "(open: boolean) => void",
+      default: "-",
+      description: "Event handler called when the open state changes.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Whether interaction with the collapsible trigger is disabled.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the collapsible container.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="CollapsibleTrigger"
+  items={[
+    {
+      prop: "as",
+      type: "ValidComponent",
+      default: '"button"',
+      description: "The underlying element or component to render as.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Whether interaction with this trigger button is disabled.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the trigger button.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Trigger content, label, or toggle icon.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="CollapsibleContent"
+  items={[
+    {
+      prop: "as",
+      type: "ValidComponent",
+      default: '"div"',
+      description: "The underlying element or component to render as.",
+    },
+    {
+      prop: "forceMount",
+      type: "boolean",
+      default: "false",
+      description: "Whether to force mounting the content DOM node even when closed.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the collapsible panel.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Expandable content revealed when opened.",
+    },
+  ]}
+/>

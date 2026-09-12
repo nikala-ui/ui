@@ -1,0 +1,366 @@
+---
+title: Form Message
+description: Validation message helper connected to createForm errors and touched state.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import { FormMessage } from "@/components/ui/form-message";
+import { Field, FieldLabel, FieldDescription } from "@/components/ui/field";
+import { Form } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { createForm } from "@/hooks/create-form";
+
+<ComponentViewer
+  name="form-message"
+  title="Form Message"
+  command="bunx @nikala-ui/cli add form-message"
+  lang="tsx"
+  code={`import { FormMessage } from "@/components/ui/form-message";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Form } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { createForm } from "@/hooks/create-form";
+import { createSignal } from "solid-js";
+
+export default function FormMessageDemo() {
+  const form = createForm({
+    initialValues: { email: "invalid-email" },
+    validateOn: "blur",
+    validate: (values) =>
+      values.email.includes("@") ? {} : { email: "Enter a valid email address." },
+  });
+  form.setFieldError("email", "Enter a valid email address.");
+  const [showUntouched, setShowUntouched] = createSignal(true);
+
+  return (
+    <Form class="w-full max-w-sm rounded-lg border border-border bg-card p-5">
+      <Field>
+        <FieldLabel for="message-email">Email address</FieldLabel>
+        <Input
+          id="message-email"
+          value={form.values().email}
+          onInput={form.handleChange("email")}
+          onBlur={form.handleBlur("email")}
+          placeholder="you@example.com"
+        />
+        <FormMessage
+          form={form}
+          name="email"
+          showUntouched={showUntouched()}
+        />
+      </Field>
+      <label class="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+        <Checkbox
+          checked={showUntouched()}
+          onChange={setShowUntouched}
+        />
+        Show before blur
+      </label>
+    </Form>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    {(() => {
+      const form = createForm({
+        initialValues: { email: "invalid-email" },
+        validateOn: "blur",
+        validate: (values) =>
+          values.email.includes("@") ? {} : { email: "Enter a valid email address." },
+      });
+      form.setFieldError("email", "Enter a valid email address.");
+      const [showUntouched, setShowUntouched] = createSignal(true);
+
+      return (
+        <Form class="w-full max-w-sm rounded-lg border border-border bg-card p-5">
+          <Field>
+            <FieldLabel for="hero-message-email">Email address</FieldLabel>
+            <Input
+              id="hero-message-email"
+              value={form.values().email}
+              onInput={form.handleChange("email")}
+              onBlur={form.handleBlur("email")}
+              placeholder="you@example.com"
+            />
+            <FormMessage
+              form={form}
+              name="email"
+              showUntouched={showUntouched()}
+            />
+          </Field>
+          <label class="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer mt-2">
+            <Checkbox
+              checked={showUntouched()}
+              onChange={setShowUntouched}
+            />
+            Show before blur
+          </label>
+        </Form>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { FormMessage } from "@/components/ui/form-message";
+import { createForm } from "@/hooks/create-form";
+```
+
+## Examples
+
+### Touched-Only Validation (Default)
+
+By default, `FormMessage` only renders when the field has been touched (focused and blurred), preventing premature error messages while typing.
+
+<ComponentViewer
+  name="form-message-touched"
+  title="Touched-only validation"
+  lang="tsx"
+  code={`const form = createForm({
+  initialValues: { password: "" },
+  validateOn: "blur",
+  validate: (values) => {
+    if (!values.password) return { password: "Password is required." };
+    if (values.password.length < 8) return { password: "Password must be at least 8 characters long." };
+    return {};
+  },
+});
+
+return (
+  <Form class="w-full max-w-sm rounded-lg border border-border bg-card p-5">
+    <Field>
+      <FieldLabel for="password-input">Password</FieldLabel>
+      <Input
+        id="password-input"
+        type="password"
+        value={form.values().password}
+        onInput={form.handleChange("password")}
+        onBlur={form.handleBlur("password")}
+        placeholder="••••••••"
+      />
+      <FormMessage form={form} name="password" />
+    </Field>
+  </Form>
+);`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    {(() => {
+      const form = createForm({
+        initialValues: { password: "" },
+        validateOn: "blur",
+        validate: (values) => {
+          if (!values.password) return { password: "Password is required." };
+          if (values.password.length < 8) return { password: "Password must be at least 8 characters long." };
+          return {};
+        },
+      });
+
+      return (
+        <Form class="w-full max-w-sm rounded-lg border border-border bg-card p-5">
+          <Field>
+            <FieldLabel for="password-preview">Password</FieldLabel>
+            <Input
+              id="password-preview"
+              type="password"
+              value={form.values().password}
+              onInput={form.handleChange("password")}
+              onBlur={form.handleBlur("password")}
+              placeholder="••••••••"
+            />
+            <FormMessage form={form} name="password" />
+          </Field>
+        </Form>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+### Always-Visible Errors (showUntouched)
+
+Pass `showUntouched={true}` to display initial server-side validation errors or persistent warning messages immediately on mount.
+
+<ComponentViewer
+  name="form-message-untouched"
+  title="Always-visible errors"
+  lang="tsx"
+  code={`const form = createForm({
+  initialValues: { coupon: "SUMMER99" },
+  validate: () => ({ coupon: "This promo code has expired." }),
+});
+form.setFieldError("coupon", "This promo code has expired.");
+
+return (
+  <Form class="w-full max-w-sm rounded-lg border border-border bg-card p-5">
+    <Field>
+      <FieldLabel for="coupon-code">Promo Code</FieldLabel>
+      <Input
+        id="coupon-code"
+        value={form.values().coupon}
+        onInput={form.handleChange("coupon")}
+        placeholder="SUMMER2026"
+      />
+      <FormMessage form={form} name="coupon" showUntouched={true} />
+    </Field>
+  </Form>
+);`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    {(() => {
+      const form = createForm({
+        initialValues: { coupon: "SUMMER99" },
+        validate: () => ({ coupon: "This promo code has expired." }),
+      });
+      form.setFieldError("coupon", "This promo code has expired.");
+
+      return (
+        <Form class="w-full max-w-sm rounded-lg border border-border bg-card p-5">
+          <Field>
+            <FieldLabel for="coupon-preview">Promo Code</FieldLabel>
+            <Input
+              id="coupon-preview"
+              value={form.values().coupon}
+              onInput={form.handleChange("coupon")}
+              placeholder="SUMMER2026"
+            />
+            <FormMessage form={form} name="coupon" showUntouched={true} />
+          </Field>
+        </Form>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+### Multi-field Form Messaging
+
+Each `FormMessage` component binds to its own designated field key, displaying validation messages independently.
+
+<ComponentViewer
+  name="form-message-multi"
+  title="Multi-field messaging"
+  lang="tsx"
+  code={`const form = createForm({
+  initialValues: { username: "", email: "" },
+  validateOn: "blur",
+  validate: (values) => {
+    const errors = {};
+    if (!values.username.trim()) errors.username = "Username cannot be blank.";
+    if (!values.email.includes("@")) errors.email = "Valid email is required.";
+    return errors;
+  },
+});
+
+return (
+  <Form class="w-full max-w-sm rounded-lg border border-border bg-card p-5 space-y-4">
+    <Field>
+      <FieldLabel for="multi-user">Username</FieldLabel>
+      <Input
+        id="multi-user"
+        value={form.values().username}
+        onInput={form.handleChange("username")}
+        onBlur={form.handleBlur("username")}
+        placeholder="niko"
+      />
+      <FormMessage form={form} name="username" />
+    </Field>
+    <Field>
+      <FieldLabel for="multi-email">Email</FieldLabel>
+      <Input
+        id="multi-email"
+        type="email"
+        value={form.values().email}
+        onInput={form.handleChange("email")}
+        onBlur={form.handleBlur("email")}
+        placeholder="nikala@pirosmani.ge"
+      />
+      <FormMessage form={form} name="email" />
+    </Field>
+    <Button type="button" onClick={form.handleSubmit} class="w-full">
+      Validate Fields
+    </Button>
+  </Form>
+);`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    {(() => {
+      const form = createForm({
+        initialValues: { username: "", email: "" },
+        validateOn: "blur",
+        validate: (values) => {
+          const errors = {};
+          if (!values.username.trim()) errors.username = "Username cannot be blank.";
+          if (!values.email.includes("@")) errors.email = "Valid email is required.";
+          return errors;
+        },
+      });
+
+      return (
+        <Form class="w-full max-w-sm rounded-lg border border-border bg-card p-5 space-y-4">
+          <Field>
+            <FieldLabel for="multi-user-preview">Username</FieldLabel>
+            <Input
+              id="multi-user-preview"
+              value={form.values().username}
+              onInput={form.handleChange("username")}
+              onBlur={form.handleBlur("username")}
+              placeholder="niko"
+            />
+            <FormMessage form={form} name="username" />
+          </Field>
+          <Field>
+            <FieldLabel for="multi-email-preview">Email</FieldLabel>
+            <Input
+              id="multi-email-preview"
+              type="email"
+              value={form.values().email}
+              onInput={form.handleChange("email")}
+              onBlur={form.handleBlur("email")}
+              placeholder="nikala@pirosmani.ge"
+            />
+            <FormMessage form={form} name="email" />
+          </Field>
+          <Button type="button" onClick={form.handleSubmit} class="w-full">Validate Fields</Button>
+        </Form>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="FormMessage"
+  items={[
+    {
+      prop: "form",
+      type: "CreateFormReturn<T>",
+      default: "-",
+      description: "The createForm return object used to read errors and touched state.",
+    },
+    {
+      prop: "name",
+      type: "keyof T",
+      default: "-",
+      description: "The form field name whose validation message should be displayed.",
+    },
+    {
+      prop: "showUntouched",
+      type: "boolean",
+      default: "false",
+      description: "Displays the message before the field has been touched or blurred.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for error message styling.",
+    },
+  ]}
+/>
