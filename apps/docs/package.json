@@ -10,6 +10,7 @@
   "dependencies": {
     "@kobalte/core": "latest",
     "@nikala-ui/folio": "^0.14.0",
+    "@nikala-ui/folio-algolia": "^0.2.0",
     "@nikala-ui/hooks": "workspace:*",
     "@shikijs/langs": "latest",
     "@shikijs/themes": "latest",

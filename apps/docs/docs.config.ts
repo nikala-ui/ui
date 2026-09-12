@@ -1,9 +1,16 @@
+import { algoliaAdapter } from "@nikala-ui/folio-algolia";
+
 export default {
 	title: "My Project Docs",
 	description: "Documentation built with Folio and SolidJS",
 	favicon: "/favicon.ico",
 	contentDir: "docs",
 	css: "src/index.css",
+  repository: {
+    url: "https://github.com/nikala-ui/ui",
+    branch: "main",
+    rootDir: "",
+  },
 	home: {
 		layout: "landing",
 		showSidebar: false,
@@ -37,7 +44,16 @@ export default {
       },
 		},
 	},
-	search: { enabled: true },
+  search: {
+    enabled: true,
+    provider: algoliaAdapter,
+  },
+  shiki: {
+    themes: {
+      light: "github-light",
+      dark: "github-dark",
+    },
+  },
   pageActions: {
     ai: [
       {
