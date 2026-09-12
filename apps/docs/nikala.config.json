@@ -1,0 +1,12 @@
+{
+  "$schema": "https://nikala.dev/schema.json",
+  "style": "default",
+  "baseColor": "neutral",
+  "primaryColor": "yellow",
+  "css": "src/index.css",
+  "alias": {
+    "components": "src/components/ui",
+    "utils": "src/lib",
+    "hooks": "src/hooks"
+  }
+}
