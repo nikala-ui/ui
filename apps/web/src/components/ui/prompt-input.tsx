@@ -14,9 +14,11 @@ import {
   type Component,
   type JSX,
 } from "solid-js";
-import { ArrowUp, FileText, Paperclip, Square, X } from "lucide-solid";
+import { ArrowUp, Check, ChevronDown, FileText, Paperclip, Square, X } from "lucide-solid";
+import { Button } from "@/components/ui/button";
 import { IconButton, type IconButtonProps } from "@/components/ui/icon-button";
 import { List, ListItem } from "@/components/ui/list";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -24,6 +26,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Slider, SliderLabel, SliderThumb, SliderTrack } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import { Textarea, type TextareaProps } from "@/components/ui/textarea";
 import { Toggle, type ToggleProps } from "@/components/ui/toggle";
 import { createControllableSignal } from "@/hooks/create-controllable-signal";
@@ -66,6 +70,7 @@ interface PromptInputContextValue {
   stop: () => void;
   commands: Accessor<PromptCommand[]>;
   setTextarea: (element: HTMLTextAreaElement) => void;
+  getBounds: () => DOMRect | undefined;
 }
 
 const PromptInputContext = createContext<PromptInputContextValue>();
@@ -117,6 +122,7 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
     "children",
   ]);
 
+  let form: HTMLFormElement | undefined;
   let textarea: HTMLTextAreaElement | undefined;
   const [value, setValue] = createControllableSignal<string>({
     value: () => local.value,
@@ -211,9 +217,11 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
         },
         commands: () => local.commands ?? [],
         setTextarea: (element) => (textarea = element),
+        getBounds: () => form?.getBoundingClientRect(),
       }}
     >
       <form
+        ref={form}
         {...dropZone.props}
         onSubmit={(event) => {
           event.preventDefault();
@@ -517,6 +525,178 @@ export const PromptInputSelect: Component<PromptInputSelectProps> = (props) => {
       </SelectTrigger>
       <SelectContent class="min-w-40" />
     </Select>
+  );
+};
+
+/* --- Model Menu --- */
+
+export interface PromptInputModel extends PromptInputOption {
+  description?: string;
+}
+
+export interface PromptInputModelMenuProps {
+  models: PromptInputModel[];
+  value: string;
+  onChange: (value: string) => void;
+  /** Heading of the menu and accessible name of the button. Defaults to "Select a model". */
+  label?: string;
+  /** Shown after the model name on the button, e.g. the effort */
+  summary?: JSX.Element;
+  /** Settings below the models, such as PromptInputSteps and PromptInputSwitch */
+  children?: JSX.Element;
+  class?: string;
+}
+
+/** Panel above the input with model descriptions and optional settings. */
+export const PromptInputModelMenu: Component<PromptInputModelMenuProps> = (props) => {
+  const input = usePromptInput();
+  const labelId = createUniqueId();
+  const label = () => props.label ?? "Select a model";
+  const current = () => props.models.find((model) => model.value === props.value);
+  let listRef: HTMLDivElement | undefined;
+
+  /* Arrow keys move between the models like in a radio group. */
+  const handleKeyDown = (event: KeyboardEvent) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+    const index = props.models.findIndex((model) => model.value === props.value);
+    if (event.key === " " || event.key === "Enter") event.preventDefault();
+    if (!step) return;
+    event.preventDefault();
+    const next = (index + step + props.models.length) % props.models.length;
+    props.onChange(props.models[next].value);
+    listRef?.querySelectorAll<HTMLElement>("[role=radio]")[next]?.focus();
+  };
+
+  return (
+    <Popover placement="top" gutter={8} sameWidth getAnchorRect={() => input.getBounds()}>
+      <PopoverTrigger
+        as={Button}
+        type="button"
+        variant="ghost"
+        size="sm"
+        disabled={input.isDisabled()}
+        aria-label={`${label()}, ${current()?.label ?? "none"} selected`}
+        class={cn("gap-1.5 bg-muted px-2.5 text-muted-foreground", props.class)}
+      >
+        <span class="text-foreground">{current()?.label}</span>
+        {props.summary}
+        <ChevronDown class="size-3.5 opacity-60" />
+      </PopoverTrigger>
+      <PopoverContent
+        aria-labelledby={labelId}
+        class="max-h-[min(28rem,70vh)] w-(--kb-popper-anchor-width) overflow-y-auto p-1.5"
+      >
+        <p id={labelId} class="px-2 py-1.5 text-xs text-muted-foreground">
+          {label()}
+        </p>
+        <div ref={listRef} role="radiogroup" aria-labelledby={labelId} onKeyDown={handleKeyDown}>
+          <For each={props.models}>
+            {(model) => {
+              const isSelected = () => model.value === props.value;
+              return (
+                <div
+                  role="radio"
+                  aria-checked={isSelected()}
+                  aria-label={model.label}
+                  tabindex={isSelected() ? 0 : -1}
+                  onClick={() => props.onChange(model.value)}
+                  class={cn(
+                    "flex cursor-pointer items-center justify-between gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                    isSelected() && "bg-accent"
+                  )}
+                >
+                  <div class="min-w-0">
+                    <div class="truncate text-sm font-medium">{model.label}</div>
+                    <Show when={model.description}>
+                      <div class="truncate text-xs text-muted-foreground">{model.description}</div>
+                    </Show>
+                  </div>
+                  <Show when={isSelected()}>
+                    <Check aria-hidden="true" class="size-4 shrink-0 text-primary" />
+                  </Show>
+                </div>
+              );
+            }}
+          </For>
+        </div>
+        <Show when={props.children}>
+          <div class="mt-1 border-t border-border pt-1">{props.children}</div>
+        </Show>
+      </PopoverContent>
+    </Popover>
+  );
+};
+
+export interface PromptInputStepsProps {
+  label: string;
+  options: PromptInputOption[];
+  value: string;
+  onChange: (value: string) => void;
+}
+
+/** Setting with a few ordered steps, e.g. the effort of a model. */
+export const PromptInputSteps: Component<PromptInputStepsProps> = (props) => {
+  const last = () => props.options.length - 1;
+  const index = () => Math.max(props.options.findIndex((option) => option.value === props.value), 0);
+
+  return (
+    <Slider
+      class="flex-row items-center justify-between gap-4 px-2 py-2"
+      minValue={0}
+      maxValue={last()}
+      step={1}
+      value={[index()]}
+      onChange={([next]: number[]) => props.onChange(props.options[next].value)}
+      getValueLabel={() => props.options[index()].label}
+    >
+      <SliderLabel>
+        {props.label} <span class="text-muted-foreground">({props.options[index()].label})</span>
+      </SliderLabel>
+      <div class="w-32 shrink-0 px-2.5">
+        <SliderTrack class="h-1.5 bg-muted-foreground/25">
+          <For each={props.options}>
+            {(_, step) => (
+              <span
+                aria-hidden="true"
+                class={cn(
+                  "pointer-events-none absolute size-1.5 -translate-x-1/2 rounded-lg",
+                  step() <= index() ? "bg-primary" : "bg-muted-foreground"
+                )}
+                style={{ left: `${(step() / last()) * 100}%` }}
+              />
+            )}
+          </For>
+          <SliderThumb
+            aria-label={props.label}
+            aria-valuetext={props.options[index()].label}
+            class="size-4"
+          />
+        </SliderTrack>
+      </div>
+    </Slider>
+  );
+};
+
+export interface PromptInputSwitchProps {
+  label: string;
+  description?: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}
+
+/** Setting that can be turned on and off. */
+export const PromptInputSwitch: Component<PromptInputSwitchProps> = (props) => {
+  const id = createUniqueId();
+  return (
+    <div class="flex items-center justify-between gap-4 px-2 py-2">
+      <label for={id} class="min-w-0 cursor-pointer">
+        <span class="block text-sm font-medium">{props.label}</span>
+        <Show when={props.description}>
+          <span class="block text-xs text-muted-foreground">{props.description}</span>
+        </Show>
+      </label>
+      <Switch id={id} checked={props.checked} onChange={(checked) => props.onChange(checked)} />
+    </div>
   );
 };
 

@@ -4,8 +4,11 @@ import {
   PromptInput,
   PromptInputAttachButton,
   PromptInputAttachments,
+  PromptInputModelMenu,
   PromptInputSelect,
+  PromptInputSteps,
   PromptInputSubmit,
+  PromptInputSwitch,
   PromptInputTextarea,
   PromptInputToggle,
   PromptInputToolbar,
@@ -24,8 +27,11 @@ const importCode = `import {
   PromptInput,
   PromptInputAttachButton,
   PromptInputAttachments,
+  PromptInputModelMenu,
   PromptInputSelect,
+  PromptInputSteps,
   PromptInputSubmit,
+  PromptInputSwitch,
   PromptInputTextarea,
   PromptInputToggle,
   PromptInputToolbar,
@@ -77,6 +83,53 @@ const SHORTCUTS: { keys: string[]; action: string }[] = [
   { keys: ["Escape"], action: "Close the commands" },
   { keys: ["Ctrl", "V"], action: "Attach a copied file or screenshot" },
 ];
+
+const modelMenuCode = `<PromptInputModelMenu
+  models={[
+    { value: "fast", label: "Fast", description: "Quick answers to simple questions" },
+    { value: "precise", label: "Precise", description: "For your toughest challenges" },
+  ]}
+  value={model()}
+  onChange={setModel}
+  summary={effort()}
+>
+  <PromptInputSteps label="Effort" options={EFFORTS} value={effort()} onChange={setEffort} />
+  <PromptInputSwitch label="Memory" checked={memory()} onChange={setMemory} />
+</PromptInputModelMenu>`;
+
+function ModelMenuDemo() {
+  const [model, setModel] = createSignal("fast");
+  const [effort, setEffort] = createSignal("Medium");
+  const [memory, setMemory] = createSignal(true);
+
+  return (
+    <div class="w-full max-w-xl pt-64">
+      <PromptInput>
+        <PromptInputTextarea />
+        <PromptInputToolbar>
+          <PromptInputModelMenu
+            models={[
+              { value: "fast", label: "Fast", description: "Quick answers to simple questions" },
+              { value: "precise", label: "Precise", description: "For your toughest challenges" },
+            ]}
+            value={model()}
+            onChange={setModel}
+            summary={effort()}
+          >
+            <PromptInputSteps
+              label="Effort"
+              options={["Low", "Medium", "High"].map((value) => ({ value, label: value }))}
+              value={effort()}
+              onChange={setEffort}
+            />
+            <PromptInputSwitch label="Memory" checked={memory()} onChange={setMemory} />
+          </PromptInputModelMenu>
+          <PromptInputSubmit />
+        </PromptInputToolbar>
+      </PromptInput>
+    </div>
+  );
+}
 
 function PromptInputDemo() {
   const [search, setSearch] = createSignal(true);
@@ -157,6 +210,16 @@ export default function PromptInputDocsPage() {
               for a complete conversation.
             </p>
             <CodeBlock code={submitCode} lang="tsx" />
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-lg font-semibold tracking-tight">Model menu with settings</h3>
+            <p class="text-sm text-muted-foreground">
+              Use the model menu instead of the select when models need a description or settings of their own.
+            </p>
+            <ComponentPreview name="prompt-input" code={modelMenuCode}>
+              <ModelMenuDemo />
+            </ComponentPreview>
           </div>
 
           <div class="space-y-3">
@@ -274,6 +337,28 @@ export default function PromptInputDocsPage() {
                 default: "-",
                 description: "Accessible name.",
               },
+            ]}
+          />
+
+          <DocApiTable
+            title="PromptInputModelMenu"
+            items={[
+              { prop: "models", type: "{ value: string; label: string; description?: string }[]", default: "-", description: "Available models." },
+              { prop: "value / onChange", type: "string / (value: string) => void", default: "-", description: "Selected model." },
+              { prop: "label", type: "string", default: "'Select a model'", description: "Heading of the menu." },
+              { prop: "summary", type: "JSX.Element", default: "-", description: "Shown after the model name on the button." },
+              { prop: "children", type: "JSX.Element", default: "-", description: "Settings below the models." },
+            ]}
+          />
+
+          <DocApiTable
+            title="PromptInputSteps and PromptInputSwitch"
+            items={[
+              { prop: "label", type: "string", default: "-", description: "Name of the setting." },
+              { prop: "options", type: "{ value: string; label: string }[]", default: "-", description: "Steps of PromptInputSteps in order." },
+              { prop: "value / checked", type: "string / boolean", default: "-", description: "Current setting." },
+              { prop: "onChange", type: "(value) => void", default: "-", description: "Called with the new setting." },
+              { prop: "description", type: "string", default: "-", description: "Help text of PromptInputSwitch." },
             ]}
           />
 

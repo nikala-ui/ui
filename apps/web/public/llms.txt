@@ -227,7 +227,7 @@ Below is the complete inventory of available Nikala UI components with exported 
 81. **Container**: `Container`
 82. **Pager**: `Pager`, `PagerLink`
 83. **Node Editor**: `NodeEditor`, `NodeCard`, `NodeHandle`, `NodeEditorAddMenu`, `NodeEditorControls`, `NodeEditorMinimap`, `useNodeEditor`
-84. **Prompt Input**: `PromptInput`, `PromptInputTextarea`, `PromptInputAttachments`, `PromptInputToolbar`, `PromptInputAttachButton`, `PromptInputToggle`, `PromptInputSelect`, `PromptInputSubmit`, `usePromptInput`
+84. **Prompt Input**: `PromptInput`, `PromptInputTextarea`, `PromptInputAttachments`, `PromptInputToolbar`, `PromptInputAttachButton`, `PromptInputToggle`, `PromptInputSelect`, `PromptInputModelMenu`, `PromptInputSteps`, `PromptInputSwitch`, `PromptInputSubmit`, `usePromptInput`
 
 ---
 

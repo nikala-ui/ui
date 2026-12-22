@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-const textbox = (page: Page) => page.getByRole("textbox", { name: "Message" });
+const textbox = (page: Page) => page.getByRole("textbox", { name: "Message" }).first();
 
 async function pasteFile(page: Page, name: string, type: string, size = 4) {
   await textbox(page).evaluate(
@@ -100,11 +100,18 @@ test.describe("7. Prompt Input & Chat", () => {
   test("should pass toggles and the model to the message", async ({ page }) => {
     await page.getByRole("button", { name: "Web search" }).click();
     await expect(page.getByRole("button", { name: "Web search" })).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("button", { name: /Model/ }).click();
-    await page.getByRole("option", { name: "Precise" }).click();
+    await page.getByRole("button", { name: /Select a model/ }).click();
+    await page.getByRole("radio", { name: "Balanced" }).press("ArrowDown");
+    await expect(page.getByRole("radio", { name: "Precise" })).toBeChecked();
+    const effort = page.getByRole("slider", { name: "Effort" }).first();
+    await expect(effort).toHaveAttribute("aria-valuetext", "Medium");
+    await effort.press("ArrowRight");
+    await page.getByRole("switch", { name: /Memory/ }).click();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: /Precise selected/ })).toContainText("High");
     await textbox(page).fill("Hi");
     await textbox(page).press("Enter");
-    await expect(page.getByRole("log")).toContainText("Precise model with web search", { timeout: 10_000 });
+    await expect(page.getByRole("log")).toContainText("Precise model with high effort, web search.", { timeout: 10_000 });
   });
 
   test("should accept dropped files", async ({ page }) => {

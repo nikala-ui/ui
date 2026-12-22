@@ -686,9 +686,13 @@
       "lucide-solid"
     ],
     "registryDependencies": [
+      "button",
       "icon-button",
       "list",
+      "popover",
       "select",
+      "slider",
+      "switch",
       "textarea",
       "toggle",
       "create-controllable-signal",

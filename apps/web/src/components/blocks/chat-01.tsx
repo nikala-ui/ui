@@ -11,8 +11,10 @@ import {
   PromptInput,
   PromptInputAttachButton,
   PromptInputAttachments,
-  PromptInputSelect,
+  PromptInputModelMenu,
+  PromptInputSteps,
   PromptInputSubmit,
+  PromptInputSwitch,
   PromptInputTextarea,
   PromptInputToggle,
   PromptInputToolbar,
@@ -30,9 +32,16 @@ interface ChatMessage {
 }
 
 const MODELS = [
-  { value: "fast", label: "Fast" },
-  { value: "balanced", label: "Balanced" },
-  { value: "precise", label: "Precise" },
+  { value: "fast", label: "Fast", description: "Quick answers to simple questions" },
+  { value: "balanced", label: "Balanced", description: "For everyday tasks" },
+  { value: "precise", label: "Precise", description: "For your toughest challenges" },
+];
+
+const EFFORTS = [
+  { value: "low", label: "Low" },
+  { value: "medium", label: "Medium" },
+  { value: "high", label: "High" },
+  { value: "max", label: "Max" },
 ];
 
 const SUGGESTIONS = ["Plan a weekend in Tbilisi", "Explain signals in SolidJS"];
@@ -42,6 +51,8 @@ export const Chat01: Component = () => {
   const [messages, setMessages] = createStore<ChatMessage[]>([]);
   const [isResponding, setIsResponding] = createSignal(false);
   const [model, setModel] = createSignal("balanced");
+  const [effort, setEffort] = createSignal("medium");
+  const [useMemory, setUseMemory] = createSignal(true);
   const [useSearch, setUseSearch] = createSignal(false);
   const [useThinking, setUseThinking] = createSignal(false);
   const [viewport, setViewport] = createSignal<HTMLDivElement>();
@@ -63,10 +74,10 @@ export const Chat01: Component = () => {
   /* Demo response that types a fixed text. Replace it with a request to your own backend. */
   const send = ({ text, files }: PromptMessage) => {
     addMessage("user", text, files.map((file) => file.name));
-    const options = [useSearch() && "web search", useThinking() && "thinking"].filter(Boolean);
+    const options = [`${effort()} effort`, useMemory() && "memory", useSearch() && "web search", useThinking() && "thinking"].filter(Boolean);
     const label = MODELS.find((item) => item.value === model())?.label;
     const words =
-      `This is a simulated answer from the ${label} model${options.length > 0 ? ` with ${options.join(" and ")}` : ""}. Connect your own backend to stream a real response here.`.split(
+      `This is a simulated answer from the ${label} model with ${options.join(", ")}. Connect your own backend to stream a real response here.`.split(
         " "
       );
 
@@ -190,7 +201,20 @@ export const Chat01: Component = () => {
               <Brain />
               Think
             </PromptInputToggle>
-            <PromptInputSelect label="Model" options={MODELS} value={model()} onChange={setModel} />
+            <PromptInputModelMenu
+              models={MODELS}
+              value={model()}
+              onChange={setModel}
+              summary={EFFORTS.find((item) => item.value === effort())?.label}
+            >
+              <PromptInputSteps label="Effort" options={EFFORTS} value={effort()} onChange={setEffort} />
+              <PromptInputSwitch
+                label="Memory"
+                description="Use earlier conversations"
+                checked={useMemory()}
+                onChange={setUseMemory}
+              />
+            </PromptInputModelMenu>
             <PromptInputSubmit />
           </PromptInputToolbar>
         </PromptInput>

@@ -508,9 +508,13 @@ export const COMPONENT_METADATA: Record<string, ComponentMeta> = {
     description: "A message field for chat interfaces with attachments, slash commands, toggles, a model select, and a stop button.",
     dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
     registryDependencies: [
+      "button",
       "icon-button",
       "list",
+      "popover",
       "select",
+      "slider",
+      "switch",
       "textarea",
       "toggle",
       "create-controllable-signal",
