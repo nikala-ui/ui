@@ -206,6 +206,12 @@ export default function CreateNodeGraphDocPage() {
                 description: "Place a new node on an existing connection.",
               },
               {
+                prop: "resizeNode",
+                type: "(id, size, options?) => void",
+                default: "-",
+                description: "Set the size of a resizable node such as a note.",
+              },
+              {
                 prop: "setNodesDisabled",
                 type: "(ids: string[], disabled: boolean) => void",
                 default: "-",

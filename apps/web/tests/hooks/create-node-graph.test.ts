@@ -94,6 +94,16 @@ describe("createNodeGraph", () => {
     expect(new Set(graph.nodes().map((node) => node.id)).size).toBe(5);
   });
 
+  it("stores the size of a resized node", () => {
+    const graph = setup();
+    graph.resizeNode("a", { width: 300, height: 200 }, { transient: true });
+    graph.resizeNode("a", { width: 400, height: 250 }, { transient: true });
+    graph.commit();
+    expect(graph.toJSON().nodes[0].size).toEqual({ width: 400, height: 250 });
+    graph.undo();
+    expect(graph.toJSON()).toEqual(setup().toJSON());
+  });
+
   it("turns nodes off and on", () => {
     const graph = setup();
     graph.setNodesDisabled(["a", "b"], true);

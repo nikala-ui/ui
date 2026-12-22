@@ -45,7 +45,10 @@ export const config: ComponentSpec = {
   graph={graph}${snap}
   renderNode={(node) => (
     <NodeCard title={node.data.label}${status}>
-      <NodeHandle type="target" />
+      {/* The first node starts the flow, so it has no input */}
+      <Show when={node.id !== "a"}>
+        <NodeHandle type="target" />
+      </Show>
       <NodeHandle type="source" />
     </NodeCard>
   )}
@@ -71,7 +74,9 @@ export default function NodeEditorStage(props: StageProps) {
         snapToGrid={props.values.snapToGrid ? 20 : undefined}
         renderNode={(node) => (
           <NodeCard title={node.data.label} status={props.values.status as NodeStatus}>
-            <NodeHandle type="target" />
+            <Show when={node.id !== "a"}>
+              <NodeHandle type="target" />
+            </Show>
             <NodeHandle type="source" />
           </NodeCard>
         )}

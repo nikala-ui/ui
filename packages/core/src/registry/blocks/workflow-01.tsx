@@ -1,5 +1,5 @@
 import { For, Show, createSignal, onCleanup, type Component } from "solid-js";
-import { Clock, Globe, GitBranch, Mail, MousePointerClick, Play, StickyNote, Trash2, Webhook } from "lucide-solid";
+import { Clock, Globe, GitBranch, Mail, MousePointerClick, Play, Trash2, Webhook } from "lucide-solid";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyIcon, EmptyTitle } from "@/components/ui/empty";
@@ -13,8 +13,6 @@ import {
   NodeEditorControls,
   NodeEditorMinimap,
   NodeHandle,
-  NodeNote,
-  type NodeNoteColor,
   type NodeStatus,
   type NodeTemplate,
 } from "@/components/ui/node-editor";
@@ -25,7 +23,8 @@ interface WorkflowData {
   label: string;
   /** Settings shown in the side panel, keyed by field name */
   params: Record<string, string>;
-  color?: NodeNoteColor;
+  /** Color of a note */
+  color?: string;
 }
 
 const NODE_TEMPLATES: NodeTemplate<WorkflowData>[] = [
@@ -66,15 +65,6 @@ const NODE_TEMPLATES: NodeTemplate<WorkflowData>[] = [
     description: "Sends a message",
     icon: Mail,
     data: { label: "Send Email", params: { To: "team@example.com", Subject: "New order" } },
-  },
-  {
-    type: "note",
-    label: "Note",
-    description: "Documents a part of the workflow",
-    icon: StickyNote,
-    data: { label: "", params: {} },
-    input: false,
-    output: false,
   },
 ];
 
@@ -122,8 +112,9 @@ export const Workflow01: Component = () => {
       {
         id: "note",
         type: "note",
-        position: { x: 0, y: -60 },
-        data: { label: "Large orders also go to the sales team.", params: {} },
+        position: { x: -20, y: 24 },
+        size: { width: 528, height: 164 },
+        data: { label: "Loads the order and its customer.", params: {}, color: "blue" },
       },
     ],
     edges: [
@@ -179,26 +170,10 @@ export const Workflow01: Component = () => {
   };
 
   const renderNode = (node: GraphNode<WorkflowData>) => {
-    const template = getTemplate(node.type);
-    const Icon = template?.icon;
-
-    if (node.type === "note") {
-      return (
-        <NodeNote
-          value={node.data.label}
-          color={node.data.color}
-          onInput={(label) => graph.updateNodeData(node.id, { label }, { transient: true })}
-          onCommit={() => graph.commit()}
-          onColorChange={(color) => graph.updateNodeData(node.id, { color })}
-        />
-      );
-    }
-
     return (
       <NodeCard
         title={node.data.label}
-        description={template?.label}
-        icon={Icon && <Icon />}
+        description={getTemplate(node.type)?.label}
         status={statuses()[node.id]}
       >
         <Show when={!TRIGGER_TYPES.includes(node.type ?? "")}>

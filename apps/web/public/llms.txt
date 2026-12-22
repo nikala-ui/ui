@@ -226,7 +226,7 @@ Below is the complete inventory of available Nikala UI components with exported 
 80. **UpdaterModal / UpdaterDialog**: `UpdaterModal`
 81. **Container**: `Container`
 82. **Pager**: `Pager`, `PagerLink`
-83. **Node Editor**: `NodeEditor`, `NodeCard`, `NodeHandle`, `NodeNote`, `NodeEditorAddMenu`, `NodeEditorControls`, `NodeEditorMinimap`, `useNodeEditor`
+83. **Node Editor**: `NodeEditor`, `NodeCard`, `NodeHandle`, `NodeEditorAddMenu`, `NodeEditorControls`, `NodeEditorMinimap`, `useNodeEditor`
 
 ---
 

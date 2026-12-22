@@ -25,6 +25,7 @@ import {
   ClipboardPaste,
   Copy,
   Focus,
+  MoveDiagonal2,
   Network,
   Plus,
   Power,
@@ -76,6 +77,7 @@ import type {
   NewNodeConnection,
   NodeGraphValue,
   NodePosition,
+  NodeSize,
 } from "@/hooks/create-node-graph";
 import { createClipboard } from "@/hooks/create-clipboard";
 import { createHover } from "@/hooks/create-hover";
@@ -88,6 +90,9 @@ const DRAG_THRESHOLD = 3;
 const KEYBOARD_STEP = 10;
 const NODE_GAP = 60;
 const DEFAULT_NODE_SIZE = { width: 208, height: 64 };
+const NOTE_TYPE = "note";
+const DEFAULT_NOTE_SIZE = { width: 240, height: 120 };
+const MIN_NOTE_SIZE = { width: 160, height: 96 };
 
 export type NodeHandleType = "source" | "target";
 
@@ -181,11 +186,14 @@ interface NodeEditorContextValue {
   geometry: Record<string, NodeGeometry | undefined>;
   registerNode: (id: string, element: HTMLElement) => void;
   measureNode: (id: string) => void;
+  /** Positions of the selected nodes and of the nodes on top of selected notes */
+  getMovingPositions: () => Record<string, NodePosition>;
   toCanvasPoint: (clientX: number, clientY: number) => NodePosition;
   nodeBounds: Accessor<Bounds | undefined>;
   fitView: () => void;
   /** Arranges connected nodes in columns and fits them into view */
   tidyUp: () => void;
+  addNote: (point?: NodePosition) => void;
   copySelection: () => void;
   pasteAt: (point?: NodePosition) => Promise<void>;
   toggleSelectionDisabled: () => void;
@@ -210,6 +218,8 @@ const NodeContext = createContext<{
   id: string;
   isSelected: Accessor<boolean>;
   isDisabled: Accessor<boolean>;
+  size: Accessor<NodeSize | undefined>;
+  template: Accessor<NodeTemplate<any> | undefined>;
 }>();
 
 /** Access the canvas state and actions of the surrounding NodeEditor. */
@@ -270,7 +280,10 @@ function isEditable(target: Element): boolean {
 export interface NodeEditorProps<T> extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
   /** Graph state returned by createNodeGraph */
   graph: CreateNodeGraphReturn<T>;
-  /** Renders the content of a node, usually a NodeCard with NodeHandles */
+  /**
+   * Renders the content of a node, usually a NodeCard with NodeHandles. Nodes of the type
+   * "note" are rendered by the editor and use data.label and data.color.
+   */
   renderNode: (node: GraphNode<T>) => JSX.Element;
   /** Node types offered by the add menu and the canvas context menu */
   nodeTemplates?: NodeTemplate<T>[];
@@ -349,6 +362,27 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
         })
       );
     });
+  };
+
+  const isNote = (id: string) => local.graph.getNode(id)?.type === NOTE_TYPE;
+
+  const getMovingPositions = () => {
+    const nodes = local.graph.nodes();
+    const ids = new Set(local.graph.selectedNodeIds());
+    for (const note of nodes) {
+      const area = geometry[note.id];
+      if (!ids.has(note.id) || !area || !isNote(note.id)) continue;
+      for (const node of nodes) {
+        const size = geometry[node.id] ?? DEFAULT_NODE_SIZE;
+        const x = node.position.x + size.width / 2 - note.position.x;
+        const y = node.position.y + size.height / 2 - note.position.y;
+        const isSmaller = size.width * size.height < area.width * area.height;
+        if (isSmaller && x > 0 && x < area.width && y > 0 && y < area.height) ids.add(node.id);
+      }
+    }
+    return Object.fromEntries(
+      nodes.filter((node) => ids.has(node.id)).map((node) => [node.id, { ...node.position }])
+    );
   };
 
   const nodeBounds = createMemo<Bounds | undefined>(() => {
@@ -533,7 +567,7 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     if (handleElement) return finishConnection(readHandle(handleElement));
 
     const nodeElement = element.closest<HTMLElement>("[data-node-id]");
-    if (nodeElement) {
+    if (nodeElement && !isNote(nodeElement.dataset.nodeId!)) {
       const handles = [...nodeElement.querySelectorAll<HTMLElement>("[data-node-handle]")];
       return finishConnection(handles.map(readHandle).find(canConnectTo));
     }
@@ -553,10 +587,9 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
   };
 
   const tidyUp = () => {
-    /* Nodes without handles are notes, which stay where they were put. */
     const ids = local.graph
       .nodes()
-      .filter((node) => Object.keys(geometry[node.id]?.handles ?? {}).length > 0)
+      .filter((node) => node.type !== NOTE_TYPE)
       .map((node) => node.id);
     local.graph.layout({ ids, getSize: (id) => geometry[id] });
     fitView();
@@ -618,10 +651,13 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     geometry,
     registerNode,
     measureNode,
+    getMovingPositions,
     toCanvasPoint,
     nodeBounds,
     fitView,
     tidyUp,
+    addNote: (point) =>
+      addFromTemplate({ type: NOTE_TYPE, label: "Note", data: { label: "" } as T }, point),
     copySelection: () => {
       const text = serializeSelection();
       if (text) void clipboard.copy(text);
@@ -709,9 +745,8 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
 
   const moveSelectionBy = (dx: number, dy: number) => {
     const positions: Record<string, NodePosition> = {};
-    for (const id of local.graph.selectedNodeIds()) {
-      const node = local.graph.getNode(id);
-      if (node) positions[id] = { x: node.position.x + dx, y: node.position.y + dy };
+    for (const [id, position] of Object.entries(getMovingPositions())) {
+      positions[id] = { x: position.x + dx, y: position.y + dy };
     }
     local.graph.moveNodes(positions, { transient: true });
   };
@@ -814,7 +849,9 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
               <For each={local.graph.nodes()}>
                 {(node) => (
                   <NodeItem node={node} snapToGrid={local.snapToGrid}>
-                    {local.renderNode(node)}
+                    <Show when={node.type === NOTE_TYPE} fallback={local.renderNode(node)}>
+                      <NoteContent data={node.data as { label?: string; color?: string }} />
+                    </Show>
                   </NodeItem>
                 )}
               </For>
@@ -890,8 +927,12 @@ const EditorMenuItems: Component<{ target?: MenuTarget }> = (props) => {
                 </For>
               </ContextMenuSubContent>
             </ContextMenuSub>
-            <ContextMenuSeparator />
           </Show>
+          <ContextMenuItem class="gap-2" onSelect={() => editor.addNote(props.target?.point)}>
+            <StickyNote class="size-4" />
+            Add note
+          </ContextMenuItem>
+          <ContextMenuSeparator />
           <ContextMenuItem
             class="gap-2"
             onSelect={() => void editor.pasteAt(props.target?.point)}
@@ -1097,15 +1138,10 @@ const NodeItem: Component<NodeItemProps> = (props) => {
 
     if (!isSelected() || target.closest("button, a, [data-no-drag]") || isEditable(target)) return;
 
-    const origins: Record<string, NodePosition> = {};
-    for (const nodeId of editor.graph.selectedNodeIds()) {
-      const node = editor.graph.getNode(nodeId);
-      if (node) origins[nodeId] = { ...node.position };
-    }
     drag = {
       pointerId: event.pointerId,
       start: { x: event.clientX, y: event.clientY },
-      origins,
+      origins: editor.getMovingPositions(),
       moved: false,
     };
     element()?.setPointerCapture(event.pointerId);
@@ -1139,7 +1175,15 @@ const NodeItem: Component<NodeItemProps> = (props) => {
   };
 
   return (
-    <NodeContext.Provider value={{ id, isSelected, isDisabled: () => Boolean(props.node.disabled) }}>
+    <NodeContext.Provider
+      value={{
+        id,
+        isSelected,
+        isDisabled: () => Boolean(props.node.disabled),
+        size: () => props.node.size,
+        template: () => editor.templates().find((item) => item.type === props.node.type),
+      }}
+    >
       <div
         ref={(node) => {
           setElement(node);
@@ -1188,6 +1232,7 @@ const NODE_STATUS: Record<
 export interface NodeCardProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "title"> {
   title: JSX.Element;
   description?: JSX.Element;
+  /** Defaults to the icon of the matching node template */
   icon?: JSX.Element;
   status?: NodeStatus;
   class?: string;
@@ -1204,7 +1249,12 @@ export const NodeCard: Component<NodeCardProps> = (props) => {
     "children",
   ]);
   const node = useNode();
-  const icon = children(() => local.icon);
+  const icon = children(() => {
+    const custom = local.icon;
+    if (custom !== undefined) return custom;
+    const templateIcon = node.template()?.icon;
+    return templateIcon && <Dynamic component={templateIcon} />;
+  });
   const description = children(() => local.description);
   const status = () =>
     local.status && local.status !== "idle" ? NODE_STATUS[local.status] : undefined;
@@ -1263,65 +1313,75 @@ export const NodeCard: Component<NodeCardProps> = (props) => {
   );
 };
 
-export type NodeNoteColor = "yellow" | "blue" | "green" | "neutral";
+type NoteColor = "yellow" | "blue" | "green" | "neutral";
 
-const NOTE_COLORS: Record<NodeNoteColor, { note: string; swatch: string }> = {
+const NOTE_COLORS: Record<NoteColor, { note: string; swatch: string }> = {
   yellow: { note: "border-amber-500/40 bg-amber-500/15", swatch: "bg-amber-500" },
   blue: { note: "border-blue-500/40 bg-blue-500/15", swatch: "bg-blue-500" },
   green: { note: "border-emerald-500/40 bg-emerald-500/15", swatch: "bg-emerald-500" },
   neutral: { note: "border-border bg-muted", swatch: "bg-muted-foreground" },
 };
 
-export interface NodeNoteProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "onInput" | "onChange"> {
-  value: string;
-  /** Called on every keystroke. Use a transient update to keep typing in one undo step. */
-  onInput: (value: string) => void;
-  /** Called when editing ends */
-  onCommit?: () => void;
-  color?: NodeNoteColor;
-  /** Shows color buttons while the note is selected */
-  onColorChange?: (color: NodeNoteColor) => void;
-  placeholder?: string;
-  class?: string;
-}
-
-/** Sticky note for documenting a workflow. Drag it by its header. */
-export const NodeNote: Component<NodeNoteProps> = (props) => {
-  const [local, rest] = splitProps(props, [
-    "value",
-    "onInput",
-    "onCommit",
-    "color",
-    "onColorChange",
-    "placeholder",
-    "class",
-  ]);
+/** Resizable note behind the nodes. Nodes placed on top of it move along when it is dragged. */
+const NoteContent: Component<{ data: { label?: string; color?: string } }> = (props) => {
+  const editor = useNodeEditor();
   const node = useNode();
-  const color = () => local.color ?? "yellow";
+  const color = () =>
+    props.data.color && props.data.color in NOTE_COLORS ? (props.data.color as NoteColor) : "yellow";
+
+  let resizeStart: { pointer: NodePosition; size: NodeSize } | undefined;
+  const getSize = (): NodeSize => {
+    /* Copied, because the stored size changes while the note is being resized. */
+    const { width, height } = node.size() ?? editor.geometry[node.id] ?? DEFAULT_NOTE_SIZE;
+    return { width, height };
+  };
+  const resizeTo = (width: number, height: number) =>
+    editor.graph.resizeNode(
+      node.id,
+      {
+        width: Math.round(Math.max(width, MIN_NOTE_SIZE.width)),
+        height: Math.round(Math.max(height, MIN_NOTE_SIZE.height)),
+      },
+      { transient: true }
+    );
+
+  const handleResizeKeyDown = (event: KeyboardEvent) => {
+    const step = {
+      ArrowUp: [0, -KEYBOARD_STEP],
+      ArrowDown: [0, KEYBOARD_STEP],
+      ArrowLeft: [-KEYBOARD_STEP, 0],
+      ArrowRight: [KEYBOARD_STEP, 0],
+    }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const size = getSize();
+    resizeTo(size.width + step[0], size.height + step[1]);
+  };
 
   return (
     <div
       data-node-note=""
       class={cn(
-        "w-60 rounded-lg border p-2 text-foreground",
+        "relative flex min-h-28 w-60 flex-col rounded-lg border p-2 text-foreground",
         NOTE_COLORS[color()].note,
-        node.isSelected() && "ring-1 ring-primary",
-        local.class
+        node.isSelected() && "ring-1 ring-primary"
       )}
-      {...rest}
+      style={
+        node.size() && { width: `${node.size()!.width}px`, height: `${node.size()!.height}px` }
+      }
     >
-      <div class="flex h-6 items-center justify-between px-1">
+      <div class="flex h-6 shrink-0 items-center justify-between px-1">
         <StickyNote aria-hidden="true" class="size-3.5 opacity-60" />
-        <Show when={local.onColorChange && node.isSelected()}>
+        <Show when={node.isSelected()}>
           <div role="group" aria-label="Note color" class="flex gap-1">
-            <For each={Object.keys(NOTE_COLORS) as NodeNoteColor[]}>
+            <For each={Object.keys(NOTE_COLORS) as NoteColor[]}>
               {(option) => (
                 <IconButton
                   label={`${option} note`}
                   variant="ghost"
                   class="size-5"
                   aria-pressed={color() === option}
-                  onClick={() => local.onColorChange?.(option)}
+                  onClick={() => editor.graph.updateNodeData(node.id, { color: option })}
                 >
                   <span
                     class={cn(
@@ -1336,14 +1396,54 @@ export const NodeNote: Component<NodeNoteProps> = (props) => {
           </div>
         </Show>
       </div>
-      <Textarea
-        aria-label="Note"
-        value={local.value}
-        placeholder={local.placeholder ?? "Write a note..."}
-        onInput={(event) => local.onInput(event.currentTarget.value)}
-        onChange={() => local.onCommit?.()}
-        class="field-sizing-content min-h-16 cursor-text resize-none border-0 bg-transparent px-1 py-1 shadow-none"
-      />
+      <div class="min-h-0 flex-1 *:h-full">
+        <Textarea
+          aria-label="Note"
+          value={props.data.label ?? ""}
+          placeholder="Write a note..."
+          onInput={(event) =>
+            editor.graph.updateNodeData(
+              node.id,
+              { label: event.currentTarget.value },
+              { transient: true }
+            )
+          }
+          onChange={() => editor.graph.commit()}
+          class={cn(
+            "min-h-0 cursor-text resize-none border-0 bg-transparent px-1 py-1 shadow-none",
+            node.size() ? "h-full" : "field-sizing-content min-h-16"
+          )}
+        />
+      </div>
+      <IconButton
+        label="Resize note"
+        variant="ghost"
+        class="absolute bottom-0 right-0 size-5 cursor-nwse-resize touch-none text-muted-foreground"
+        onPointerDown={(event) => {
+          if (event.button !== 0) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          resizeStart = { pointer: editor.toCanvasPoint(event.clientX, event.clientY), size: getSize() };
+        }}
+        onPointerMove={(event) => {
+          if (!resizeStart) return;
+          const pointer = editor.toCanvasPoint(event.clientX, event.clientY);
+          resizeTo(
+            resizeStart.size.width + pointer.x - resizeStart.pointer.x,
+            resizeStart.size.height + pointer.y - resizeStart.pointer.y
+          );
+        }}
+        onPointerUp={() => {
+          resizeStart = undefined;
+          editor.graph.commit();
+        }}
+        onPointerCancel={() => {
+          resizeStart = undefined;
+          editor.graph.rollback();
+        }}
+        onKeyDown={handleResizeKeyDown}
+      >
+        <MoveDiagonal2 class="size-3" />
+      </IconButton>
     </div>
   );
 };
@@ -1804,6 +1904,15 @@ export const NodeEditorAddMenu: Component<NodeEditorAddMenuProps> = (props) => {
             </DropdownMenuItem>
           )}
         </For>
+        <DropdownMenuItem class="gap-3" onSelect={() => editor.addNote()}>
+          <StickyNote class="size-4 shrink-0 text-primary" />
+          <span class="min-w-0">
+            <span class="block font-medium">Note</span>
+            <span class="block truncate text-xs text-muted-foreground">
+              Documents a part of the workflow
+            </span>
+          </span>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

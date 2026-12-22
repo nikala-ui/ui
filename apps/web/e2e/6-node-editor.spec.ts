@@ -324,13 +324,13 @@ test.describe("6. Node Editor", () => {
     await note.click();
     await page.keyboard.press("End");
     await page.keyboard.type(" Ask Nino.");
-    await expect(note).toHaveValue(/sales team\. Ask Nino\.$/);
+    await expect(note).toHaveValue(/customer\. Ask Nino\.$/);
     await page.locator('[data-node-id="note"]').click({ position: { x: 60, y: 8 } });
-    await page.getByRole("button", { name: "blue note" }).click();
+    await page.getByRole("button", { name: "green note" }).click();
     await page.getByRole("button", { name: "Undo" }).click();
     await expect(note).toHaveValue(/Ask Nino\.$/);
     await page.getByRole("button", { name: "Undo" }).click();
-    await expect(note).toHaveValue(/sales team\.$/);
+    await expect(note).toHaveValue(/customer\.$/);
   });
 
   test("should skip a disabled node when running", async ({ page }) => {
@@ -341,5 +341,50 @@ test.describe("6. Node Editor", () => {
     await page.getByRole("button", { name: "Run workflow" }).click();
     await expect(page.locator('[data-node-id="notify"]')).toContainText("Succeeded", { timeout: 10_000 });
     await expect(node).not.toContainText("Succeeded");
+  });
+
+  test("should move nodes with their note and resize it", async ({ page }) => {
+    const note = page.locator('[data-node-id="note"]');
+    const inside = page.locator('[data-node-id="customer"]');
+    const outside = page.locator('[data-node-id="check"]');
+    const box = (await note.boundingBox())!;
+    const insideBefore = await centerOf(inside);
+    const outsideBefore = await centerOf(outside);
+
+    await page.mouse.move(box.x + 80, box.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 80, box.y - 50, { steps: 6 });
+    await page.mouse.up();
+    expect((await centerOf(inside)).y).toBeCloseTo(insideBefore.y - 60, 0);
+    expect((await centerOf(outside)).y).toBeCloseTo(outsideBefore.y, 0);
+    await page.getByRole("button", { name: "Undo" }).click();
+    expect((await centerOf(inside)).y).toBeCloseTo(insideBefore.y, 0);
+
+    const corner = await centerOf(page.getByRole("button", { name: "Resize note" }));
+    await page.mouse.move(corner.x, corner.y);
+    await page.mouse.down();
+    await page.mouse.move(corner.x + 30, corner.y + 50, { steps: 5 });
+    await page.mouse.up();
+    const resized = (await note.boundingBox())!;
+    expect(resized.width - box.width).toBeCloseTo(30, -1);
+    expect(resized.height - box.height).toBeCloseTo(50, -1);
+    await page.getByRole("button", { name: "Undo" }).click();
+    expect((await note.boundingBox())!.height).toBeCloseTo(box.height, 0);
+  });
+
+  test("should keep a copied note a note in another editor", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const note = page.locator('[data-node-id="note"]');
+    await note.click({ position: { x: 60, y: 8 } });
+    await page.keyboard.press("Control+c");
+
+    await page.goto("/docs/components/node-editor");
+    await page.waitForLoadState("networkidle");
+    const editor = page.getByRole("application").first();
+    await editor.focus();
+    await page.keyboard.press("Control+v");
+    const pasted = editor.locator("[data-node-id][data-selected]");
+    await expect(pasted.getByRole("textbox", { name: "Note", exact: true })).toHaveValue(/customer\.$/);
+    await expect(pasted.locator("[data-node-handle]")).toHaveCount(0);
   });
 });

@@ -1,4 +1,5 @@
-import { GitBranch, Mail, Webhook } from "lucide-solid";
+import { Show } from "solid-js";
+import { Archive, Clock, GitBranch, Mail, Webhook } from "lucide-solid";
 import {
   NodeCard,
   NodeEditor,
@@ -6,8 +7,6 @@ import {
   NodeEditorControls,
   NodeEditorMinimap,
   NodeHandle,
-  NodeNote,
-  type NodeNoteColor,
 } from "@/components/ui/node-editor";
 import { Kbd } from "@/components/ui/kbd";
 import { List, ListItem } from "@/components/ui/list";
@@ -30,20 +29,27 @@ const importCode = `import {
 } from "@/components/ui/node-editor";
 import { createNodeGraph } from "@/hooks/create-node-graph";`;
 
-const basicUsageCode = `const graph = createNodeGraph({
+const basicUsageCode = `const NODE_TYPES = [
+  { type: "webhook", label: "Webhook", icon: Webhook, data: { label: "Webhook" }, input: false },
+  { type: "email", label: "Send email", icon: Mail, data: { label: "Send email" } },
+];
+
+const graph = createNodeGraph({
   nodes: [
-    { id: "webhook", position: { x: 0, y: 0 }, data: { label: "Webhook" } },
-    { id: "email", position: { x: 300, y: 80 }, data: { label: "Send email" } },
+    { id: "webhook", type: "webhook", position: { x: 0, y: 0 }, data: { label: "Webhook" } },
+    { id: "email", type: "email", position: { x: 300, y: 80 }, data: { label: "Send email" } },
   ],
   edges: [{ id: "webhook-email", source: "webhook", target: "email" }],
 });
 
 <NodeEditor
   graph={graph}
-  nodeTemplates={[{ type: "email", label: "Send email", data: { label: "Send email" } }]}
+  nodeTemplates={NODE_TYPES}
   renderNode={(node) => (
     <NodeCard title={node.data.label}>
-      <NodeHandle type="target" />
+      <Show when={node.type !== "webhook"}>
+        <NodeHandle type="target" />
+      </Show>
       <NodeHandle type="source" />
     </NodeCard>
   )}
@@ -53,28 +59,38 @@ const basicUsageCode = `const graph = createNodeGraph({
   <NodeEditorMinimap />
 </NodeEditor>`;
 
+const iconsCode = `// One icon per node type: any lucide icon or your own SVG component
+const SlackIcon = (props: { class?: string }) => (
+  <svg viewBox="0 0 24 24" class={props.class}>...</svg>
+);
+
+const NODE_TYPES = [
+  { type: "webhook", label: "Webhook", icon: Webhook, data: { label: "Webhook" } },
+  { type: "slack", label: "Slack", icon: SlackIcon, data: { label: "Slack" } },
+];
+
+// NodeCard picks the icon by node.type. Override it for a single node:
+<NodeCard title={node.data.label} icon={<img src={node.data.logo} alt="" class="size-5" />} />`;
+
 const outputsCode = `<NodeCard title="Condition" icon={<GitBranch />} status="success">
   <NodeHandle type="target" />
   <NodeHandle type="source" id="true" label="Yes" offset={28} />
   <NodeHandle type="source" id="false" label="No" offset={72} />
 </NodeCard>`;
 
-const notesCode = `renderNode={(node) =>
-  node.type === "note" ? (
-    <NodeNote
-      value={node.data.label}
-      color={node.data.color}
-      onInput={(label) => graph.updateNodeData(node.id, { label }, { transient: true })}
-      onCommit={() => graph.commit()}
-      onColorChange={(color) => graph.updateNodeData(node.id, { color })}
-    />
-  ) : (
-    <NodeCard title={node.data.label}>
-      <NodeHandle type="target" />
-      <NodeHandle type="source" />
-    </NodeCard>
-  )
-}`;
+const notesCode = `const graph = createNodeGraph({
+  nodes: [
+    // The editor renders notes itself, renderNode is not called for them
+    {
+      id: "note",
+      type: "note",
+      position: { x: 0, y: 0 },
+      size: { width: 536, height: 160 },
+      data: { label: "Runs every morning.", color: "blue" },
+    },
+    { id: "archive", position: { x: 600, y: 76 }, disabled: true, data: { label: "Archive" } },
+  ],
+});`;
 
 const saveCode = `// Save
 await fetch("/api/workflows/1", {
@@ -105,6 +121,11 @@ const SHORTCUTS: { keys: string[]; action: string }[] = [
   { keys: ["Escape"], action: "Cancel a connection or clear the selection" },
 ];
 
+const NODE_TYPES = [
+  { type: "webhook", label: "Webhook", icon: Webhook, data: { label: "Webhook" }, input: false as const },
+  { type: "email", label: "Send email", icon: Mail, data: { label: "Send email" } },
+];
+
 function NodeEditorDemo() {
   const graph = createNodeGraph({
     nodes: [
@@ -117,16 +138,12 @@ function NodeEditorDemo() {
   return (
     <NodeEditor
       graph={graph}
-      nodeTemplates={[
-        { type: "webhook", label: "Webhook", icon: Webhook, data: { label: "Webhook" } },
-        { type: "email", label: "Send email", icon: Mail, data: { label: "Send email" } },
-      ]}
+      nodeTemplates={NODE_TYPES}
       renderNode={(node) => (
-        <NodeCard
-          title={node.data.label}
-          icon={node.type === "webhook" ? <Webhook /> : <Mail />}
-        >
-          <NodeHandle type="target" />
+        <NodeCard title={node.data.label}>
+          <Show when={node.type !== "webhook"}>
+            <NodeHandle type="target" />
+          </Show>
           <NodeHandle type="source" />
         </NodeCard>
       )}
@@ -139,11 +156,28 @@ function NodeEditorDemo() {
 }
 
 function NotesDemo() {
-  const graph = createNodeGraph<{ label: string; color?: NodeNoteColor }>({
+  const graph = createNodeGraph<{ label: string; color?: string }>({
     nodes: [
-      { id: "note", type: "note", position: { x: 0, y: 0 }, data: { label: "Runs every morning.", color: "blue" } },
-      { id: "report", position: { x: 300, y: 0 }, data: { label: "Send report" } },
-      { id: "archive", position: { x: 300, y: 100 }, disabled: true, data: { label: "Archive" } },
+      {
+        id: "note",
+        type: "note",
+        position: { x: 0, y: 0 },
+        size: { width: 536, height: 160 },
+        data: { label: "Runs every morning.", color: "blue" },
+      },
+      { id: "schedule", type: "schedule", position: { x: 20, y: 76 }, data: { label: "Schedule" } },
+      { id: "report", type: "email", position: { x: 308, y: 76 }, data: { label: "Send report" } },
+      {
+        id: "archive",
+        type: "archive",
+        position: { x: 600, y: 76 },
+        disabled: true,
+        data: { label: "Archive" },
+      },
+    ],
+    edges: [
+      { id: "schedule-report", source: "schedule", target: "report" },
+      { id: "report-archive", source: "report", target: "archive" },
     ],
   });
 
@@ -151,22 +185,21 @@ function NotesDemo() {
     <NodeEditor
       graph={graph}
       class="h-72"
-      renderNode={(node) =>
-        node.type === "note" ? (
-          <NodeNote
-            value={node.data.label}
-            color={node.data.color}
-            onInput={(label) => graph.updateNodeData(node.id, { label }, { transient: true })}
-            onCommit={() => graph.commit()}
-            onColorChange={(color) => graph.updateNodeData(node.id, { color })}
-          />
-        ) : (
-          <NodeCard title={node.data.label} icon={<Mail />}>
+      nodeTemplates={[
+        { type: "schedule", label: "Schedule", icon: Clock, data: { label: "Schedule" }, input: false },
+        { type: "email", label: "Send email", icon: Mail, data: { label: "Send email" } },
+        { type: "archive", label: "Archive", icon: Archive, data: { label: "Archive" }, output: false },
+      ]}
+      renderNode={(node) => (
+        <NodeCard title={node.data.label}>
+          <Show when={node.type !== "schedule"}>
             <NodeHandle type="target" />
+          </Show>
+          <Show when={node.type !== "archive"}>
             <NodeHandle type="source" />
-          </NodeCard>
-        )
-      }
+          </Show>
+        </NodeCard>
+      )}
     />
   );
 }
@@ -244,9 +277,17 @@ export default function NodeEditorDocsPage() {
           </div>
 
           <div class="space-y-3">
+            <h3 class="text-lg font-semibold tracking-tight">Icons</h3>
+            <p class="text-sm text-muted-foreground">
+              Set an icon once per node type in <code class="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">nodeTemplates</code>. The cards, menus, and search all use it.
+            </p>
+            <CodeBlock code={iconsCode} lang="tsx" />
+          </div>
+
+          <div class="space-y-3">
             <h3 class="text-lg font-semibold tracking-tight">Notes and disabled nodes</h3>
             <p class="text-sm text-muted-foreground">
-              Notes document a workflow. A disabled node stays in the graph with <code class="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">disabled: true</code>, so your backend can skip it.
+              Every editor supports notes: add one from the menu or give a node the type <code class="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">note</code>. Its color can be yellow, blue, green, or neutral. Notes sit behind the nodes and can be resized from the corner. Nodes on top of a note move with it. A disabled node stays in the graph with <code class="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">disabled: true</code>, so your backend can skip it.
             </p>
             <ComponentPreview name="node-editor" code={notesCode}>
               <NotesDemo />
@@ -296,7 +337,7 @@ export default function NodeEditorDocsPage() {
                 prop: "renderNode",
                 type: "(node: GraphNode<T>) => JSX.Element",
                 default: "-",
-                description: "Renders the content of each node.",
+                description: "Renders the content of each node except notes.",
               },
               {
                 prop: "nodeTemplates",
@@ -350,7 +391,7 @@ export default function NodeEditorDocsPage() {
                 prop: "icon",
                 type: "JSX.Element",
                 default: "-",
-                description: "Icon shown before the title.",
+                description: "Icon shown before the title. Defaults to the icon of the matching node template.",
               },
               {
                 prop: "status",
@@ -387,48 +428,6 @@ export default function NodeEditorDocsPage() {
                 type: "number",
                 default: "50",
                 description: "Vertical position in percent.",
-              },
-            ]}
-          />
-
-          <DocApiTable
-            title="NodeNote"
-            items={[
-              {
-                prop: "value",
-                type: "string",
-                default: "-",
-                description: "Text of the note.",
-              },
-              {
-                prop: "onInput",
-                type: "(value: string) => void",
-                default: "-",
-                description: "Called on every keystroke.",
-              },
-              {
-                prop: "onCommit",
-                type: "() => void",
-                default: "-",
-                description: "Called when editing ends.",
-              },
-              {
-                prop: "color",
-                type: "'yellow' | 'blue' | 'green' | 'neutral'",
-                default: "'yellow'",
-                description: "Background color.",
-              },
-              {
-                prop: "onColorChange",
-                type: "(color: NodeNoteColor) => void",
-                default: "-",
-                description: "Shows color buttons while the note is selected.",
-              },
-              {
-                prop: "placeholder",
-                type: "string",
-                default: "'Write a note...'",
-                description: "Text shown in an empty note.",
               },
             ]}
           />

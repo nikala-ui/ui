@@ -7,6 +7,11 @@ export interface NodePosition {
   y: number;
 }
 
+export interface NodeSize {
+  width: number;
+  height: number;
+}
+
 export interface GraphNode<T = Record<string, unknown>> {
   id: string;
   /** Free-form node kind, e.g. "trigger" or "http" */
@@ -14,6 +19,8 @@ export interface GraphNode<T = Record<string, unknown>> {
   /** Top-left corner in canvas coordinates */
   position: NodePosition;
   data: T;
+  /** Size of a resizable node such as a note. Other nodes take the size of their content. */
+  size?: NodeSize;
   /** Marks a node that should be skipped when the graph runs */
   disabled?: boolean;
 }
@@ -48,7 +55,7 @@ export interface NodeGraphLayoutOptions {
   /** Nodes to arrange. Defaults to all nodes. */
   ids?: string[];
   /** Size of a node. Defaults to 208 by 64 pixels. */
-  getSize?: (id: string) => { width: number; height: number } | undefined;
+  getSize?: (id: string) => NodeSize | undefined;
   /** Horizontal space between columns. Defaults to 80. */
   columnGap?: number;
   /** Vertical space between nodes. Defaults to 40. */
@@ -85,6 +92,8 @@ export interface CreateNodeGraphReturn<T> {
   updateNodeData: (id: string, patch: Partial<T>, options?: NodeGraphChangeOptions) => void;
   /** Set node positions, keyed by node ID */
   moveNodes: (positions: Record<string, NodePosition>, options?: NodeGraphChangeOptions) => void;
+  /** Set the size of a resizable node */
+  resizeNode: (id: string, size: NodeSize, options?: NodeGraphChangeOptions) => void;
   /** Copy nodes and the edges between them, select the copies, and return their IDs */
   duplicateNodes: (ids: string[]) => string[];
   /** Plain copy of nodes and the edges between them */
@@ -461,6 +470,15 @@ export function createNodeGraph<T = Record<string, unknown>>(
     if (moved) finishChange(changeOptions);
   };
 
+  const resizeNode: CreateNodeGraphReturn<T>["resizeNode"] = (id, size, changeOptions) => {
+    const index = unwrap(store).nodes.findIndex((node) => node.id === id);
+    if (index === -1) return;
+    const current = unwrap(store).nodes[index].size;
+    if (current?.width === size.width && current.height === size.height) return;
+    setStore("nodes", index, "size", { width: size.width, height: size.height });
+    finishChange(changeOptions);
+  };
+
   const remove = (nodeIds: string[], edgeIds: string[]) => {
     const removedNodes = new Set(nodeIds);
     const removedEdges = new Set(edgeIds);
@@ -559,6 +577,7 @@ export function createNodeGraph<T = Record<string, unknown>>(
     addNode,
     updateNodeData,
     moveNodes,
+    resizeNode,
     duplicateNodes: (ids) => pasteNodes(copyNodes(ids)),
     copyNodes,
     pasteNodes,
