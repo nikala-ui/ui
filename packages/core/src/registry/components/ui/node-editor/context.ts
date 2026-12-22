@@ -98,6 +98,8 @@ export interface NodeEditorContextValue {
   getCollapsedGroup: (nodeId: string) => GraphGroup | undefined;
   getGroupBounds: (group: GraphGroup) => Bounds;
   isGroupSelected: (groupId: string) => boolean;
+  /** Handles of the nodes in a group, best match for a connection from outside first */
+  getGroupHandles: (groupId: string, type: NodeHandleType) => HandleRef[];
   groupSelection: () => void;
   ungroupSelection: () => void;
   toggleGroup: (groupId: string) => void;

@@ -448,6 +448,32 @@ test.describe("6. Node Editor", () => {
       await expect(page.locator('[data-node-id="customer"]')).toBeVisible();
     });
 
+    test("should connect lines to and from a collapsed group", async ({ page }) => {
+      await page.locator('[data-node-id="notify"]').click();
+      await page.locator('[data-node-id="confirm"]').click({ modifiers: ["Shift"] });
+      await page.keyboard.press("Control+g");
+      const edges = page.locator("[data-edge-id]");
+      await expect(edges).toHaveCount(4);
+
+      // Dropped anywhere on the card, the line goes to a node inside
+      const output = page.locator('[data-node-id="customer"] [data-handle-type="source"]');
+      await dragTo(page, output, await centerOf(page.locator(card)));
+      await expect(edges).toHaveCount(5);
+      await expect(page.getByLabel(/Connection from customer to (notify|confirm)/)).toHaveCount(1);
+
+      // And a line can start at the card
+      const canvas = (await page.getByRole("application").boundingBox())!;
+      await dragTo(page, page.locator(`${card} [data-handle-type="source"]`), {
+        x: canvas.x + canvas.width / 2,
+        y: canvas.y + 60,
+      });
+      await expect(page.getByRole("textbox", { name: "Search nodes" })).toBeFocused();
+      await page.keyboard.type("http");
+      await page.keyboard.press("Enter");
+      await expect(edges).toHaveCount(6);
+      await expect(page.locator(NODES)).toHaveCount(6);
+    });
+
     test("should duplicate a group", async ({ page }) => {
       await groupMiddle(page);
       await page.keyboard.press("Control+d");

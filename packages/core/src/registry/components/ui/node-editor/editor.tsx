@@ -190,6 +190,36 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
   const isGroupSelected = (groupId: string) =>
     local.graph.getGroupNodes(groupId).every((node) => local.graph.isNodeSelected(node.id));
 
+  const getGroupHandles = (groupId: string, type: NodeHandleType): HandleRef[] => {
+    const [inner, outer] = type === "target" ? (["target", "source"] as const) : (["source", "target"] as const);
+    const nodes = local.graph.getGroupNodes(groupId);
+    const ids = new Set(nodes.map((node) => node.id));
+    const edges = local.graph.edges();
+    const direction = type === "target" ? 1 : -1;
+
+    return nodes
+      .flatMap((node) =>
+        Object.keys(geometry[node.id]?.handles ?? {})
+          .filter((key) => key.startsWith(`${type}:`))
+          .map((key) => {
+            const handleId = key.slice(type.length + 1) || undefined;
+            const handleKey = type === "target" ? "targetHandle" : "sourceHandle";
+            return {
+              handle: { nodeId: node.id, type, handleId },
+              x: node.position.x * direction,
+              /* The first and last nodes of a group have no neighbor inside on that side. */
+              isInner: edges.some((edge) => edge[inner] === node.id && ids.has(edge[outer])),
+              isUsed: edges.some((edge) => edge[inner] === node.id && edge[handleKey] === handleId),
+            };
+          })
+      )
+      .sort(
+        (a, b) =>
+          Number(a.isInner) - Number(b.isInner) || Number(a.isUsed) - Number(b.isUsed) || a.x - b.x
+      )
+      .map((item) => item.handle);
+  };
+
   const isNote = (id: string) => local.graph.getNode(id)?.type === NOTE_TYPE;
 
   const getMovingPositions = () => {
@@ -401,10 +431,17 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     const element = document.elementFromPoint(clientX, clientY);
     if (!from || !element || !surface()?.contains(element)) return cancelConnection();
 
+    const groupId = element.closest<HTMLElement>("[data-group-id][data-collapsed]")?.dataset.groupId;
+    if (groupId) {
+      const isOwnGroup = local.graph.getNode(from.nodeId)?.groupId === groupId;
+      const type = from.type === "source" ? "target" : "source";
+      return finishConnection(
+        isOwnGroup ? undefined : getGroupHandles(groupId, type).find(canConnectTo)
+      );
+    }
+
     const handleElement = element.closest<HTMLElement>("[data-node-handle]");
     if (handleElement) return finishConnection(readHandle(handleElement));
-
-    if (element.closest("[data-group-id][data-collapsed]")) return cancelConnection();
 
     const nodeElement = element.closest<HTMLElement>("[data-node-id]");
     if (nodeElement && !isNote(nodeElement.dataset.nodeId!)) {
@@ -519,6 +556,7 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     getCollapsedGroup,
     getGroupBounds,
     isGroupSelected,
+    getGroupHandles,
     groupSelection,
     ungroupSelection,
     toggleGroup,

@@ -6,9 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Status } from "@/components/ui/status";
 import type { GraphGroup } from "@/hooks/create-node-graph";
 import { cn } from "@/lib/cn";
-import { useNodeEditor } from "./context.js";
+import { NodeContext, useNodeEditor, type NodeHandleType } from "./context.js";
 import { createItemDrag } from "./item-drag.js";
-import { NODE_STATUS } from "./node.js";
+import { NODE_STATUS, NodeHandle } from "./node.js";
 
 const GROUP_ICON_COUNT = 3;
 
@@ -37,11 +37,30 @@ export const GroupItem: Component<{ group: GraphGroup }> = (props) => {
     return current && { name: current, ...NODE_STATUS[current] };
   };
 
-  const hasCrossingEdge = (inside: "source" | "target", outside: "source" | "target") =>
-    editor.graph.edges().some((edge) => {
-      const isInside = (nodeId: string) => editor.graph.getNode(nodeId)?.groupId === id;
-      return isInside(edge[inside]) && !isInside(edge[outside]);
+  /** Handle on the card that stands for the first input or last output inside the group */
+  const CardHandle = (handleProps: { type: NodeHandleType }) => {
+    const handle = createMemo(() => editor.getGroupHandles(id, handleProps.type)[0], undefined, {
+      equals: (a, b) => a?.nodeId === b?.nodeId && a?.handleId === b?.handleId,
     });
+
+    return (
+      <Show when={handle()} keyed>
+        {(current) => (
+          <NodeContext.Provider
+            value={{
+              id: current.nodeId,
+              isSelected,
+              isDisabled,
+              size: () => undefined,
+              template: () => undefined,
+            }}
+          >
+            <NodeHandle type={current.type} id={current.handleId} />
+          </NodeContext.Provider>
+        )}
+      </Show>
+    );
+  };
 
   const Label = () => (
     <Show
@@ -164,12 +183,8 @@ export const GroupItem: Component<{ group: GraphGroup }> = (props) => {
               )}
             </Show>
           </div>
-          <Show when={hasCrossingEdge("target", "source")}>
-            <span class="absolute -left-1.5 top-1/2 size-3 -translate-y-1/2 rounded-lg border-2 border-muted-foreground bg-background" />
-          </Show>
-          <Show when={hasCrossingEdge("source", "target")}>
-            <span class="absolute -right-1.5 top-1/2 size-3 -translate-y-1/2 rounded-lg border-2 border-muted-foreground bg-background" />
-          </Show>
+          <CardHandle type="target" />
+          <CardHandle type="source" />
         </div>
       </Show>
     </div>
