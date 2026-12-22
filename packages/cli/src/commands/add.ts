@@ -10,6 +10,7 @@ import {
   resolveRegistryDependencies,
 } from "../utils/registry.js";
 import { writeComponentFiles } from "../utils/add/write-component-files.js";
+import { getProjectDirs } from "../utils/paths.js";
 
 interface AddOptions {
   overwrite?: boolean;
@@ -79,7 +80,15 @@ export async function add(components: string[] = [], options: AddOptions = {}) {
     requestedComponents,
     config.registries
   );
-  const componentsDir = path.resolve(cwd, config.alias.components);
+  const dirs = getProjectDirs(cwd, config);
+
+  const notFound = requestedComponents.filter((name) => !resolvedTargets.includes(name));
+  if (notFound.length > 0) {
+    console.log(pc.red(`\n❌ Not found in registry: ${notFound.join(", ")}`));
+    console.log(pc.dim("   Run `nikala list` to see all available items."));
+    process.exitCode = 1;
+    if (resolvedTargets.length === 0) return;
+  }
 
   console.log(pc.cyan(`\n🎨 Adding items to project...\n`));
 
@@ -88,11 +97,7 @@ export async function add(components: string[] = [], options: AddOptions = {}) {
   for (const target of resolvedTargets) {
     const item = await getRegistryItem(target, config.registries);
 
-    if (!item) {
-      const availableStr = registryIndex ? registryIndex.map((i) => i.name).join(", ") : "none";
-      console.log(pc.red(`❌ "${target}" not found in registry. Available: ${availableStr}`));
-      continue;
-    }
+    if (!item) continue;
 
     if (item.dependencies && item.dependencies.length > 0) {
       for (const dep of item.dependencies) {
@@ -100,7 +105,7 @@ export async function add(components: string[] = [], options: AddOptions = {}) {
       }
     }
 
-    await writeComponentFiles(cwd, item, componentsDir, options.overwrite);
+    await writeComponentFiles(cwd, item, dirs, options.overwrite);
   }
 
   // Inspect user package.json and install missing NPM packages

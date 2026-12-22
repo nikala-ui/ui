@@ -1,8 +1,7 @@
-import fs from "fs-extra";
-import path from "node:path";
 import pc from "picocolors";
 import { readConfig } from "../utils/file.js";
 import { getRegistryIndex } from "../utils/registry.js";
+import { findInstalledPath, getProjectDirs } from "../utils/paths.js";
 
 interface ListOptions {
   installed?: boolean;
@@ -25,24 +24,17 @@ export async function listCommand(options: ListOptions = {}) {
     process.exit(1);
   }
 
-  const componentsDir = config ? path.resolve(cwd, config.alias.components) : path.join(cwd, "src/components/ui");
-  const blocksDir = path.resolve(path.dirname(componentsDir), "blocks");
-  const hooksDir = config && config.alias.hooks ? path.resolve(cwd, config.alias.hooks) : path.join(cwd, "src/hooks");
+  const dirs = getProjectDirs(cwd, config);
 
   // Inspect status for all items
   const items = await Promise.all(
     registryIndex.map(async (item) => {
-      const isHook = item.type === "registry:hook";
-      const isBlock = item.type === "registry:block";
-      const targetDir = isHook ? hooksDir : isBlock ? blocksDir : componentsDir;
-      const tsxPath = path.join(targetDir, `${item.name}.tsx`);
-      const tsPath = path.join(targetDir, `${item.name}.ts`);
-      const isInstalled = (await fs.pathExists(tsxPath)) || (await fs.pathExists(tsPath));
+      const installedPath = await findInstalledPath(item, dirs);
 
       return {
         ...item,
-        isInstalled,
-        installedPath: isInstalled ? (await fs.pathExists(tsxPath) ? tsxPath : tsPath) : null,
+        isInstalled: installedPath !== null,
+        installedPath,
       };
     })
   );

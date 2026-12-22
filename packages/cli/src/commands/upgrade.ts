@@ -6,10 +6,17 @@ import { readConfig } from "../utils/file.js";
 import { installDependencies } from "../utils/pkg.js";
 import { getRegistryIndex, getRegistryItem } from "../utils/registry.js";
 import { writeComponentFiles } from "../utils/add/write-component-files.js";
+import { findInstalledPath, getProjectDirs } from "../utils/paths.js";
 
 interface UpgradeOptions {
   all?: boolean;
   overwrite?: boolean;
+}
+
+function getTypeLabel(type: string): string {
+  if (type === "registry:hook") return "Hook";
+  if (type === "registry:block") return "Block";
+  return "Component";
 }
 
 /**
@@ -31,19 +38,13 @@ export async function upgradeCommand(targets: string[] = [], options: UpgradeOpt
     process.exit(1);
   }
 
-  const componentsDir = path.resolve(cwd, config.alias.components);
-  const hooksDir = config.alias.hooks ? path.resolve(cwd, config.alias.hooks) : path.join(cwd, "src/hooks");
+  const dirs = getProjectDirs(cwd, config);
 
-  // Inspect locally installed components and hooks
+  // Inspect locally installed components, blocks, and hooks
   const installedItems: Array<{ name: string; type: string; title: string }> = [];
 
   for (const item of registryIndex) {
-    const isHook = item.type === "registry:hook";
-    const targetDir = isHook ? hooksDir : componentsDir;
-    const itemPath = path.join(targetDir, `${item.name}.tsx`);
-    const hookItemPath = path.join(targetDir, `${item.name}.ts`);
-
-    if ((await fs.pathExists(itemPath)) || (await fs.pathExists(hookItemPath))) {
+    if (await findInstalledPath(item, dirs)) {
       installedItems.push({
         name: item.name,
         type: item.type,
@@ -63,9 +64,11 @@ export async function upgradeCommand(targets: string[] = [], options: UpgradeOpt
     itemsToUpgrade = installedItems.map((i) => i.name);
   } else if (targets.length > 0) {
     itemsToUpgrade = targets.filter((t) => installedItems.some((i) => i.name === t));
-    if (itemsToUpgrade.length === 0) {
-      console.log(pc.red(`❌ None of the requested items (${targets.join(", ")}) are installed locally.`));
-      return;
+    const notInstalled = targets.filter((t) => !itemsToUpgrade.includes(t));
+    if (notInstalled.length > 0) {
+      console.log(pc.red(`❌ Not installed locally: ${notInstalled.join(", ")}`));
+      process.exitCode = 1;
+      if (itemsToUpgrade.length === 0) return;
     }
   } else {
     const response = await prompts({
@@ -73,7 +76,7 @@ export async function upgradeCommand(targets: string[] = [], options: UpgradeOpt
       name: "selected",
       message: "Select installed components/hooks to upgrade to latest version",
       choices: installedItems.map((item) => ({
-        title: `${item.title} (${item.type === "registry:hook" ? "Hook" : "Component"})`,
+        title: `${item.title} (${getTypeLabel(item.type)})`,
         value: item.name,
         selected: true,
       })),
@@ -100,17 +103,14 @@ export async function upgradeCommand(targets: string[] = [], options: UpgradeOpt
     const item = await getRegistryItem(name);
     if (!item) continue;
 
-    const isHook = item.type === "registry:hook";
-    const targetDir = isHook ? hooksDir : componentsDir;
-
     if (item.dependencies) {
       for (const dep of item.dependencies) {
         requiredNpmDeps.add(dep);
       }
     }
 
-    await writeComponentFiles(cwd, item, targetDir, true);
-    console.log(pc.green(`  ✓ Updated ${name} (${isHook ? "Hook" : "Component"})`));
+    await writeComponentFiles(cwd, item, dirs, true);
+    console.log(pc.green(`  ✓ Updated ${name} (${getTypeLabel(item.type)})`));
   }
 
   // Check npm packages upgrade
