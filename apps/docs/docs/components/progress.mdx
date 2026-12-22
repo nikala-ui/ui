@@ -1,0 +1,202 @@
+---
+title: Progress
+description: Displays an indicator showing the completion progress of a task or media playback, built on Kobalte primitives.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+
+export const LiveProgressDemo = () => {
+  const [value, setValue] = createSignal(65);
+
+  return (
+    <div class="flex items-center justify-center p-6 w-full">
+      <div class="w-full max-w-sm space-y-4">
+        <Progress value={value()} label="Uploading package..." />
+        <div class="flex items-center justify-end gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setValue((v) => Math.max(0, v - 15))}
+            disabled={value() <= 0}
+          >
+            -15%
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => setValue((v) => Math.min(100, v + 15))}
+            disabled={value() >= 100}
+          >
+            +15%
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+<ComponentViewer
+  name="progress"
+  title="Progress"
+  command="bunx @nikala-ui/cli add progress"
+  lang="tsx"
+  code={`const [value, setValue] = createSignal(65);
+
+return (
+  <div class="w-full max-w-sm space-y-4">
+    <Progress value={value()} label="Uploading package..." />
+    <div class="flex items-center justify-end gap-2">
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => setValue((v) => Math.max(0, v - 15))}
+        disabled={value() <= 0}
+      >
+        -15%
+      </Button>
+      <Button
+        size="sm"
+        onClick={() => setValue((v) => Math.min(100, v + 15))}
+        disabled={value() >= 100}
+      >
+        +15%
+      </Button>
+    </div>
+  </div>
+);`}
+>
+  <LiveProgressDemo />
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Progress } from "@/components/ui/progress";
+```
+
+## Examples
+
+### Basic Progress Bar
+
+Render a minimal progress bar by providing a numeric `value` between `0` and `100`.
+
+<ComponentViewer
+  name="progress-basic"
+  title="Basic Progress Bar"
+  lang="tsx"
+  code={`<div class="w-full max-w-sm">
+  <Progress value={60} />
+</div>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="w-full max-w-sm">
+      <Progress value={60} />
+    </div>
+  </div>
+</ComponentViewer>
+
+### Semantic Status Colors
+
+Customize the indicator fill bar style using the `indicatorClass` prop to represent success, warning, or danger states.
+
+<ComponentViewer
+  name="progress-statuses"
+  title="Semantic Status Colors"
+  lang="tsx"
+  code={`<div class="flex flex-col gap-4 w-full max-w-sm">
+  <Progress value={100} label="Deployment Successful" indicatorClass="bg-emerald-500" />
+  <Progress value={65} label="Memory Usage Warning" indicatorClass="bg-amber-500" />
+  <Progress value={92} label="Disk Space Critical" indicatorClass="bg-destructive" />
+</div>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="flex flex-col gap-4 w-full max-w-sm">
+      <Progress value={100} label="Deployment Successful" indicatorClass="bg-emerald-500" />
+      <Progress value={65} label="Memory Usage Warning" indicatorClass="bg-amber-500" />
+      <Progress value={92} label="Disk Space Critical" indicatorClass="bg-destructive" />
+    </div>
+  </div>
+</ComponentViewer>
+
+### Custom Value Formatting
+
+Use `getValueLabel` to format the right-aligned value label into custom units, such as storage capacity or step counts.
+
+<ComponentViewer
+  name="progress-formatting"
+  title="Custom Value Formatting"
+  lang="tsx"
+  code={`<div class="w-full max-w-sm">
+  <Progress
+    value={60}
+    maxValue={100}
+    label="Storage Used"
+    getValueLabel={({ value, max }) => \`\${value / 20} GB of \${max / 20} GB\`}
+  />
+</div>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="w-full max-w-sm">
+      <Progress
+        value={60}
+        maxValue={100}
+        label="Storage Used"
+        getValueLabel={({ value, max }) => `${value / 20} GB of ${max / 20} GB`}
+      />
+    </div>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Progress Props"
+  items={[
+    {
+      prop: "value",
+      type: "number",
+      default: "0",
+      description: "The current numeric progress value.",
+    },
+    {
+      prop: "minValue",
+      type: "number",
+      default: "0",
+      description: "Minimum progress value.",
+    },
+    {
+      prop: "maxValue",
+      type: "number",
+      default: "100",
+      description: "Maximum progress value.",
+    },
+    {
+      prop: "label",
+      type: "JSX.Element",
+      default: "-",
+      description: "Custom label element displayed above the track alongside the percentage or value label.",
+    },
+    {
+      prop: "getValueLabel",
+      type: "(params: { value: number; max: number }) => string",
+      default: "-",
+      description: "Custom formatter function for screen readers and the displayed value label.",
+    },
+    {
+      prop: "indicatorClass",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes applied directly to the inner indicator fill bar.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the root container element.",
+    },
+  ]}
+/>

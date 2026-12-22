@@ -1,0 +1,350 @@
+---
+title: List / List Item
+description: Compound list components supporting icons, avatars, titles, subtitles, hotkey badges, chevron indicators, and interactive links.
+addedAt: 2026-09-12
+---
+
+import { List, ListGroup, ListHeader, ListItem } from "@/components/ui/list";
+import { BookOpen, Terminal, Palette, User, Shield, Bell } from "lucide-solid";
+
+<ComponentViewer
+  name="list"
+  title="List / List Item"
+  command="bunx @nikala-ui/cli add list"
+  lang="tsx"
+  code={`<List class="w-full max-w-md border border-border rounded-lg p-2 bg-card">
+  <ListGroup>
+    <ListHeader title="Navigation" />
+    <ListItem
+      title="Getting Started"
+      subtitle="Architecture philosophy and installation guide"
+      showChevron={true}
+      href="/docs"
+    />
+    <ListItem
+      title="CLI Reference"
+      subtitle="Commands guide for initializing and managing components"
+      showChevron={true}
+      href="/docs/cli"
+    />
+  </ListGroup>
+</List>`}
+>
+  <List class="w-full max-w-md border border-border rounded-lg p-2 bg-card/30 shadow-xs">
+    <ListGroup>
+      <ListHeader title="Navigation" />
+      <ListItem
+        title="Getting Started"
+        subtitle="Architecture philosophy and installation guide"
+        showChevron={true}
+        href="/docs"
+      />
+      <ListItem
+        title="CLI Reference"
+        subtitle="Commands guide for initializing and managing components"
+        showChevron={true}
+        href="/docs/cli"
+      />
+    </ListGroup>
+  </List>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import { List, ListGroup, ListHeader, ListItem } from "@/components/ui/list";
+```
+
+## Examples
+
+### With Icons & Hotkey Badges
+
+Pass Lucide icons via `icon` and shortcut text via `shortcut`.
+
+<ComponentViewer
+  name="list-icons-shortcuts"
+  title="List with icons and shortcuts"
+  lang="tsx"
+  code={`<List class="w-full max-w-md border border-border rounded-lg p-2 bg-card">
+  <ListItem
+    title="Documentation"
+    subtitle="Read system overview"
+    icon={BookOpen}
+    shortcut="⌘1"
+  />
+  <ListItem
+    title="CLI Reference"
+    subtitle="Terminal commands"
+    icon={Terminal}
+    shortcut="⌘2"
+  />
+  <ListItem
+    title="Theming"
+    subtitle="Colors and palettes"
+    icon={Palette}
+    shortcut="⌘3"
+  />
+</List>`}
+>
+  <List class="w-full max-w-md border border-border rounded-lg p-2 bg-card/30 shadow-xs">
+    <ListItem
+      title="Documentation"
+      subtitle="Read system overview"
+      icon={BookOpen}
+      shortcut="⌘1"
+    />
+    <ListItem
+      title="CLI Reference"
+      subtitle="Terminal commands"
+      icon={Terminal}
+      shortcut="⌘2"
+    />
+    <ListItem
+      title="Theming"
+      subtitle="Colors and palettes"
+      icon={Palette}
+      shortcut="⌘3"
+    />
+  </List>
+</ComponentViewer>
+
+### With Avatars & Fallbacks
+
+Supports avatar images via `avatar` or text initials via `avatarFallback`.
+
+<ComponentViewer
+  name="list-avatars"
+  title="List with avatars and fallbacks"
+  lang="tsx"
+  code={`<List class="w-full max-w-md border border-border rounded-lg p-2 bg-card">
+  <ListItem
+    title="Niko Pirosmani"
+    subtitle="Georgian Painter & Artist"
+    avatar="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"
+  />
+  <ListItem
+    title="Magradze"
+    subtitle="Nikala UI Creator"
+    avatarFallback="M"
+  />
+</List>`}
+>
+  <List class="w-full max-w-md border border-border rounded-lg p-2 bg-card/30 shadow-xs">
+    <ListItem
+      title="Niko Pirosmani"
+      subtitle="Georgian Painter & Artist"
+      avatar="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"
+    />
+    <ListItem
+      title="Magradze"
+      subtitle="Nikala UI Creator"
+      avatarFallback="M"
+    />
+  </List>
+</ComponentViewer>
+
+### List Groups & Headers
+
+Use `ListGroup` and `ListHeader` to organize items into labeled categories.
+
+<ComponentViewer
+  name="list-groups-headers"
+  title="List groups and headers"
+  lang="tsx"
+  code={`<List class="w-full max-w-md border border-border rounded-lg p-2 bg-card">
+  <ListGroup>
+    <ListHeader title="Account Settings" />
+    <ListItem title="Profile" subtitle="Manage profile details" icon={User} />
+    <ListItem title="Security" subtitle="Password and 2FA" icon={Shield} />
+  </ListGroup>
+  <ListGroup>
+    <ListHeader title="Preferences" />
+    <ListItem title="Notifications" subtitle="Email and push alerts" icon={Bell} />
+  </ListGroup>
+</List>`}
+>
+  <List class="w-full max-w-md border border-border rounded-lg p-2 bg-card/30 shadow-xs">
+    <ListGroup>
+      <ListHeader title="Account Settings" />
+      <ListItem title="Profile" subtitle="Manage profile details" icon={User} />
+      <ListItem title="Security" subtitle="Password and 2FA" icon={Shield} />
+    </ListGroup>
+    <ListGroup>
+      <ListHeader title="Preferences" />
+      <ListItem title="Notifications" subtitle="Email and push alerts" icon={Bell} />
+    </ListGroup>
+  </List>
+</ComponentViewer>
+
+### Hover Variants
+
+Customize hover colors using `hoverVariant` (`"default"`, `"primary"`, `"accent"`, `"muted"`).
+
+<ComponentViewer
+  name="list-hover-variants"
+  title="List hover variants"
+  lang="tsx"
+  code={`<List class="w-full max-w-md border border-border rounded-lg p-2 bg-card">
+  <ListItem title="Default Hover Variant" hoverVariant="default" />
+  <ListItem title="Primary Accent Hover" hoverVariant="primary" />
+  <ListItem title="Subtle Accent Hover" hoverVariant="accent" />
+  <ListItem title="Muted Background Hover" hoverVariant="muted" />
+</List>`}
+>
+  <List class="w-full max-w-md border border-border rounded-lg p-2 bg-card/30 shadow-xs">
+    <ListItem title="Default Hover Variant" hoverVariant="default" />
+    <ListItem title="Primary Accent Hover" hoverVariant="primary" />
+    <ListItem title="Subtle Accent Hover" hoverVariant="accent" />
+    <ListItem title="Muted Background Hover" hoverVariant="muted" />
+  </List>
+</ComponentViewer>
+
+## API Reference
+
+### ListItem
+
+<ApiTable
+  title="ListItem"
+  items={[
+    {
+      prop: "title",
+      type: "string",
+      default: "-",
+      description: "Main item title header text.",
+    },
+    {
+      prop: "subtitle",
+      type: "string",
+      default: "-",
+      description: "Secondary muted description text below the title.",
+    },
+    {
+      prop: "icon",
+      type: "Component<{ class?: string }>",
+      default: "-",
+      description: "Leading Lucide icon component.",
+    },
+    {
+      prop: "avatar",
+      type: "string",
+      default: "-",
+      description: "Image URL for profile avatars or icons.",
+    },
+    {
+      prop: "avatarFallback",
+      type: "string",
+      default: "-",
+      description: "Text initials to display when no avatar image exists.",
+    },
+    {
+      prop: "shortcut",
+      type: "string",
+      default: "-",
+      description: "Trailing hotkey badge text (e.g. ⌘K).",
+    },
+    {
+      prop: "showChevron",
+      type: "boolean",
+      default: "false",
+      description: "Renders trailing right arrow chevron icon.",
+    },
+    {
+      prop: "href",
+      type: "string",
+      default: "-",
+      description: "Converts list item to an interactive link anchor.",
+    },
+    {
+      prop: "hoverVariant",
+      type: '"default" | "accent" | "primary" | "muted"',
+      default: '"default"',
+      description: "Hover background color style.",
+    },
+    {
+      prop: "size",
+      type: '"sm" | "md" | "lg"',
+      default: '"md"',
+      description: "Padding and typography size scale.",
+    },
+    {
+      prop: "active",
+      type: "boolean",
+      default: "false",
+      description: "Highlights the item with active focus styles.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables user interaction and dims the item.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS class names.",
+    },
+  ]}
+/>
+
+### ListHeader
+
+<ApiTable
+  title="ListHeader"
+  items={[
+    {
+      prop: "title",
+      type: "string",
+      default: "-",
+      description: "Header title text displayed above grouped items.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS class names for the header.",
+    },
+  ]}
+/>
+
+### ListGroup
+
+<ApiTable
+  title="ListGroup"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS class names for the group container.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Grouped items and optional ListHeader.",
+    },
+  ]}
+/>
+
+### List
+
+<ApiTable
+  title="List"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS class names for list wrapper.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "List items or groups contained within the list.",
+    },
+  ]}
+/>

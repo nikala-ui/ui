@@ -1,0 +1,225 @@
+---
+title: Table of Contents
+description: An accessible heading navigation tree with ScrollSpy tracking and smooth scrolling, composed of ScrollArea and List.
+addedAt: 2026-09-12
+---
+
+import { createSignal, Show } from "solid-js";
+import { TableOfContents } from "@/components/ui/table-of-contents";
+
+An accessible heading navigation tree with ScrollSpy tracking and smooth scrolling, composed purely of Nikala UI primitives (`ScrollArea` and `List`).
+
+<ComponentViewer
+  name="table-of-contents"
+  title="Table of Contents"
+  command="bunx @nikala-ui/cli add table-of-contents"
+  lang="tsx"
+  code={`import { TableOfContents } from "@/components/ui/table-of-contents";
+
+export default function TocDemo() {
+  const items = [
+    { id: "overview", text: "Overview", depth: 2 },
+    { id: "installation", text: "Installation", depth: 2 },
+    { id: "package-managers", text: "Package Managers", depth: 3 },
+    { id: "configuration", text: "Configuration", depth: 2 },
+    { id: "tailwind-setup", text: "Tailwind CSS v4 Setup", depth: 3 },
+    { id: "api-reference", text: "API Reference", depth: 2 },
+  ];
+
+  return (
+    <div class="w-full max-w-xs rounded-lg border border-border bg-card p-3 shadow-2xs">
+      <TableOfContents
+        title="On this page"
+        items={items}
+        activeId="installation"
+      />
+    </div>
+  );
+}`}
+>
+  <div class="w-full max-w-xs rounded-lg border border-border bg-card p-3 shadow-2xs">
+    <TableOfContents
+      title="On this page"
+      items={[
+        { id: "overview", text: "Overview", depth: 2 },
+        { id: "installation", text: "Installation", depth: 2 },
+        { id: "package-managers", text: "Package Managers", depth: 3 },
+        { id: "configuration", text: "Configuration", depth: 2 },
+        { id: "tailwind-setup", text: "Tailwind CSS v4 Setup", depth: 3 },
+        { id: "api-reference", text: "API Reference", depth: 2 },
+      ]}
+      activeId="installation"
+    />
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import `TableOfContents` into your SolidJS application:
+
+```tsx
+import { TableOfContents, type TocItem } from "@/components/ui/table-of-contents";
+```
+
+## Examples
+
+### Interactive Controlled Selection
+
+Control the active heading manually via `activeId` and the `onItemClick` callback handler.
+
+export function InteractiveTocDemo() {
+  const [active, setActive] = createSignal("getting-started");
+  const items = [
+    { id: "introduction", text: "Introduction", depth: 2 },
+    { id: "getting-started", text: "Getting Started", depth: 2 },
+    { id: "prerequisites", text: "Prerequisites", depth: 3 },
+    { id: "project-structure", text: "Project Structure", depth: 3 },
+    { id: "deployment", text: "Production Deployment", depth: 2 },
+  ];
+
+  return (
+    <div class="space-y-3 flex flex-col items-center">
+      <div class="w-full max-w-xs rounded-lg border border-border bg-card p-3 shadow-2xs">
+        <Show when={active()} keyed>
+          {(currentActive) => (
+            <TableOfContents
+              title="Quick Navigation"
+              items={items}
+              activeId={currentActive}
+              onItemClick={(id) => setActive(id)}
+            />
+          )}
+        </Show>
+      </div>
+      <p class="text-xs font-mono text-muted-foreground">
+        Active heading: <span class="font-bold text-foreground">#{active()}</span>
+      </p>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="table-of-contents-interactive"
+  title="Interactive Controlled Selection"
+  lang="tsx"
+  code={`import { createSignal, Show } from "solid-js";
+import { TableOfContents } from "@/components/ui/table-of-contents";
+
+export default function InteractiveTocDemo() {
+  const [active, setActive] = createSignal("getting-started");
+  const items = [
+    { id: "introduction", text: "Introduction", depth: 2 },
+    { id: "getting-started", text: "Getting Started", depth: 2 },
+    { id: "prerequisites", text: "Prerequisites", depth: 3 },
+    { id: "project-structure", text: "Project Structure", depth: 3 },
+    { id: "deployment", text: "Production Deployment", depth: 2 },
+  ];
+
+  return (
+    <div class="space-y-3 flex flex-col items-center">
+      <div class="w-full max-w-xs rounded-lg border border-border bg-card p-3 shadow-2xs">
+        <Show when={active()} keyed>
+          {(currentActive) => (
+            <TableOfContents
+              title="Quick Navigation"
+              items={items}
+              activeId={currentActive}
+              onItemClick={(id) => setActive(id)}
+            />
+          )}
+        </Show>
+      </div>
+      <p class="text-xs font-mono text-muted-foreground">
+        Active heading: <span class="font-bold text-foreground">#{active()}</span>
+      </p>
+    </div>
+  );
+}`}
+>
+  <InteractiveTocDemo />
+</ComponentViewer>
+
+### Without Header Title
+
+Pass `title={false}` to suppress the header label when embedding the table of contents inside a custom navigation widget or tab drawer.
+
+<ComponentViewer
+  name="table-of-contents-no-title"
+  title="Without Header Title"
+  lang="tsx"
+  code={`import { TableOfContents } from "@/components/ui/table-of-contents";
+
+export default function NoTitleTocDemo() {
+  const items = [
+    { id: "sec-1", text: "1. Core Philosophy", depth: 2 },
+    { id: "sec-2", text: "2. Copy-Paste Architecture", depth: 2 },
+    { id: "sec-3", text: "3. Reactivity Primitives", depth: 2 },
+    { id: "sec-4", text: "4. Tailwind Token System", depth: 2 },
+  ];
+
+  return (
+    <div class="w-full max-w-xs rounded-lg border border-border bg-card p-2 shadow-2xs">
+      <TableOfContents
+        title={false}
+        items={items}
+        activeId="sec-2"
+      />
+    </div>
+  );
+}`}
+>
+  <div class="w-full max-w-xs rounded-lg border border-border bg-card p-2 shadow-2xs">
+    <TableOfContents
+      title={false}
+      items={[
+        { id: "sec-1", text: "1. Core Philosophy", depth: 2 },
+        { id: "sec-2", text: "2. Copy-Paste Architecture", depth: 2 },
+        { id: "sec-3", text: "3. Reactivity Primitives", depth: 2 },
+        { id: "sec-4", text: "4. Tailwind Token System", depth: 2 },
+      ]}
+      activeId="sec-2"
+    />
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+### TableOfContents
+
+<ApiTable
+  title="TableOfContents"
+  items={[
+    {
+      prop: "items",
+      type: "TocItem[]",
+      required: true,
+      description: "Array of heading items with id, text, and depth (2 for H2, 3 for H3).",
+    },
+    {
+      prop: "title",
+      type: "string | false",
+      default: '"On this page"',
+      description: "Header label displayed above the list, or false to hide the header.",
+    },
+    {
+      prop: "activeId",
+      type: "string",
+      description: "Controlled identifier for the currently active heading.",
+    },
+    {
+      prop: "onActiveChange",
+      type: "(id: string) => void",
+      description: "Callback invoked when ScrollSpy detects an active heading change during scrolling.",
+    },
+    {
+      prop: "onItemClick",
+      type: "(id: string) => void",
+      description: "Callback invoked when an item in the table of contents is clicked.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes applied to the root ScrollArea container.",
+    },
+  ]}
+/>

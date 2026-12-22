@@ -1,0 +1,347 @@
+---
+title: File Tree
+description: An interactive hierarchical directory file tree component built on Collapsible.
+addedAt: 2026-09-12
+---
+
+import {
+  FileTree,
+  FileTreeFolder,
+  FileTreeFile,
+} from "@/components/ui/file-tree";
+import { Box, Sparkles, Terminal, FileCode2, Settings } from "lucide-solid";
+
+<ComponentViewer
+  name="file-tree"
+  title="File Tree"
+  command="bunx @nikala-ui/cli add file-tree"
+  lang="tsx"
+  code={`import {
+  FileTree,
+  FileTreeFolder,
+  FileTreeFile,
+} from "@/components/ui/file-tree";
+
+export default function FileTreeDemo() {
+  return (
+    <div class="w-full max-w-sm">
+      <FileTree>
+        <FileTreeFolder name="src" defaultOpen={true}>
+          <FileTreeFolder name="components" defaultOpen={true}>
+            <FileTreeFolder name="ui" defaultOpen={true}>
+              <FileTreeFile name="button.tsx" />
+              <FileTreeFile name="card.tsx" />
+              <FileTreeFile name="dialog.tsx" />
+            </FileTreeFolder>
+            <FileTreeFile name="navbar.tsx" />
+          </FileTreeFolder>
+          <FileTreeFolder name="routes">
+            <FileTreeFile name="index.tsx" />
+            <FileTreeFile name="about.tsx" />
+          </FileTreeFolder>
+          <FileTreeFile name="app.tsx" />
+          <FileTreeFile name="app.css" />
+        </FileTreeFolder>
+        <FileTreeFile name="package.json" />
+        <FileTreeFile name="tsconfig.json" />
+        <FileTreeFile name="README.md" />
+      </FileTree>
+    </div>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <div class="w-full max-w-sm">
+      <FileTree>
+        <FileTreeFolder name="src" defaultOpen={true}>
+          <FileTreeFolder name="components" defaultOpen={true}>
+            <FileTreeFolder name="ui" defaultOpen={true}>
+              <FileTreeFile name="button.tsx" />
+              <FileTreeFile name="card.tsx" />
+              <FileTreeFile name="dialog.tsx" />
+            </FileTreeFolder>
+            <FileTreeFile name="navbar.tsx" />
+          </FileTreeFolder>
+          <FileTreeFolder name="routes">
+            <FileTreeFile name="index.tsx" />
+            <FileTreeFile name="about.tsx" />
+          </FileTreeFolder>
+          <FileTreeFile name="app.tsx" />
+          <FileTreeFile name="app.css" />
+        </FileTreeFolder>
+        <FileTreeFile name="package.json" />
+        <FileTreeFile name="tsconfig.json" />
+        <FileTreeFile name="README.md" />
+      </FileTree>
+    </div>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component and subcomponents into your SolidJS application:
+
+```tsx
+import {
+  FileTree,
+  FileTreeFolder,
+  FileTreeFile,
+} from "@/components/ui/file-tree";
+```
+
+## Examples
+
+### Custom Node Icons
+
+Pass custom icon components via the `icon` prop on both folders and files.
+
+<ComponentViewer
+  name="file-tree-icons"
+  title="Custom node icons"
+  lang="tsx"
+  code={`<FileTree>
+  <FileTreeFolder
+    name="packages"
+    defaultOpen={true}
+    icon={<Box class="size-3.5 text-purple-500" />}
+  >
+    <FileTreeFolder
+      name="core"
+      defaultOpen={true}
+      icon={<Sparkles class="size-3.5 text-amber-500" />}
+    >
+      <FileTreeFile
+        name="index.ts"
+        icon={<FileCode2 class="size-3.5 text-sky-500" />}
+      />
+    </FileTreeFolder>
+    <FileTreeFolder
+      name="cli"
+      icon={<Terminal class="size-3.5 text-emerald-500" />}
+    >
+      <FileTreeFile name="bin.ts" />
+    </FileTreeFolder>
+  </FileTreeFolder>
+  <FileTreeFile
+    name="turbo.json"
+    icon={<Settings class="size-3.5 text-rose-500" />}
+  />
+</FileTree>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <div class="w-full max-w-sm">
+      <FileTree>
+        <FileTreeFolder
+          name="packages"
+          defaultOpen={true}
+          icon={<Box class="size-3.5 text-purple-500" />}
+        >
+          <FileTreeFolder
+            name="core"
+            defaultOpen={true}
+            icon={<Sparkles class="size-3.5 text-amber-500" />}
+          >
+            <FileTreeFile
+              name="index.ts"
+              icon={<FileCode2 class="size-3.5 text-sky-500" />}
+            />
+          </FileTreeFolder>
+          <FileTreeFolder
+            name="cli"
+            icon={<Terminal class="size-3.5 text-emerald-500" />}
+          >
+            <FileTreeFile name="bin.ts" />
+          </FileTreeFolder>
+        </FileTreeFolder>
+        <FileTreeFile
+          name="turbo.json"
+          icon={<Settings class="size-3.5 text-rose-500" />}
+        />
+      </FileTree>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Initially Collapsed
+
+Set `defaultOpen={false}` on folders to keep nested directories collapsed by default.
+
+<ComponentViewer
+  name="file-tree-collapsed"
+  title="Initially collapsed"
+  lang="tsx"
+  code={`<FileTree>
+  <FileTreeFolder name="apps" defaultOpen={false}>
+    <FileTreeFile name="web" />
+    <FileTreeFile name="docs" />
+  </FileTreeFolder>
+  <FileTreeFolder name="packages" defaultOpen={false}>
+    <FileTreeFile name="cli" />
+    <FileTreeFile name="core" />
+    <FileTreeFile name="hooks" />
+  </FileTreeFolder>
+  <FileTreeFile name=".gitignore" />
+  <FileTreeFile name="package.json" />
+</FileTree>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <div class="w-full max-w-sm">
+      <FileTree>
+        <FileTreeFolder name="apps" defaultOpen={false}>
+          <FileTreeFile name="web" />
+          <FileTreeFile name="docs" />
+        </FileTreeFolder>
+        <FileTreeFolder name="packages" defaultOpen={false}>
+          <FileTreeFile name="cli" />
+          <FileTreeFile name="core" />
+          <FileTreeFile name="hooks" />
+        </FileTreeFolder>
+        <FileTreeFile name=".gitignore" />
+        <FileTreeFile name="package.json" />
+      </FileTree>
+    </div>
+  </div>
+</ComponentViewer>
+
+### With File Metadata
+
+File items support trailing children for displaying file sizes, git tags, or status indicators.
+
+<ComponentViewer
+  name="file-tree-metadata"
+  title="With file metadata"
+  lang="tsx"
+  code={`<FileTree>
+  <FileTreeFolder name="assets" defaultOpen={true}>
+    <FileTreeFile name="logo.svg">
+      <span class="text-[10px] text-muted-foreground font-mono">12 KB</span>
+    </FileTreeFile>
+    <FileTreeFile name="banner.png">
+      <span class="text-[10px] text-muted-foreground font-mono">240 KB</span>
+    </FileTreeFile>
+  </FileTreeFolder>
+  <FileTreeFile name="changelog.md">
+    <span class="rounded bg-primary/10 px-1 py-0.5 text-[10px] text-primary font-medium">New</span>
+  </FileTreeFile>
+</FileTree>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <div class="w-full max-w-sm">
+      <FileTree>
+        <FileTreeFolder name="assets" defaultOpen={true}>
+          <FileTreeFile name="logo.svg">
+            <span class="text-[10px] text-muted-foreground font-mono">12 KB</span>
+          </FileTreeFile>
+          <FileTreeFile name="banner.png">
+            <span class="text-[10px] text-muted-foreground font-mono">240 KB</span>
+          </FileTreeFile>
+        </FileTreeFolder>
+        <FileTreeFile name="changelog.md">
+          <span class="rounded bg-primary/10 px-1 py-0.5 text-[10px] text-primary font-medium">New</span>
+        </FileTreeFile>
+      </FileTree>
+    </div>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="FileTree"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for container spacing, styling, and sizing.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Folder and file tree child nodes.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="FileTreeFolder"
+  items={[
+    {
+      prop: "name",
+      type: "string",
+      default: "-",
+      description: "Name of the folder displayed in the hierarchy.",
+    },
+    {
+      prop: "defaultOpen",
+      type: "boolean",
+      default: "true",
+      description: "Initial expanded or collapsed state (uncontrolled).",
+    },
+    {
+      prop: "open",
+      type: "boolean",
+      default: "-",
+      description: "Controlled open state of the collapsible folder.",
+    },
+    {
+      prop: "onOpenChange",
+      type: "(open: boolean) => void",
+      default: "-",
+      description: "Callback fired when the folder open state changes.",
+    },
+    {
+      prop: "icon",
+      type: "JSX.Element",
+      default: "<Folder /> / <FolderOpen />",
+      description: "Custom folder icon component override.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for folder row styling.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Nested folders and files contained within this directory.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="FileTreeFile"
+  items={[
+    {
+      prop: "name",
+      type: "string",
+      default: "-",
+      description: "Name of the file.",
+    },
+    {
+      prop: "icon",
+      type: "JSX.Element",
+      default: "Auto by file extension",
+      description: "Custom file icon override (defaults to Code/JSON/Text icons automatically based on extension).",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for file row styling.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Optional trailing content (e.g. badges, file sizes, or status chips).",
+    },
+  ]}
+/>

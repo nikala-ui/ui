@@ -1,0 +1,768 @@
+---
+title: Navbar
+description: A responsive, accessible, and composable top navigation header suite supporting nested dropdown flyouts, floating card containers, and mobile navigation drawers.
+addedAt: 2026-09-12
+---
+
+import {
+  Navbar,
+  NavbarContainer,
+  NavbarBrand,
+  NavbarContent,
+  NavbarItem,
+  NavbarLink,
+  NavbarActions,
+  NavbarMobileToggle,
+  NavbarMobileMenu,
+  NavbarMobileLink,
+} from "@/components/ui/navbar";
+import {
+  NavigationMenu,
+  NavigationMenuList,
+  NavigationMenuItem,
+  NavigationMenuTrigger,
+  NavigationMenuContent,
+  NavigationMenuLink,
+} from "@/components/ui/navigation-menu";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Search,
+  Sparkles,
+  Bell,
+  ArrowRight,
+  BookOpen,
+  Layers,
+  Zap,
+  Shield,
+  ChevronRight,
+  User,
+  Settings,
+  LogOut,
+  SlidersHorizontal,
+} from "lucide-solid";
+
+<ComponentViewer
+  name="navbar"
+  title="Navbar"
+  command="bunx @nikala-ui/cli add navbar"
+  lang="tsx"
+  code={`<Navbar isSticky={false} class="rounded-lg border border-border bg-card shadow-xs">
+  <NavbarContainer class="px-2.5 sm:px-6">
+    <div class="flex items-center gap-2">
+      <NavbarMobileToggle />
+      <NavbarBrand href="#">
+        <div class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground font-bold text-xs shadow-2xs">N</div>
+        <span class="font-bold text-sm tracking-tight">Nikala UI</span>
+      </NavbarBrand>
+    </div>
+
+    <NavbarContent justify="center" class="hidden md:flex">
+      <NavbarItem isActive>
+        <NavbarLink href="#" isActive>Home</NavbarLink>
+      </NavbarItem>
+      <NavbarItem>
+        <NavbarLink href="#">Features</NavbarLink>
+      </NavbarItem>
+      <NavbarItem>
+        <NavbarLink href="#">Pricing</NavbarLink>
+      </NavbarItem>
+      <NavbarItem>
+        <NavbarLink href="#">Documentation</NavbarLink>
+      </NavbarItem>
+    </NavbarContent>
+
+    <NavbarActions>
+      <Button variant="ghost" size="sm" class="hidden sm:inline-flex">Sign In</Button>
+      <Button size="sm" class="h-8 gap-1.5">
+        <span>Get Started</span>
+        <ArrowRight class="size-3.5" />
+      </Button>
+    </NavbarActions>
+  </NavbarContainer>
+
+  <NavbarMobileMenu>
+    <NavbarMobileLink href="#" isActive>Home</NavbarMobileLink>
+    <NavbarMobileLink href="#">Features</NavbarMobileLink>
+    <NavbarMobileLink href="#">Pricing</NavbarMobileLink>
+    <NavbarMobileLink href="#">Documentation</NavbarMobileLink>
+    <div class="pt-2 mt-1 border-t border-border/60 flex flex-col gap-2">
+      <Button variant="outline" size="sm" class="w-full justify-center">Sign In</Button>
+      <Button size="sm" class="w-full justify-center">Get Started</Button>
+    </div>
+  </NavbarMobileMenu>
+</Navbar>`}
+>
+  <div class="@container w-full max-w-4xl">
+    <Navbar isSticky={false} class="rounded-lg border border-border bg-card shadow-xs">
+      <NavbarContainer class="px-2.5 sm:px-6 @max-3xl:px-2.5">
+        <div class="flex items-center gap-2">
+          <NavbarMobileToggle class="@max-3xl:!inline-flex" />
+          <NavbarBrand href="#">
+            <div class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground font-bold text-xs shadow-2xs">N</div>
+            <span class="font-bold text-sm tracking-tight">Nikala UI</span>
+          </NavbarBrand>
+        </div>
+
+        <NavbarContent justify="center" class="hidden @3xl:flex">
+          <NavbarItem isActive>
+            <NavbarLink href="#" isActive>Home</NavbarLink>
+          </NavbarItem>
+          <NavbarItem>
+            <NavbarLink href="#">Features</NavbarLink>
+          </NavbarItem>
+          <NavbarItem>
+            <NavbarLink href="#">Pricing</NavbarLink>
+          </NavbarItem>
+          <NavbarItem>
+            <NavbarLink href="#">Documentation</NavbarLink>
+          </NavbarItem>
+        </NavbarContent>
+
+        <NavbarActions>
+          <Button variant="ghost" size="sm" class="hidden @xl:inline-flex">Sign In</Button>
+          <Button size="sm" class="h-8 gap-1.5">
+            <span>Get Started</span>
+            <ArrowRight class="size-3.5" />
+          </Button>
+        </NavbarActions>
+      </NavbarContainer>
+
+      <NavbarMobileMenu class="@max-3xl:!block">
+        <NavbarMobileLink href="#" isActive>Home</NavbarMobileLink>
+        <NavbarMobileLink href="#">Features</NavbarMobileLink>
+        <NavbarMobileLink href="#">Pricing</NavbarMobileLink>
+        <NavbarMobileLink href="#">Documentation</NavbarMobileLink>
+        <div class="pt-2 mt-1 border-t border-border/60 flex flex-col gap-2">
+          <Button variant="outline" size="sm" class="w-full justify-center">Sign In</Button>
+          <Button size="sm" class="w-full justify-center">Get Started</Button>
+        </div>
+      </NavbarMobileMenu>
+    </Navbar>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  Navbar,
+  NavbarContainer,
+  NavbarBrand,
+  NavbarContent,
+  NavbarItem,
+  NavbarLink,
+  NavbarActions,
+  NavbarMobileToggle,
+  NavbarMobileMenu,
+  NavbarMobileLink,
+} from "@/components/ui/navbar";
+```
+
+## Examples
+
+### With Navigation Menu & Mega-Menus
+
+Embed `NavigationMenu` inside `NavbarContent` for rich multi-column dropdowns.
+
+<ComponentViewer
+  name="navbar-mega-menu"
+  title="With navigation menu and mega-menus"
+  lang="tsx"
+  code={`<Navbar isSticky={false} class="rounded-lg border border-border bg-card shadow-xs">
+  <NavbarContainer class="px-2.5 sm:px-6">
+    <div class="flex items-center gap-2">
+      <NavbarMobileToggle />
+      <NavbarBrand href="#">
+        <div class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground font-bold text-xs shadow-2xs">✦</div>
+        <span class="font-bold text-sm tracking-tight">Studio</span>
+      </NavbarBrand>
+    </div>
+
+    <NavbarContent justify="center" class="hidden md:flex">
+      <NavigationMenu>
+        <NavigationMenuList>
+          <NavigationMenuItem value="resources">
+            <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
+            <NavigationMenuContent class="w-[360px] sm:w-[420px] p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <NavigationMenuLink href="#">
+                <div class="font-semibold text-xs text-foreground flex items-center gap-1.5">
+                  <Zap class="size-3.5 text-primary" />
+                  <span>UI Primitives</span>
+                </div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">60 accessible SolidJS components.</p>
+              </NavigationMenuLink>
+
+              <NavigationMenuLink href="#">
+                <div class="font-semibold text-xs text-foreground flex items-center gap-1.5">
+                  <Sparkles class="size-3.5 text-primary" />
+                  <span>Reactive Hooks</span>
+                </div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">43 fine-grained reactive primitives.</p>
+              </NavigationMenuLink>
+
+              <NavigationMenuLink href="#">
+                <div class="font-semibold text-xs text-foreground flex items-center gap-1.5">
+                  <Layers class="size-3.5 text-primary" />
+                  <span>Theming Engine</span>
+                </div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">Tailwind CSS v4 token system.</p>
+              </NavigationMenuLink>
+
+              <NavigationMenuLink href="#">
+                <div class="font-semibold text-xs text-foreground flex items-center gap-1.5">
+                  <Shield class="size-3.5 text-primary" />
+                  <span>MCP Server</span>
+                </div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">AI tools for Cursor & Claude.</p>
+              </NavigationMenuLink>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+
+          <NavigationMenuItem value="docs">
+            <NavigationMenuTrigger>Docs</NavigationMenuTrigger>
+            <NavigationMenuContent class="w-[280px] p-3 space-y-1">
+              <NavigationMenuLink href="#">
+                <div class="font-semibold text-xs text-foreground flex items-center gap-1.5">
+                  <BookOpen class="size-3.5 text-primary" />
+                  <span>Introduction</span>
+                </div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">Quick start guide and setup.</p>
+              </NavigationMenuLink>
+              <NavigationMenuLink href="#">
+                <div class="font-semibold text-xs text-foreground flex items-center gap-1.5">
+                  <SlidersHorizontal class="size-3.5 text-primary" />
+                  <span>CLI Reference</span>
+                </div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">Command flags and options.</p>
+              </NavigationMenuLink>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+
+          <NavigationMenuItem>
+            <NavigationMenuLink
+              href="#pricing"
+              class="h-9 px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground rounded-md inline-flex items-center transition-colors"
+            >
+              Pricing
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        </NavigationMenuList>
+      </NavigationMenu>
+    </NavbarContent>
+
+    <NavbarActions>
+      <Button variant="ghost" size="sm" class="hidden sm:inline-flex">Sign In</Button>
+      <Button size="sm" class="h-8">Get Started</Button>
+    </NavbarActions>
+  </NavbarContainer>
+
+  <NavbarMobileMenu>
+    <div class="space-y-1">
+      <NavbarMobileLink href="#" isActive>
+        <span class="flex items-center gap-2">
+          <Zap class="size-4 text-primary" />
+          <span>UI Primitives</span>
+        </span>
+        <ChevronRight class="size-3.5 opacity-50" />
+      </NavbarMobileLink>
+      <NavbarMobileLink href="#">
+        <span class="flex items-center gap-2">
+          <Sparkles class="size-4 text-primary" />
+          <span>Reactive Hooks</span>
+        </span>
+        <ChevronRight class="size-3.5 opacity-50" />
+      </NavbarMobileLink>
+      <NavbarMobileLink href="#">
+        <span class="flex items-center gap-2">
+          <Layers class="size-4 text-primary" />
+          <span>Theming Engine</span>
+        </span>
+        <ChevronRight class="size-3.5 opacity-50" />
+      </NavbarMobileLink>
+    </div>
+    <div class="pt-3 mt-2 border-t border-border/60 flex flex-col gap-2">
+      <Button variant="outline" size="sm" class="w-full justify-center">Sign In</Button>
+      <Button size="sm" class="w-full justify-center">Get Started</Button>
+    </div>
+  </NavbarMobileMenu>
+</Navbar>`}
+>
+  <div class="@container w-full max-w-4xl min-h-[260px] flex flex-col justify-start">
+    <Navbar isSticky={false} class="rounded-lg border border-border bg-card shadow-xs">
+      <NavbarContainer class="px-2.5 sm:px-6 @max-3xl:px-2.5">
+        <div class="flex items-center gap-2">
+          <NavbarMobileToggle class="@max-3xl:!inline-flex" />
+          <NavbarBrand href="#">
+            <div class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground font-bold text-xs shadow-2xs">✦</div>
+            <span class="font-bold text-sm tracking-tight">Studio</span>
+          </NavbarBrand>
+        </div>
+
+        <NavbarContent justify="center" class="hidden @3xl:flex">
+          <NavigationMenu>
+            <NavigationMenuList>
+              <NavigationMenuItem value="resources">
+                <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
+                <NavigationMenuContent class="w-[360px] sm:w-[420px] p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <NavigationMenuLink href="#">
+                    <div class="font-semibold text-xs text-foreground flex items-center gap-1.5">
+                      <Zap class="size-3.5 text-primary" />
+                      <span>UI Primitives</span>
+                    </div>
+                    <p class="text-[11px] text-muted-foreground mt-0.5">60 accessible SolidJS components.</p>
+                  </NavigationMenuLink>
+
+                  <NavigationMenuLink href="#">
+                    <div class="font-semibold text-xs text-foreground flex items-center gap-1.5">
+                      <Sparkles class="size-3.5 text-primary" />
+                      <span>Reactive Hooks</span>
+                    </div>
+                    <p class="text-[11px] text-muted-foreground mt-0.5">43 fine-grained reactive primitives.</p>
+                  </NavigationMenuLink>
+
+                  <NavigationMenuLink href="#">
+                    <div class="font-semibold text-xs text-foreground flex items-center gap-1.5">
+                      <Layers class="size-3.5 text-primary" />
+                      <span>Theming Engine</span>
+                    </div>
+                    <p class="text-[11px] text-muted-foreground mt-0.5">Tailwind CSS v4 token system.</p>
+                  </NavigationMenuLink>
+
+                  <NavigationMenuLink href="#">
+                    <div class="font-semibold text-xs text-foreground flex items-center gap-1.5">
+                      <Shield class="size-3.5 text-primary" />
+                      <span>MCP Server</span>
+                    </div>
+                    <p class="text-[11px] text-muted-foreground mt-0.5">AI tools for Cursor & Claude.</p>
+                  </NavigationMenuLink>
+                </NavigationMenuContent>
+              </NavigationMenuItem>
+
+              <NavigationMenuItem value="docs">
+                <NavigationMenuTrigger>Docs</NavigationMenuTrigger>
+                <NavigationMenuContent class="w-[280px] p-3 space-y-1">
+                  <NavigationMenuLink href="#">
+                    <div class="font-semibold text-xs text-foreground flex items-center gap-1.5">
+                      <BookOpen class="size-3.5 text-primary" />
+                      <span>Introduction</span>
+                    </div>
+                    <p class="text-[11px] text-muted-foreground mt-0.5">Quick start guide and setup.</p>
+                  </NavigationMenuLink>
+                  <NavigationMenuLink href="#">
+                    <div class="font-semibold text-xs text-foreground flex items-center gap-1.5">
+                      <SlidersHorizontal class="size-3.5 text-primary" />
+                      <span>CLI Reference</span>
+                    </div>
+                    <p class="text-[11px] text-muted-foreground mt-0.5">Command flags and options.</p>
+                  </NavigationMenuLink>
+                </NavigationMenuContent>
+              </NavigationMenuItem>
+
+              <NavigationMenuItem>
+                <NavigationMenuLink
+                  href="#pricing"
+                  class="h-9 px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground rounded-md inline-flex items-center transition-colors"
+                >
+                  Pricing
+                </NavigationMenuLink>
+              </NavigationMenuItem>
+            </NavigationMenuList>
+          </NavigationMenu>
+        </NavbarContent>
+
+        <NavbarActions>
+          <Button variant="ghost" size="sm" class="hidden @xl:inline-flex">Sign In</Button>
+          <Button size="sm" class="h-8">Get Started</Button>
+        </NavbarActions>
+      </NavbarContainer>
+
+      <NavbarMobileMenu class="@max-3xl:!block">
+        <div class="space-y-1">
+          <NavbarMobileLink href="#" isActive>
+            <span class="flex items-center gap-2">
+              <Zap class="size-4 text-primary" />
+              <span>UI Primitives</span>
+            </span>
+            <ChevronRight class="size-3.5 opacity-50" />
+          </NavbarMobileLink>
+          <NavbarMobileLink href="#">
+            <span class="flex items-center gap-2">
+              <Sparkles class="size-4 text-primary" />
+              <span>Reactive Hooks</span>
+            </span>
+            <ChevronRight class="size-3.5 opacity-50" />
+          </NavbarMobileLink>
+          <NavbarMobileLink href="#">
+            <span class="flex items-center gap-2">
+              <Layers class="size-4 text-primary" />
+              <span>Theming Engine</span>
+            </span>
+            <ChevronRight class="size-3.5 opacity-50" />
+          </NavbarMobileLink>
+        </div>
+        <div class="pt-3 mt-2 border-t border-border/60 flex flex-col gap-2">
+          <Button variant="outline" size="sm" class="w-full justify-center">Sign In</Button>
+          <Button size="sm" class="w-full justify-center">Get Started</Button>
+        </div>
+      </NavbarMobileMenu>
+    </Navbar>
+  </div>
+</ComponentViewer>
+
+### Floating Card Variant
+
+Pass `variant="floating"` for a centered floating header banner.
+
+<ComponentViewer
+  name="navbar-floating"
+  title="Floating card variant"
+  lang="tsx"
+  code={`<Navbar variant="floating" isSticky={false} class="my-0">
+  <NavbarContainer class="px-2.5 sm:px-6">
+    <div class="flex items-center gap-2">
+      <NavbarMobileToggle />
+      <NavbarBrand href="#">
+        <span class="font-bold text-sm tracking-tight">Acme.co</span>
+      </NavbarBrand>
+    </div>
+
+    <NavbarContent justify="center" class="hidden md:flex">
+      <NavbarLink href="#" isActive>Overview</NavbarLink>
+      <NavbarLink href="#">Features</NavbarLink>
+      <NavbarLink href="#">Integrations</NavbarLink>
+      <NavbarLink href="#">Pricing</NavbarLink>
+    </NavbarContent>
+
+    <NavbarActions>
+      <Button size="sm" class="h-8 gap-1.5">
+        <span>Try Free</span>
+        <Sparkles class="size-3.5" />
+      </Button>
+    </NavbarActions>
+  </NavbarContainer>
+
+  <NavbarMobileMenu>
+    <NavbarMobileLink href="#" isActive>Overview</NavbarMobileLink>
+    <NavbarMobileLink href="#">Features</NavbarMobileLink>
+    <NavbarMobileLink href="#">Integrations</NavbarMobileLink>
+    <NavbarMobileLink href="#">Pricing</NavbarMobileLink>
+  </NavbarMobileMenu>
+</Navbar>`}
+>
+  <div class="@container w-full max-w-4xl">
+    <Navbar variant="floating" isSticky={false} class="my-0">
+      <NavbarContainer class="px-2.5 sm:px-6 @max-3xl:px-2.5">
+        <div class="flex items-center gap-2">
+          <NavbarMobileToggle class="@max-3xl:!inline-flex" />
+          <NavbarBrand href="#">
+            <span class="font-bold text-sm tracking-tight">Acme.co</span>
+          </NavbarBrand>
+        </div>
+
+        <NavbarContent justify="center" class="hidden @3xl:flex">
+          <NavbarLink href="#" isActive>Overview</NavbarLink>
+          <NavbarLink href="#">Features</NavbarLink>
+          <NavbarLink href="#">Integrations</NavbarLink>
+          <NavbarLink href="#">Pricing</NavbarLink>
+        </NavbarContent>
+
+        <NavbarActions>
+          <Button size="sm" class="h-8 gap-1.5">
+            <span>Try Free</span>
+            <Sparkles class="size-3.5" />
+          </Button>
+        </NavbarActions>
+      </NavbarContainer>
+
+      <NavbarMobileMenu class="@max-3xl:!block">
+        <NavbarMobileLink href="#" isActive>Overview</NavbarMobileLink>
+        <NavbarMobileLink href="#">Features</NavbarMobileLink>
+        <NavbarMobileLink href="#">Integrations</NavbarMobileLink>
+        <NavbarMobileLink href="#">Pricing</NavbarMobileLink>
+      </NavbarMobileMenu>
+    </Navbar>
+  </div>
+</ComponentViewer>
+
+### Application Header with Profile Menu
+
+Combine search inputs, notification triggers, and user dropdown menus for dashboard layouts.
+
+<ComponentViewer
+  name="navbar-app-header"
+  title="Application header with profile menu"
+  lang="tsx"
+  code={`<Navbar isSticky={false} class="rounded-lg border border-border bg-card shadow-xs">
+  <NavbarContainer class="px-2.5 sm:px-6">
+    <div class="flex items-center gap-2.5">
+      <NavbarMobileToggle />
+      <NavbarBrand href="#">
+        <span class="font-extrabold text-base tracking-tight bg-linear-to-r from-primary to-primary/60 bg-clip-text text-transparent">Dashboard</span>
+        <Badge variant="outline" class="text-[10px] hidden sm:inline-flex">v2.4</Badge>
+      </NavbarBrand>
+    </div>
+
+    <NavbarContent justify="start" class="hidden lg:flex max-w-xs ml-4">
+      <div class="relative w-full">
+        <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+        <Input placeholder="Search records..." class="h-8 pl-8 text-xs bg-muted/30 w-full" />
+      </div>
+    </NavbarContent>
+
+    <NavbarActions>
+      <Button variant="ghost" size="sm" class="size-8 p-0">
+        <Bell class="size-4" />
+      </Button>
+
+      <DropdownMenu placement="bottom-end">
+        <DropdownMenuTrigger class="focus:outline-hidden">
+          <div class="flex size-8 items-center justify-center rounded-lg bg-primary/20 text-primary font-semibold text-xs border border-primary/30 cursor-pointer">JD</div>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent class="w-48">
+          <DropdownMenuLabel>John Doe</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem>
+            <User class="size-3.5 mr-2 text-muted-foreground" />
+            <span>Profile</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <Settings class="size-3.5 mr-2 text-muted-foreground" />
+            <span>Settings</span>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem class="text-destructive">
+            <LogOut class="size-3.5 mr-2" />
+            <span>Log out</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </NavbarActions>
+  </NavbarContainer>
+
+  <NavbarMobileMenu>
+    <div class="pb-2">
+      <Input placeholder="Search records..." class="h-9 text-xs w-full" />
+    </div>
+    <NavbarMobileLink href="#" isActive>Dashboard</NavbarMobileLink>
+    <NavbarMobileLink href="#">Projects</NavbarMobileLink>
+    <NavbarMobileLink href="#">Team</NavbarMobileLink>
+    <NavbarMobileLink href="#">Settings</NavbarMobileLink>
+  </NavbarMobileMenu>
+</Navbar>`}
+>
+  <div class="@container w-full max-w-4xl">
+    <Navbar isSticky={false} class="rounded-lg border border-border bg-card shadow-xs">
+      <NavbarContainer class="px-2.5 sm:px-6 @max-3xl:px-2.5">
+        <div class="flex items-center gap-2.5">
+          <NavbarMobileToggle class="@max-3xl:!inline-flex" />
+          <NavbarBrand href="#">
+            <span class="font-extrabold text-base tracking-tight bg-linear-to-r from-primary to-primary/60 bg-clip-text text-transparent">Dashboard</span>
+            <Badge variant="outline" class="text-[10px] hidden @xl:inline-flex">v2.4</Badge>
+          </NavbarBrand>
+        </div>
+
+        <NavbarContent justify="start" class="hidden @3xl:flex max-w-xs ml-4">
+          <div class="relative w-full">
+            <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+            <Input placeholder="Search records..." class="h-8 pl-8 text-xs bg-muted/30 w-full" />
+          </div>
+        </NavbarContent>
+
+        <NavbarActions>
+          <Button variant="ghost" size="sm" class="size-8 p-0">
+            <Bell class="size-4" />
+          </Button>
+
+          <DropdownMenu placement="bottom-end">
+            <DropdownMenuTrigger class="focus:outline-hidden">
+              <div class="flex size-8 items-center justify-center rounded-lg bg-primary/20 text-primary font-semibold text-xs border border-primary/30 cursor-pointer">JD</div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent class="w-48">
+              <DropdownMenuLabel>John Doe</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>
+                <User class="size-3.5 mr-2 text-muted-foreground" />
+                <span>Profile</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Settings class="size-3.5 mr-2 text-muted-foreground" />
+                <span>Settings</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem class="text-destructive">
+                <LogOut class="size-3.5 mr-2" />
+                <span>Log out</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </NavbarActions>
+      </NavbarContainer>
+
+      <NavbarMobileMenu class="@max-3xl:!block">
+        <div class="pb-2">
+          <Input placeholder="Search records..." class="h-9 text-xs w-full" />
+        </div>
+        <NavbarMobileLink href="#" isActive>Dashboard</NavbarMobileLink>
+        <NavbarMobileLink href="#">Projects</NavbarMobileLink>
+        <NavbarMobileLink href="#">Team</NavbarMobileLink>
+        <NavbarMobileLink href="#">Settings</NavbarMobileLink>
+      </NavbarMobileMenu>
+    </Navbar>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+### Navbar
+
+<ApiTable
+  title="Navbar"
+  items={[
+    {
+      prop: "variant",
+      type: '"default" | "floating" | "bordered" | "transparent"',
+      default: '"default"',
+      description: "Visual appearance style variant.",
+    },
+    {
+      prop: "isSticky",
+      type: "boolean",
+      default: "true",
+      description: "Whether the navbar sticks to the top of the viewport.",
+    },
+    {
+      prop: "maxWidth",
+      type: '"sm" | "md" | "lg" | "xl" | "2xl" | "full"',
+      default: '"2xl"',
+      description: "Maximum inner content width constraint.",
+    },
+    {
+      prop: "open",
+      type: "boolean",
+      default: "-",
+      description: "Controlled mobile menu open state.",
+    },
+    {
+      prop: "onOpenChange",
+      type: "(open: boolean) => void",
+      default: "-",
+      description: "Callback invoked when mobile menu open state changes.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes.",
+    },
+  ]}
+/>
+
+### NavbarContainer
+
+<ApiTable
+  title="NavbarContainer"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the inner flex container.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Brand, navigation links, actions, and mobile toggle button.",
+    },
+  ]}
+/>
+
+### NavbarContent
+
+<ApiTable
+  title="NavbarContent"
+  items={[
+    {
+      prop: "justify",
+      type: '"start" | "center" | "end"',
+      default: '"center"',
+      description: "Horizontal flex alignment.",
+    },
+    {
+      prop: "hideOnMobile",
+      type: "boolean",
+      default: "true",
+      description: "Hides this section on small mobile viewports.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes.",
+    },
+  ]}
+/>
+
+### NavbarLink
+
+<ApiTable
+  title="NavbarLink"
+  items={[
+    {
+      prop: "href",
+      type: "string",
+      default: "-",
+      description: "Target navigation URL for the link anchor.",
+    },
+    {
+      prop: "isActive",
+      type: "boolean",
+      default: "false",
+      description: "Applies active state styling.",
+    },
+    {
+      prop: "variant",
+      type: '"default" | "active" | "ghost"',
+      default: '"default"',
+      description: "Visual style variant.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes.",
+    },
+  ]}
+/>
+
+### NavbarMobileMenu
+
+<ApiTable
+  title="NavbarMobileMenu"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the mobile drawer container.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Mobile links and actions.",
+    },
+  ]}
+/>

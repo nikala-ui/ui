@@ -1,0 +1,216 @@
+---
+title: Textarea
+description: A multi-line text input field with optional character counters, length limits, and focus styling.
+addedAt: 2026-09-12
+---
+
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+
+A multi-line text input field supporting dynamic live character count badges, strict `maxLength` limit indicators, disabled states, and clean focus ring styles.
+
+<ComponentViewer
+  name="textarea"
+  title="Textarea"
+  command="bunx @nikala-ui/cli add textarea"
+  lang="tsx"
+  code={`import { Textarea } from "@/components/ui/textarea";
+
+export default function TextareaDemo() {
+  return (
+    <div class="w-full max-w-sm p-2">
+      <Textarea placeholder="Type your message here..." />
+    </div>
+  );
+}`}
+>
+  <div class="w-full max-w-sm p-2">
+    <Textarea placeholder="Type your message here..." />
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import `Textarea` into your SolidJS application:
+
+```tsx
+import { Textarea } from "@/components/ui/textarea";
+```
+
+## Examples
+
+### With Label & Description
+
+Combine `Textarea` with `Label` for accessible form controls with supportive help text.
+
+<ComponentViewer
+  name="textarea-label"
+  title="With Label & Description"
+  lang="tsx"
+  code={`import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+
+export default function LabeledTextareaDemo() {
+  return (
+    <div class="grid w-full max-w-sm gap-2 p-2">
+      <Label for="message-input">Your Feedback</Label>
+      <Textarea id="message-input" placeholder="What can we improve in Nikala UI?" />
+      <p class="text-xs text-muted-foreground">
+        Your suggestions will be reviewed by the core maintainers.
+      </p>
+    </div>
+  );
+}`}
+>
+  <div class="grid w-full max-w-sm gap-2 p-2">
+    <Label for="message-input">Your Feedback</Label>
+    <Textarea id="message-input" placeholder="What can we improve in Nikala UI?" />
+    <p class="text-xs text-muted-foreground">
+      Your suggestions will be reviewed by the core maintainers.
+    </p>
+  </div>
+</ComponentViewer>
+
+### Character Limit Counter
+
+Pass `maxLength={120}` to enforce a maximum character length. The component automatically renders an interactive count indicator (`0 / 120`) that highlights when the limit is reached.
+
+<ComponentViewer
+  name="textarea-maxlength"
+  title="Character Limit Counter"
+  lang="tsx"
+  code={`import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+
+export default function MaxLengthTextareaDemo() {
+  return (
+    <div class="grid w-full max-w-sm gap-2 p-2">
+      <Label for="bio-input">Short Bio</Label>
+      <Textarea
+        id="bio-input"
+        placeholder="Brief introduction for your public profile..."
+        maxLength={120}
+      />
+    </div>
+  );
+}`}
+>
+  <div class="grid w-full max-w-sm gap-2 p-2">
+    <Label for="bio-input">Short Bio</Label>
+    <Textarea
+      id="bio-input"
+      placeholder="Brief introduction for your public profile..."
+      maxLength={120}
+    />
+  </div>
+</ComponentViewer>
+
+### Character Count Display
+
+Set `showCount={true}` to track and display the current character count without imposing a strict maximum ceiling.
+
+<ComponentViewer
+  name="textarea-count"
+  title="Character Count Display"
+  lang="tsx"
+  code={`import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+
+export default function CountTextareaDemo() {
+  return (
+    <div class="grid w-full max-w-sm gap-2 p-2">
+      <Label for="notes-input">Release Notes</Label>
+      <Textarea
+        id="notes-input"
+        placeholder="Document the changes included in this release..."
+        showCount={true}
+      />
+    </div>
+  );
+}`}
+>
+  <div class="grid w-full max-w-sm gap-2 p-2">
+    <Label for="notes-input">Release Notes</Label>
+    <Textarea
+      id="notes-input"
+      placeholder="Document the changes included in this release..."
+      showCount={true}
+    />
+  </div>
+</ComponentViewer>
+
+### Disabled State
+
+Pass `disabled` to prevent user editing and apply muted visual styling.
+
+<ComponentViewer
+  name="textarea-disabled"
+  title="Disabled State"
+  lang="tsx"
+  code={`import { Textarea } from "@/components/ui/textarea";
+
+export default function DisabledTextareaDemo() {
+  return (
+    <div class="w-full max-w-sm p-2">
+      <Textarea disabled placeholder="This textarea is read-only or disabled..." />
+    </div>
+  );
+}`}
+>
+  <div class="w-full max-w-sm p-2">
+    <Textarea disabled placeholder="This textarea is read-only or disabled..." />
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+### Textarea
+
+<ApiTable
+  title="Textarea"
+  items={[
+    {
+      prop: "placeholder",
+      type: "string",
+      description: "Placeholder text displayed when the area has no value.",
+    },
+    {
+      prop: "maxLength",
+      type: "number",
+      description: "Maximum allowed character length. Automatically activates the live character counter badge.",
+    },
+    {
+      prop: "showCount",
+      type: "boolean",
+      default: "false",
+      description: "Whether to display the live character count badge at the bottom-right corner.",
+    },
+    {
+      prop: "value",
+      type: "string | number",
+      description: "Controlled text value of the textarea.",
+    },
+    {
+      prop: "defaultValue",
+      type: "string | number",
+      description: "Initial text value when operating in uncontrolled mode.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables user typing and visibly dims the textarea.",
+    },
+    {
+      prop: "rows",
+      type: "number",
+      description: "Visible height of the text area specified in rows.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the textarea element.",
+    },
+  ]}
+/>
+

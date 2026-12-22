@@ -1,0 +1,308 @@
+---
+title: Steps
+description: A vertical and horizontal multi-step instruction container with connecting progress lines, custom badges, and status variants.
+addedAt: 2026-09-12
+---
+
+import { Steps, Step, StepTitle, StepDescription } from "@/components/ui/steps";
+import { PackageManagerTabs } from "@/components/ui/package-manager-tabs";
+import { Check, Clock, AlertTriangle } from "lucide-solid";
+
+A versatile multi-step container supporting vertical tutorial walkthroughs and horizontal wizard flows with connected progress rails, color variants, and automatic or custom step counters.
+
+<ComponentViewer
+  name="steps"
+  title="Steps"
+  command="bunx @nikala-ui/cli add steps"
+  lang="tsx"
+  code={`import { Steps, Step } from "@/components/ui/steps";
+import { PackageManagerTabs } from "@/components/ui/package-manager-tabs";
+
+export default function StepsDemo() {
+  return (
+    <div class="w-full max-w-xl p-2">
+      <Steps>
+        <Step title="Initialize your project">
+          <p class="text-sm text-muted-foreground">
+            Run the initialization wizard to configure Tailwind CSS v4 and path aliases.
+          </p>
+          <PackageManagerTabs command="nikala init" />
+        </Step>
+
+        <Step title="Add UI components">
+          <p class="text-sm text-muted-foreground">
+            Choose any component from the registry and install its source code directly.
+          </p>
+          <PackageManagerTabs command="nikala add button" />
+        </Step>
+
+        <Step title="Import and compose">
+          <p class="text-sm text-muted-foreground">
+            Import your components directly and enjoy fine-grained SolidJS reactivity with zero extra runtime overhead.
+          </p>
+        </Step>
+      </Steps>
+    </div>
+  );
+}`}
+>
+  <div class="w-full max-w-xl p-2">
+    <Steps>
+      <Step title="Initialize your project">
+        <p class="text-sm text-muted-foreground">
+          Run the initialization wizard to configure Tailwind CSS v4 and path aliases.
+        </p>
+        <PackageManagerTabs managers={["bunx", "npx", "pnpm", "yarn"]} command="nikala init" />
+      </Step>
+
+      <Step title="Add UI components">
+        <p class="text-sm text-muted-foreground">
+          Choose any component from the registry and install its source code directly.
+        </p>
+        <PackageManagerTabs managers={["bunx", "npx", "pnpm", "yarn"]} command="nikala add button" />
+      </Step>
+
+      <Step title="Import and compose">
+        <p class="text-sm text-muted-foreground">
+          Import your components directly and enjoy fine-grained SolidJS reactivity with zero extra runtime overhead.
+        </p>
+      </Step>
+    </Steps>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import `Steps` and `Step` into your SolidJS application:
+
+```tsx
+import { Steps, Step, StepTitle, StepDescription } from "@/components/ui/steps";
+```
+
+## Examples
+
+### Horizontal Wizard Stepper
+
+Set `orientation="horizontal"` to render multi-step onboarding, checkouts, and wizards with a continuous horizontal rail connecting each stage.
+
+<ComponentViewer
+  name="steps-horizontal"
+  title="Horizontal Wizard Stepper"
+  lang="tsx"
+  code={`import { Steps, Step } from "@/components/ui/steps";
+import { Check } from "lucide-solid";
+
+export default function HorizontalStepsDemo() {
+  return (
+    <div class="w-full py-4 px-2">
+      <Steps orientation="horizontal">
+        <Step
+          variant="primary"
+          title="Account"
+          step={<Check class="size-3.5" />}
+        >
+          <p>Created</p>
+        </Step>
+
+        <Step
+          variant="primary"
+          title="Profile"
+          step={<Check class="size-3.5" />}
+        >
+          <p>Completed</p>
+        </Step>
+
+        <Step
+          variant="info"
+          title="Billing"
+          step={3}
+        >
+          <p>Payment info</p>
+        </Step>
+
+        <Step
+          title="Done"
+          step={4}
+        >
+          <p>Confirmation</p>
+        </Step>
+      </Steps>
+    </div>
+  );
+}`}
+>
+  <div class="w-full py-4 px-2">
+    <Steps orientation="horizontal">
+      <Step
+        variant="primary"
+        title="Account"
+        step={<Check class="size-3.5" />}
+      >
+        <p>Created</p>
+      </Step>
+
+      <Step
+        variant="primary"
+        title="Profile"
+        step={<Check class="size-3.5" />}
+      >
+        <p>Completed</p>
+      </Step>
+
+      <Step
+        variant="info"
+        title="Billing"
+        step={3}
+      >
+        <p>Payment info</p>
+      </Step>
+
+      <Step
+        title="Done"
+        step={4}
+      >
+        <p>Confirmation</p>
+      </Step>
+    </Steps>
+  </div>
+</ComponentViewer>
+
+### Color & State Variants
+
+Customize the badge appearance across steps using semantic variants like `primary`, `info`, `success`, and `warning`. Custom icons can also be passed via the `step` prop to represent completed, ongoing, or pending states.
+
+<ComponentViewer
+  name="steps-variants"
+  title="Color & State Variants"
+  lang="tsx"
+  code={`import { Steps, Step } from "@/components/ui/steps";
+import { Check, Clock, AlertTriangle } from "lucide-solid";
+
+export default function StepsVariantsDemo() {
+  return (
+    <div class="w-full max-w-xl p-2">
+      <Steps>
+        <Step
+          variant="success"
+          title="Step 1: Build Pipeline Complete"
+          step={<Check class="size-3.5" />}
+        >
+          <p>Vite bundle compiled and optimized in 340ms.</p>
+        </Step>
+
+        <Step
+          variant="info"
+          title="Step 2: Deploying to Edge Nodes"
+          step={<Clock class="size-3.5 animate-spin" />}
+        >
+          <p>Propagating assets to global Cloudflare edge network locations.</p>
+        </Step>
+
+        <Step
+          variant="warning"
+          title="Step 3: Cache Invalidation Pending"
+          step={<AlertTriangle class="size-3.5" />}
+        >
+          <p>Edge caches will be purged automatically once deployment completes.</p>
+        </Step>
+      </Steps>
+    </div>
+  );
+}`}
+>
+  <div class="w-full max-w-xl p-2">
+    <Steps>
+      <Step
+        variant="success"
+        title="Step 1: Build Pipeline Complete"
+        step={<Check class="size-3.5" />}
+      >
+        <p>Vite bundle compiled and optimized in 340ms.</p>
+      </Step>
+
+      <Step
+        variant="info"
+        title="Step 2: Deploying to Edge Nodes"
+        step={<Clock class="size-3.5 animate-spin" />}
+      >
+        <p>Propagating assets to global Cloudflare edge network locations.</p>
+      </Step>
+
+      <Step
+        variant="warning"
+        title="Step 3: Cache Invalidation Pending"
+        step={<AlertTriangle class="size-3.5" />}
+      >
+        <p>Edge caches will be purged automatically once deployment completes.</p>
+      </Step>
+    </Steps>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+### Steps
+
+<ApiTable
+  title="Steps"
+  items={[
+    {
+      prop: "orientation",
+      type: '"vertical" | "horizontal"',
+      default: '"vertical"',
+      description: "Layout direction of the steps container and its connecting rail.",
+    },
+    {
+      prop: "variant",
+      type: '"default" | "primary" | "info" | "success" | "warning" | "danger" | "secondary" | "outline" | "destructive" | "purple"',
+      default: '"default"',
+      description: "Default color variant inherited by all child steps in this container.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS class names for the container element.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "The Step components to render sequentially.",
+    },
+  ]}
+/>
+
+### Step
+
+<ApiTable
+  title="Step"
+  items={[
+    {
+      prop: "title",
+      type: "string",
+      description: "Headline title displayed above the step body content.",
+    },
+    {
+      prop: "step",
+      type: "string | number | JSX.Element",
+      default: "Auto CSS counter",
+      description: "Custom step number, icon, or label. If omitted, uses an automatic CSS counter.",
+    },
+    {
+      prop: "variant",
+      type: '"default" | "primary" | "info" | "success" | "warning" | "danger" | "secondary" | "outline" | "destructive" | "purple"',
+      default: '"default"',
+      description: "Color scheme variant for the individual step badge.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes for the step container.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Content, paragraphs, code blocks, or nested components for this step.",
+    },
+  ]}
+/>
+

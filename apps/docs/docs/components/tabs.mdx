@@ -1,0 +1,448 @@
+---
+title: Tabs
+description: A set of layered sections of content known as tab panels, displayed one at a time.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from "@/components/ui/tabs";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+A versatile layered content switcher supporting horizontal toolbars, vertical sidebar navigation, controlled signal state, and keyboard arrow accessibility.
+
+<ComponentViewer
+  name="tabs"
+  title="Tabs"
+  command="bunx @nikala-ui/cli add tabs"
+  lang="tsx"
+  code={`import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from "@/components/ui/tabs";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export default function TabsDemo() {
+  return (
+    <Tabs defaultValue="account" class="w-full max-w-md">
+      <TabsList class="grid w-full grid-cols-2">
+        <TabsTrigger value="account">Account</TabsTrigger>
+        <TabsTrigger value="password">Password</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="account">
+        <Card>
+          <CardHeader>
+            <CardTitle>Account Details</CardTitle>
+            <CardDescription>
+              Manage your personal profile information and email address.
+            </CardDescription>
+          </CardHeader>
+          <CardContent class="space-y-3">
+            <div class="space-y-1.5">
+              <Label for="hero-tabs-name">Display Name</Label>
+              <Input id="hero-tabs-name" value="Niko Pirosmani" />
+            </div>
+            <div class="space-y-1.5">
+              <Label for="hero-tabs-email">Email</Label>
+              <Input id="hero-tabs-email" value="niko@nikala.dev" />
+            </div>
+          </CardContent>
+          <CardFooter>
+            <Button>Save Changes</Button>
+          </CardFooter>
+        </Card>
+      </TabsContent>
+
+      <TabsContent value="password">
+        <Card>
+          <CardHeader>
+            <CardTitle>Security & Password</CardTitle>
+            <CardDescription>
+              Update your account password. You will stay signed in on this device.
+            </CardDescription>
+          </CardHeader>
+          <CardContent class="space-y-3">
+            <div class="space-y-1.5">
+              <Label for="hero-tabs-curr">Current Password</Label>
+              <Input id="hero-tabs-curr" type="password" />
+            </div>
+            <div class="space-y-1.5">
+              <Label for="hero-tabs-new">New Password</Label>
+              <Input id="hero-tabs-new" type="password" />
+            </div>
+          </CardContent>
+          <CardFooter>
+            <Button>Update Password</Button>
+          </CardFooter>
+        </Card>
+      </TabsContent>
+    </Tabs>
+  );
+}`}
+>
+  <Tabs defaultValue="account" class="w-full max-w-md">
+    <TabsList class="grid w-full grid-cols-2">
+      <TabsTrigger value="account">Account</TabsTrigger>
+      <TabsTrigger value="password">Password</TabsTrigger>
+    </TabsList>
+
+    <TabsContent value="account">
+      <Card>
+        <CardHeader>
+          <CardTitle>Account Details</CardTitle>
+          <CardDescription>Manage your personal profile information and email address.</CardDescription>
+        </CardHeader>
+        <CardContent class="space-y-3">
+          <div class="space-y-1.5">
+            <Label for="hero-tabs-name">Display Name</Label>
+            <Input id="hero-tabs-name" value="Niko Pirosmani" />
+          </div>
+          <div class="space-y-1.5">
+            <Label for="hero-tabs-email">Email</Label>
+            <Input id="hero-tabs-email" value="niko@nikala.dev" />
+          </div>
+        </CardContent>
+        <CardFooter>
+          <Button>Save Changes</Button>
+        </CardFooter>
+      </Card>
+    </TabsContent>
+
+    <TabsContent value="password">
+      <Card>
+        <CardHeader>
+          <CardTitle>Security & Password</CardTitle>
+          <CardDescription>Update your account password. You will stay signed in on this device.</CardDescription>
+        </CardHeader>
+        <CardContent class="space-y-3">
+          <div class="space-y-1.5">
+            <Label for="hero-tabs-curr">Current Password</Label>
+            <Input id="hero-tabs-curr" type="password" />
+          </div>
+          <div class="space-y-1.5">
+            <Label for="hero-tabs-new">New Password</Label>
+            <Input id="hero-tabs-new" type="password" />
+          </div>
+        </CardContent>
+        <CardFooter>
+          <Button>Update Password</Button>
+        </CardFooter>
+      </Card>
+    </TabsContent>
+  </Tabs>
+</ComponentViewer>
+
+## Usage
+
+Import the Tabs components into your SolidJS application:
+
+```tsx
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from "@/components/ui/tabs";
+```
+
+## Examples
+
+### Vertical Orientation
+
+Set `orientation="vertical"` to create sidebar-style tab navigation.
+
+<ComponentViewer
+  name="tabs-vertical"
+  title="Vertical Orientation"
+  lang="tsx"
+  code={`import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from "@/components/ui/tabs";
+
+export default function VerticalTabsDemo() {
+  return (
+    <Tabs orientation="vertical" defaultValue="general" class="w-full max-w-lg">
+      <TabsList class="w-36">
+        <TabsTrigger value="general">General</TabsTrigger>
+        <TabsTrigger value="notifications">Alerts</TabsTrigger>
+        <TabsTrigger value="advanced">Advanced</TabsTrigger>
+      </TabsList>
+
+      <div class="flex-1">
+        <TabsContent value="general" class="p-4 border border-border rounded-lg bg-card space-y-1.5">
+          <h4 class="font-semibold text-sm text-foreground">General Settings</h4>
+          <p class="text-xs text-muted-foreground">Manage your workspace identity and brand defaults.</p>
+        </TabsContent>
+
+        <TabsContent value="notifications" class="p-4 border border-border rounded-lg bg-card space-y-1.5">
+          <h4 class="font-semibold text-sm text-foreground">Notification Preferences</h4>
+          <p class="text-xs text-muted-foreground">Configure webhook endpoints, email digests, and desktop pings.</p>
+        </TabsContent>
+
+        <TabsContent value="advanced" class="p-4 border border-border rounded-lg bg-card space-y-1.5">
+          <h4 class="font-semibold text-sm text-foreground">Advanced Options</h4>
+          <p class="text-xs text-muted-foreground">Manage API keys, environment secrets, and automated backups.</p>
+        </TabsContent>
+      </div>
+    </Tabs>
+  );
+}`}
+>
+  <Tabs orientation="vertical" defaultValue="general" class="w-full max-w-lg">
+    <TabsList class="w-36">
+      <TabsTrigger value="general">General</TabsTrigger>
+      <TabsTrigger value="notifications">Alerts</TabsTrigger>
+      <TabsTrigger value="advanced">Advanced</TabsTrigger>
+    </TabsList>
+
+    <div class="flex-1">
+      <TabsContent value="general" class="p-4 border border-border rounded-lg bg-card space-y-1.5">
+        <h4 class="font-semibold text-sm text-foreground">General Settings</h4>
+        <p class="text-xs text-muted-foreground">Manage your workspace identity and brand defaults.</p>
+      </TabsContent>
+
+      <TabsContent value="notifications" class="p-4 border border-border rounded-lg bg-card space-y-1.5">
+        <h4 class="font-semibold text-sm text-foreground">Notification Preferences</h4>
+        <p class="text-xs text-muted-foreground">Configure webhook endpoints, email digests, and desktop pings.</p>
+      </TabsContent>
+
+      <TabsContent value="advanced" class="p-4 border border-border rounded-lg bg-card space-y-1.5">
+        <h4 class="font-semibold text-sm text-foreground">Advanced Options</h4>
+        <p class="text-xs text-muted-foreground">Manage API keys, environment secrets, and automated backups.</p>
+      </TabsContent>
+    </div>
+  </Tabs>
+</ComponentViewer>
+
+### Controlled Signal State
+
+Manage the active tab programmatically with a reactive SolidJS signal via the `value` and `onChange` props.
+
+export function ControlledTabsDemo() {
+  const [activeTab, setActiveTab] = createSignal("preview");
+
+  return (
+    <div class="w-full max-w-md space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-mono text-muted-foreground">
+          Active: <strong class="text-foreground">{activeTab()}</strong>
+        </span>
+        <div class="flex items-center gap-1.5">
+          <Button
+            size="sm"
+            variant="outline"
+            class="h-7 text-xs px-2"
+            onClick={() => setActiveTab("preview")}
+          >
+            Preview
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            class="h-7 text-xs px-2"
+            onClick={() => setActiveTab("code")}
+          >
+            Code
+          </Button>
+        </div>
+      </div>
+
+      <Tabs value={activeTab()} onChange={setActiveTab} class="w-full">
+        <TabsList class="grid w-full grid-cols-2">
+          <TabsTrigger value="preview">Live Preview</TabsTrigger>
+          <TabsTrigger value="code">Raw Code</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="preview">
+          <div class="p-6 text-center border border-border rounded-lg bg-card text-sm text-muted-foreground">
+            Interactive canvas view rendered.
+          </div>
+        </TabsContent>
+
+        <TabsContent value="code">
+          <div class="p-6 text-center border border-border rounded-lg bg-card font-mono text-xs text-muted-foreground">
+            {`console.log("Nikala UI SolidJS fine-grained reactivity");`}
+          </div>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="tabs-controlled"
+  title="Controlled Signal State"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+
+export default function ControlledTabsDemo() {
+  const [activeTab, setActiveTab] = createSignal("preview");
+
+  return (
+    <div class="w-full max-w-md space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-mono text-muted-foreground">
+          Active: <strong class="text-foreground">{activeTab()}</strong>
+        </span>
+        <div class="flex items-center gap-1.5">
+          <Button
+            size="sm"
+            variant="outline"
+            class="h-7 text-xs px-2"
+            onClick={() => setActiveTab("preview")}
+          >
+            Preview
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            class="h-7 text-xs px-2"
+            onClick={() => setActiveTab("code")}
+          >
+            Code
+          </Button>
+        </div>
+      </div>
+
+      <Tabs value={activeTab()} onChange={setActiveTab} class="w-full">
+        <TabsList class="grid w-full grid-cols-2">
+          <TabsTrigger value="preview">Live Preview</TabsTrigger>
+          <TabsTrigger value="code">Raw Code</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="preview">
+          <div class="p-6 text-center border border-border rounded-lg bg-card text-sm text-muted-foreground">
+            Interactive canvas view rendered.
+          </div>
+        </TabsContent>
+
+        <TabsContent value="code">
+          <div class="p-6 text-center border border-border rounded-lg bg-card font-mono text-xs text-muted-foreground">
+            {\`console.log("Nikala UI SolidJS fine-grained reactivity");\`}
+          </div>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}`}
+>
+  <ControlledTabsDemo />
+</ComponentViewer>
+
+## API Reference
+
+### Tabs
+
+<ApiTable
+  title="Tabs"
+  items={[
+    {
+      prop: "defaultValue",
+      type: "string",
+      description: "The value of the tab that should be active on initial mount when uncontrolled.",
+    },
+    {
+      prop: "value",
+      type: "string",
+      description: "Controlled string value of the currently active tab.",
+    },
+    {
+      prop: "onChange",
+      type: "(value: string) => void",
+      description: "Event callback handler invoked whenever the active tab value changes.",
+    },
+    {
+      prop: "orientation",
+      type: '"horizontal" | "vertical"',
+      default: '"horizontal"',
+      description: "Layout direction of the tab triggers list and content panel arrangement.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the root container.",
+    },
+  ]}
+/>
+
+### TabsTrigger
+
+<ApiTable
+  title="TabsTrigger"
+  items={[
+    {
+      prop: "value",
+      type: "string",
+      required: true,
+      description: "Unique identifier matching the target TabsContent value.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "When true, disables button clicks and keyboard navigation to this tab.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes for the tab trigger button.",
+    },
+  ]}
+/>
+
+### TabsContent
+
+<ApiTable
+  title="TabsContent"
+  items={[
+    {
+      prop: "value",
+      type: "string",
+      required: true,
+      description: "Unique identifier matching the corresponding TabsTrigger value.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes for the content panel wrapper.",
+    },
+  ]}
+/>
+

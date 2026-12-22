@@ -1,0 +1,497 @@
+---
+title: Command / Command Palette
+description: Fast, accessible command palette and search modal built on Kobalte Dialog primitives with auto-filtering.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import {
+  Command,
+  CommandDialog,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+  CommandFooter,
+} from "@/components/ui/command";
+import { Button } from "@/components/ui/button";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import {
+  Calendar,
+  Smile,
+  Calculator,
+  User,
+  CreditCard,
+  Settings,
+  BookOpen,
+  Terminal,
+  FileCode,
+  FolderOpen,
+} from "lucide-solid";
+
+<ComponentViewer
+  name="command"
+  title="Command / Command Palette"
+  command="bunx @nikala-ui/cli add command"
+  lang="tsx"
+  code={`import {
+  Command,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+  CommandFooter,
+} from "@/components/ui/command";
+import {
+  Calendar,
+  Smile,
+  Calculator,
+  User,
+  CreditCard,
+  Settings,
+} from "lucide-solid";
+
+export default function CommandHeroDemo() {
+  return (
+    <Command class="border border-border shadow-md">
+      <CommandInput placeholder="Type a command or search..." />
+      <CommandList>
+        <CommandEmpty />
+        <CommandGroup heading="Suggestions">
+          <CommandItem title="Calendar" icon={Calendar} shortcut="⌘P" />
+          <CommandItem title="Search Emoji" icon={Smile} />
+          <CommandItem title="Calculator" icon={Calculator} />
+        </CommandGroup>
+        <CommandGroup heading="Settings">
+          <CommandItem title="Profile" icon={User} />
+          <CommandItem title="Billing" icon={CreditCard} />
+          <CommandItem title="Settings" icon={Settings} shortcut="⌘S" />
+        </CommandGroup>
+      </CommandList>
+      <CommandFooter />
+    </Command>
+  );
+}`}
+>
+  <div class="flex w-full justify-center p-4">
+    <div class="w-full max-w-md">
+      <Command class="border border-border shadow-md">
+        <CommandInput placeholder="Type a command or search..." />
+        <CommandList>
+          <CommandEmpty />
+          <CommandGroup heading="Suggestions">
+            <CommandItem title="Calendar" icon={Calendar} shortcut="⌘P" />
+            <CommandItem title="Search Emoji" icon={Smile} />
+            <CommandItem title="Calculator" icon={Calculator} />
+          </CommandGroup>
+          <CommandGroup heading="Settings">
+            <CommandItem title="Profile" icon={User} />
+            <CommandItem title="Billing" icon={CreditCard} />
+            <CommandItem title="Settings" icon={Settings} shortcut="⌘S" />
+          </CommandGroup>
+        </CommandList>
+        <CommandFooter />
+      </Command>
+    </div>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  Command,
+  CommandDialog,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+  CommandFooter,
+} from "@/components/ui/command";
+```
+
+## Examples
+
+### Modal Command Dialog
+
+Wrap the command palette in a `CommandDialog` to open it as a floating modal with `Ctrl + K` or `Cmd + K` keyboard shortcut listeners.
+
+<ComponentViewer
+  name="command-modal"
+  title="Modal command dialog"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import {
+  CommandDialog,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+  CommandFooter,
+} from "@/components/ui/command";
+import { Button } from "@/components/ui/button";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { BookOpen, Terminal } from "lucide-solid";
+
+export default function CommandModalDemo() {
+  const [open, setOpen] = createSignal(false);
+
+  return (
+    <>
+      <Button
+        onClick={() => setOpen(true)}
+        variant="outline"
+        size="sm"
+        class="gap-2"
+      >
+        <span>Open Command Modal...</span>
+        <KbdGroup>
+          <Kbd size="sm">⌘</Kbd>
+          <Kbd size="sm">K</Kbd>
+        </KbdGroup>
+      </Button>
+
+      <CommandDialog open={open()} onOpenChange={setOpen} enableHotkey={true}>
+        <CommandInput placeholder="Type a command or search..." />
+        <CommandList>
+          <CommandEmpty />
+          <CommandGroup heading="Documentation">
+            <CommandItem
+              title="Introduction"
+              subtitle="System overview and architecture"
+              icon={BookOpen}
+              onSelect={() => setOpen(false)}
+            />
+            <CommandItem
+              title="CLI Reference"
+              subtitle="nikala init, add, validate, diff"
+              icon={Terminal}
+              onSelect={() => setOpen(false)}
+            />
+          </CommandGroup>
+        </CommandList>
+        <CommandFooter />
+      </CommandDialog>
+    </>
+  );
+}`}
+>
+  <div class="flex w-full justify-center p-4">
+    {(() => {
+      const [dialogOpen, setDialogOpen] = createSignal(false);
+      return (
+        <div class="flex items-center justify-center">
+          <Button
+            onClick={() => setDialogOpen(true)}
+            variant="outline"
+            size="sm"
+            class="gap-2"
+          >
+            <span>Open Command Modal...</span>
+            <KbdGroup>
+              <Kbd size="sm">⌘</Kbd>
+              <Kbd size="sm">K</Kbd>
+            </KbdGroup>
+          </Button>
+
+          <CommandDialog
+            open={dialogOpen()}
+            onOpenChange={setDialogOpen}
+            enableHotkey={true}
+          >
+            <CommandInput placeholder="Type a command or search..." />
+            <CommandList>
+              <CommandEmpty />
+              <CommandGroup heading="Documentation">
+                <CommandItem
+                  title="Introduction"
+                  subtitle="System overview and architecture"
+                  icon={BookOpen}
+                  onSelect={() => setDialogOpen(false)}
+                />
+                <CommandItem
+                  title="CLI Reference"
+                  subtitle="nikala init, add, validate, diff"
+                  icon={Terminal}
+                  onSelect={() => setDialogOpen(false)}
+                />
+              </CommandGroup>
+            </CommandList>
+            <CommandFooter />
+          </CommandDialog>
+        </div>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+### With Subtitles and Descriptions
+
+Command items can contain explanatory subtitles and metadata for rich contextual navigation.
+
+<ComponentViewer
+  name="command-subtitles"
+  title="With subtitles and descriptions"
+  lang="tsx"
+  code={`<Command class="max-w-md border border-border shadow-md">
+  <CommandInput placeholder="Search project settings..." />
+  <CommandList>
+    <CommandEmpty />
+    <CommandGroup heading="Preferences">
+      <CommandItem
+        title="Color Scheme"
+        subtitle="Switch between light, dark, and system themes"
+        shortcut="⌘T"
+      />
+      <CommandItem
+        title="Keybindings"
+        subtitle="Configure custom hotkeys and modifier shortcuts"
+        shortcut="⌘K"
+      />
+      <CommandItem
+        title="Privacy & Security"
+        subtitle="Manage active sessions and tokens"
+      />
+    </CommandGroup>
+  </CommandList>
+</Command>`}
+>
+  <div class="flex w-full justify-center p-4">
+    <div class="w-full max-w-md">
+      <Command class="border border-border shadow-md">
+        <CommandInput placeholder="Search project settings..." />
+        <CommandList>
+          <CommandEmpty />
+          <CommandGroup heading="Preferences">
+            <CommandItem
+              title="Color Scheme"
+              subtitle="Switch between light, dark, and system themes"
+              shortcut="⌘T"
+            />
+            <CommandItem
+              title="Keybindings"
+              subtitle="Configure custom hotkeys and modifier shortcuts"
+              shortcut="⌘K"
+            />
+            <CommandItem
+              title="Privacy & Security"
+              subtitle="Manage active sessions and tokens"
+            />
+          </CommandGroup>
+        </CommandList>
+      </Command>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Quick Project Actions
+
+Compact action palette for triggering IDE or workspace commands.
+
+<ComponentViewer
+  name="command-actions"
+  title="Quick project actions"
+  lang="tsx"
+  code={`import {
+  Command,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+} from "@/components/ui/command";
+import { FileCode, FolderOpen, Terminal, Settings } from "lucide-solid";
+
+export default function QuickActionsDemo() {
+  return (
+    <Command class="max-w-md border border-border shadow-md">
+      <CommandInput placeholder="Type an action..." />
+      <CommandList>
+        <CommandEmpty />
+        <CommandGroup heading="Workspace Actions">
+          <CommandItem title="New File" icon={FileCode} shortcut="⌘N" />
+          <CommandItem title="Open Directory" icon={FolderOpen} shortcut="⌘O" />
+          <CommandItem title="Open Terminal" icon={Terminal} shortcut="⌃\`" />
+          <CommandItem title="Project Settings" icon={Settings} shortcut="⌘," />
+        </CommandGroup>
+      </CommandList>
+    </Command>
+  );
+}`}
+>
+  <div class="flex w-full justify-center p-4">
+    <div class="w-full max-w-md">
+      <Command class="border border-border shadow-md">
+        <CommandInput placeholder="Type an action..." />
+        <CommandList>
+          <CommandEmpty />
+          <CommandGroup heading="Workspace Actions">
+            <CommandItem title="New File" icon={FileCode} shortcut="⌘N" />
+            <CommandItem title="Open Directory" icon={FolderOpen} shortcut="⌘O" />
+            <CommandItem title="Open Terminal" icon={Terminal} shortcut="⌃`" />
+            <CommandItem title="Project Settings" icon={Settings} shortcut="⌘," />
+          </CommandGroup>
+        </CommandList>
+      </Command>
+    </div>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Command (Root)"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the container element.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element | ((ctx: CommandContextValue) => JSX.Element)",
+      default: "-",
+      description: "Child elements or function receiving CommandContextValue.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="CommandDialog"
+  items={[
+    {
+      prop: "open",
+      type: "boolean",
+      default: "false",
+      description: "Controlled open/closed state of the modal dialog.",
+    },
+    {
+      prop: "onOpenChange",
+      type: "(open: boolean) => void",
+      default: "-",
+      description: "Callback invoked when modal open state changes.",
+    },
+    {
+      prop: "enableHotkey",
+      type: "boolean",
+      default: "true",
+      description: "Automatically listens for Ctrl+K / Cmd+K global hotkeys to toggle modal.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the dialog command box.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="CommandInput"
+  items={[
+    {
+      prop: "placeholder",
+      type: "string",
+      default: '"Type a command or search..."',
+      description: "Search input placeholder text.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the input element.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="CommandGroup"
+  items={[
+    {
+      prop: "heading",
+      type: "string",
+      default: "-",
+      description: "Header text label for the category group.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the group container.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="CommandItem"
+  items={[
+    {
+      prop: "title",
+      type: "string",
+      default: "-",
+      description: "Command title header text.",
+    },
+    {
+      prop: "subtitle",
+      type: "string",
+      default: "-",
+      description: "Secondary muted description text.",
+    },
+    {
+      prop: "icon",
+      type: "Component<{ class?: string }>",
+      default: "-",
+      description: "Leading icon component to render next to title.",
+    },
+    {
+      prop: "shortcut",
+      type: "string",
+      default: "-",
+      description: "Trailing keyboard shortcut indicator label (e.g. ⌘K).",
+    },
+    {
+      prop: "keywords",
+      type: "string[]",
+      default: "[]",
+      description: "Additional search terms used during fuzzy auto-filtering.",
+    },
+    {
+      prop: "href",
+      type: "string",
+      default: "-",
+      description: "Target URL to navigate upon selection or Enter keypress.",
+    },
+    {
+      prop: "onSelect",
+      type: "() => void",
+      default: "-",
+      description: "Callback invoked when the item is clicked or selected with Enter.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="CommandFooter"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the footer bar.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Custom trailing actions or status indicators.",
+    },
+  ]}
+/>
+

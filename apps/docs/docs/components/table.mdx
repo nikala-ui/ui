@@ -1,0 +1,594 @@
+---
+title: Table
+description: A responsive and accessible data table component with headers, rows, cells, and footer summaries.
+addedAt: 2026-09-12
+---
+
+import { createSignal, For } from "solid-js";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableCaption,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+
+A responsive, accessible data table component with semantic HTML structure, hover highlights, footer summaries, and selectable row states. Built natively for SolidJS and Tailwind CSS v4.
+
+<ComponentViewer
+  name="table"
+  title="Table"
+  command="bunx @nikala-ui/cli add table"
+  lang="tsx"
+  code={`import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableCaption,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+
+export default function TableDemo() {
+  const invoices = [
+    { id: "INV-001", status: "Paid", variant: "outline" as const, method: "Credit Card", amount: "$250.00" },
+    { id: "INV-002", status: "Pending", variant: "secondary" as const, method: "PayPal", amount: "$150.00" },
+    { id: "INV-003", status: "Unpaid", variant: "destructive" as const, method: "Bank Transfer", amount: "$350.00" },
+    { id: "INV-004", status: "Paid", variant: "outline" as const, method: "Credit Card", amount: "$450.00" },
+    { id: "INV-005", status: "Paid", variant: "outline" as const, method: "Apple Pay", amount: "$550.00" },
+  ];
+
+  return (
+    <div class="w-full max-w-2xl rounded-lg border border-border bg-card overflow-hidden">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead class="w-[100px]">Invoice</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Method</TableHead>
+            <TableHead class="text-right">Amount</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {invoices.map((inv) => (
+            <TableRow>
+              <TableCell class="font-medium font-mono">{inv.id}</TableCell>
+              <TableCell>
+                <Badge variant={inv.variant}>{inv.status}</Badge>
+              </TableCell>
+              <TableCell>{inv.method}</TableCell>
+              <TableCell class="text-right font-mono">{inv.amount}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+        <TableFooter>
+          <TableRow>
+            <TableCell colSpan={3}>Total Balance</TableCell>
+            <TableCell class="text-right font-mono font-bold">$1,750.00</TableCell>
+          </TableRow>
+        </TableFooter>
+      </Table>
+    </div>
+  );
+}`}
+>
+  <div class="w-full max-w-2xl rounded-lg border border-border bg-card overflow-hidden">
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead class="w-[100px]">Invoice</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead>Method</TableHead>
+          <TableHead class="text-right">Amount</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell class="font-medium font-mono">INV-001</TableCell>
+          <TableCell><Badge variant="outline">Paid</Badge></TableCell>
+          <TableCell>Credit Card</TableCell>
+          <TableCell class="text-right font-mono">$250.00</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell class="font-medium font-mono">INV-002</TableCell>
+          <TableCell><Badge variant="secondary">Pending</Badge></TableCell>
+          <TableCell>PayPal</TableCell>
+          <TableCell class="text-right font-mono">$150.00</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell class="font-medium font-mono">INV-003</TableCell>
+          <TableCell><Badge variant="destructive">Unpaid</Badge></TableCell>
+          <TableCell>Bank Transfer</TableCell>
+          <TableCell class="text-right font-mono">$350.00</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell class="font-medium font-mono">INV-004</TableCell>
+          <TableCell><Badge variant="outline">Paid</Badge></TableCell>
+          <TableCell>Credit Card</TableCell>
+          <TableCell class="text-right font-mono">$450.00</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell class="font-medium font-mono">INV-005</TableCell>
+          <TableCell><Badge variant="outline">Paid</Badge></TableCell>
+          <TableCell>Apple Pay</TableCell>
+          <TableCell class="text-right font-mono">$550.00</TableCell>
+        </TableRow>
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell colSpan={3}>Total Balance</TableCell>
+          <TableCell class="text-right font-mono font-bold">$1,750.00</TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the Table subcomponents into your SolidJS application:
+
+```tsx
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableCaption,
+} from "@/components/ui/table";
+```
+
+## Examples
+
+### Selectable Rows
+
+Combine `Checkbox` components with `data-state="selected"` on `TableRow` to provide interactive multi-row selection.
+
+export function SelectableTableDemo() {
+  const invoices = [
+    { id: "INV-001", client: "Acme Corp", amount: "$1,200.00" },
+    { id: "INV-002", client: "Globex Inc", amount: "$850.00" },
+    { id: "INV-003", client: "Soylent Corp", amount: "$2,400.00" },
+    { id: "INV-004", client: "Initech LLC", amount: "$640.00" },
+  ];
+
+  const [selected, setSelected] = createSignal(["INV-001", "INV-003"]);
+
+  const toggleAll = () => {
+    if (selected().length === invoices.length) {
+      setSelected([]);
+    } else {
+      setSelected(invoices.map((i) => i.id));
+    }
+  };
+
+  const toggleRow = (id) => {
+    setSelected((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  return (
+    <div class="w-full max-w-2xl rounded-lg border border-border bg-card overflow-hidden">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead class="w-12">
+              <Checkbox
+                checked={selected().length === invoices.length}
+                onChange={toggleAll}
+              />
+            </TableHead>
+            <TableHead>Invoice ID</TableHead>
+            <TableHead>Client</TableHead>
+            <TableHead class="text-right">Amount</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <For each={invoices}>
+            {(inv) => {
+              const isSelected = () => selected().includes(inv.id);
+              return (
+                <TableRow data-state={isSelected() ? "selected" : undefined}>
+                  <TableCell>
+                    <Checkbox
+                      checked={isSelected()}
+                      onChange={() => toggleRow(inv.id)}
+                    />
+                  </TableCell>
+                  <TableCell class="font-mono font-medium">{inv.id}</TableCell>
+                  <TableCell>{inv.client}</TableCell>
+                  <TableCell class="text-right font-mono">{inv.amount}</TableCell>
+                </TableRow>
+              );
+            }}
+          </For>
+        </TableBody>
+      </Table>
+      <div class="p-3 border-t border-border bg-muted/20 text-xs text-muted-foreground flex justify-between items-center">
+        <span>{selected().length} of {invoices.length} row(s) selected.</span>
+      </div>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="table-selectable"
+  title="Selectable Rows"
+  lang="tsx"
+  code={`import { createSignal, For } from "solid-js";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from "@/components/ui/table";
+import { Checkbox } from "@/components/ui/checkbox";
+
+export default function SelectableTableDemo() {
+  const invoices = [
+    { id: "INV-001", client: "Acme Corp", amount: "$1,200.00" },
+    { id: "INV-002", client: "Globex Inc", amount: "$850.00" },
+    { id: "INV-003", client: "Soylent Corp", amount: "$2,400.00" },
+    { id: "INV-004", client: "Initech LLC", amount: "$640.00" },
+  ];
+
+  const [selected, setSelected] = createSignal(["INV-001", "INV-003"]);
+
+  const toggleAll = () => {
+    if (selected().length === invoices.length) {
+      setSelected([]);
+    } else {
+      setSelected(invoices.map((i) => i.id));
+    }
+  };
+
+  const toggleRow = (id: string) => {
+    setSelected((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  return (
+    <div class="w-full max-w-2xl rounded-lg border border-border bg-card overflow-hidden">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead class="w-12">
+              <Checkbox
+                checked={selected().length === invoices.length}
+                onChange={toggleAll}
+              />
+            </TableHead>
+            <TableHead>Invoice ID</TableHead>
+            <TableHead>Client</TableHead>
+            <TableHead class="text-right">Amount</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <For each={invoices}>
+            {(inv) => (
+              <TableRow data-state={selected().includes(inv.id) ? "selected" : undefined}>
+                <TableCell>
+                  <Checkbox
+                    checked={selected().includes(inv.id)}
+                    onChange={() => toggleRow(inv.id)}
+                  />
+                </TableCell>
+                <TableCell class="font-mono font-medium">{inv.id}</TableCell>
+                <TableCell>{inv.client}</TableCell>
+                <TableCell class="text-right font-mono">{inv.amount}</TableCell>
+              </TableRow>
+            )}
+          </For>
+        </TableBody>
+      </Table>
+    </div>
+  );
+}`}
+>
+  <SelectableTableDemo />
+</ComponentViewer>
+
+### Team Members Directory
+
+Data tables easily compose with rich UI primitives like `Avatar`, `Badge`, and `Button`.
+
+<ComponentViewer
+  name="table-team"
+  title="Team Members Directory"
+  lang="tsx"
+  code={`import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from "@/components/ui/table";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+export default function TeamTableDemo() {
+  const members = [
+    { name: "Niko Pirosmani", email: "niko@nikala.dev", role: "Art Director", initials: "NP", status: "Active" },
+    { name: "Elene Kakabadze", email: "elene@nikala.dev", role: "UI Designer", initials: "EK", status: "Active" },
+    { name: "Lado Gudiashvili", email: "lado@nikala.dev", role: "Illustrator", initials: "LG", status: "Offline" },
+  ];
+
+  return (
+    <div class="w-full max-w-2xl rounded-lg border border-border bg-card overflow-hidden">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Member</TableHead>
+            <TableHead>Role</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead class="text-right">Action</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {members.map((m) => (
+            <TableRow>
+              <TableCell>
+                <div class="flex items-center gap-3">
+                  <Avatar class="size-8">
+                    <AvatarFallback>{m.initials}</AvatarFallback>
+                  </Avatar>
+                  <div class="flex flex-col">
+                    <span class="font-medium text-foreground text-sm leading-none">{m.name}</span>
+                    <span class="text-xs text-muted-foreground mt-0.5">{m.email}</span>
+                  </div>
+                </div>
+              </TableCell>
+              <TableCell class="text-sm">{m.role}</TableCell>
+              <TableCell>
+                <Badge variant={m.status === "Active" ? "outline" : "secondary"}>
+                  {m.status}
+                </Badge>
+              </TableCell>
+              <TableCell class="text-right">
+                <Button variant="ghost" size="sm" class="h-8 px-2 text-xs">
+                  Edit
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}`}
+>
+  <div class="w-full max-w-2xl rounded-lg border border-border bg-card overflow-hidden">
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Member</TableHead>
+          <TableHead>Role</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead class="text-right">Action</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>
+            <div class="flex items-center gap-3">
+              <Avatar class="size-8">
+                <AvatarFallback>NP</AvatarFallback>
+              </Avatar>
+              <div class="flex flex-col">
+                <span class="font-medium text-foreground text-sm leading-none">Niko Pirosmani</span>
+                <span class="text-xs text-muted-foreground mt-0.5">niko@nikala.dev</span>
+              </div>
+            </div>
+          </TableCell>
+          <TableCell class="text-sm">Art Director</TableCell>
+          <TableCell>
+            <Badge variant="outline">Active</Badge>
+          </TableCell>
+          <TableCell class="text-right">
+            <Button variant="ghost" size="sm" class="h-8 px-2 text-xs">Edit</Button>
+          </TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell>
+            <div class="flex items-center gap-3">
+              <Avatar class="size-8">
+                <AvatarFallback>EK</AvatarFallback>
+              </Avatar>
+              <div class="flex flex-col">
+                <span class="font-medium text-foreground text-sm leading-none">Elene Kakabadze</span>
+                <span class="text-xs text-muted-foreground mt-0.5">elene@nikala.dev</span>
+              </div>
+            </div>
+          </TableCell>
+          <TableCell class="text-sm">UI Designer</TableCell>
+          <TableCell>
+            <Badge variant="outline">Active</Badge>
+          </TableCell>
+          <TableCell class="text-right">
+            <Button variant="ghost" size="sm" class="h-8 px-2 text-xs">Edit</Button>
+          </TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell>
+            <div class="flex items-center gap-3">
+              <Avatar class="size-8">
+                <AvatarFallback>LG</AvatarFallback>
+              </Avatar>
+              <div class="flex flex-col">
+                <span class="font-medium text-foreground text-sm leading-none">Lado Gudiashvili</span>
+                <span class="text-xs text-muted-foreground mt-0.5">lado@nikala.dev</span>
+              </div>
+            </div>
+          </TableCell>
+          <TableCell class="text-sm">Illustrator</TableCell>
+          <TableCell>
+            <Badge variant="secondary">Offline</Badge>
+          </TableCell>
+          <TableCell class="text-right">
+            <Button variant="ghost" size="sm" class="h-8 px-2 text-xs">Edit</Button>
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  </div>
+</ComponentViewer>
+
+### Headless Integration (TanStack Solid Table)
+
+Nikala UI's table primitives integrate seamlessly with `@tanstack/solid-table` for headless sorting, filtering, column visibility, and pagination.
+
+```tsx
+import { createSolidTable, getCoreRowModel, flexRender } from "@tanstack/solid-table";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@/components/ui/table";
+import { For } from "solid-js";
+
+// Combine TanStack Table's headless logic with Nikala UI's pure JSX table components
+const table = createSolidTable({
+  data: data(),
+  columns,
+  getCoreRowModel: getCoreRowModel(),
+});
+
+return (
+  <Table>
+    <TableHeader>
+      <For each={table.getHeaderGroups()}>
+        {(headerGroup) => (
+          <TableRow>
+            <For each={headerGroup.headers}>
+              {(header) => (
+                <TableHead>
+                  {flexRender(header.column.columnDef.header, header.getContext())}
+                </TableHead>
+              )}
+            </For>
+          </TableRow>
+        )}
+      </For>
+    </TableHeader>
+    <TableBody>
+      <For each={table.getRowModel().rows}>
+        {(row) => (
+          <TableRow>
+            <For each={row.getVisibleCells()}>
+              {(cell) => (
+                <TableCell>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </TableCell>
+              )}
+            </For>
+          </TableRow>
+        )}
+      </For>
+    </TableBody>
+  </Table>
+);
+```
+
+## API Reference
+
+### Table Components
+
+<ApiTable
+  title="Table Components"
+  items={[
+    {
+      prop: "Table",
+      type: "Component<TableProps>",
+      default: "-",
+      description: "Root table element wrapped in a horizontal overflow container.",
+    },
+    {
+      prop: "TableHeader",
+      type: "Component<TableHeaderProps>",
+      default: "-",
+      description: "The thead wrapper element with bottom border divider styling.",
+    },
+    {
+      prop: "TableBody",
+      type: "Component<TableBodyProps>",
+      default: "-",
+      description: "The tbody container element for data rows.",
+    },
+    {
+      prop: "TableFooter",
+      type: "Component<TableFooterProps>",
+      default: "-",
+      description: "The tfoot element for summary and total aggregation rows.",
+    },
+    {
+      prop: "TableRow",
+      type: "Component<TableRowProps>",
+      default: "-",
+      description: "Interactive tr row element supporting hover highlight and data-state='selected'.",
+    },
+    {
+      prop: "TableHead",
+      type: "Component<TableHeadProps>",
+      default: "-",
+      description: "Header cell th element with muted text and vertical alignment.",
+    },
+    {
+      prop: "TableCell",
+      type: "Component<TableCellProps>",
+      default: "-",
+      description: "Standard data td cell element with consistent padding.",
+    },
+    {
+      prop: "TableCaption",
+      type: "Component<TableCaptionProps>",
+      default: "-",
+      description: "Accessible caption element rendered beneath table content.",
+    },
+  ]}
+/>
+
+### Props & States
+
+<ApiTable
+  title="Component Props"
+  items={[
+    {
+      prop: "data-state",
+      type: '"selected" | undefined',
+      description: "Applies to TableRow: highlights the row background when selected.",
+    },
+    {
+      prop: "colSpan",
+      type: "number",
+      description: "Applies to TableHead & TableCell: number of columns a cell should span.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS class names to apply to any table component.",
+    },
+  ]}
+/>
+

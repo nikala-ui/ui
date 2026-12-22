@@ -1,0 +1,224 @@
+---
+title: Spinner
+description: An accessible animated loading indicator for asynchronous UI states.
+addedAt: 2026-09-12
+---
+
+import { Spinner } from "@/components/ui/spinner";
+import { Button } from "@/components/ui/button";
+
+<ComponentViewer
+  name="spinner"
+  title="Spinner"
+  command="bunx @nikala-ui/cli add spinner"
+  lang="tsx"
+  code={`import { Spinner } from "@/components/ui/spinner";
+
+export default function SpinnerDemo() {
+  return <Spinner />;
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <Spinner />
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Spinner } from "@/components/ui/spinner";
+```
+
+## Examples
+
+### Sizes
+
+Use `size="sm"`, `size="default"`, or `size="lg"` to scale the spinner indicator to fit the surrounding layout.
+
+<ComponentViewer
+  name="spinner-sizes"
+  title="Sizes"
+  lang="tsx"
+  code={`import { Spinner } from "@/components/ui/spinner";
+
+export default function SpinnerSizes() {
+  return (
+    <div class="flex items-center gap-6">
+      <div class="flex flex-col items-center gap-2">
+        <Spinner size="sm" />
+        <span class="text-xs text-muted-foreground font-mono">sm</span>
+      </div>
+      <div class="flex flex-col items-center gap-2">
+        <Spinner size="default" />
+        <span class="text-xs text-muted-foreground font-mono">default</span>
+      </div>
+      <div class="flex flex-col items-center gap-2">
+        <Spinner size="lg" />
+        <span class="text-xs text-muted-foreground font-mono">lg</span>
+      </div>
+    </div>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="flex items-center gap-6">
+      <div class="flex flex-col items-center gap-2">
+        <Spinner size="sm" />
+        <span class="text-xs text-muted-foreground font-mono">sm</span>
+      </div>
+      <div class="flex flex-col items-center gap-2">
+        <Spinner size="default" />
+        <span class="text-xs text-muted-foreground font-mono">default</span>
+      </div>
+      <div class="flex flex-col items-center gap-2">
+        <Spinner size="lg" />
+        <span class="text-xs text-muted-foreground font-mono">lg</span>
+      </div>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Custom Colors & Theming
+
+The spinner uses `border-current` on its animated ring, allowing custom text color utility classes to theme it dynamically.
+
+<ComponentViewer
+  name="spinner-colors"
+  title="Custom Colors & Theming"
+  lang="tsx"
+  code={`import { Spinner } from "@/components/ui/spinner";
+
+export default function SpinnerColors() {
+  return (
+    <div class="flex items-center gap-6">
+      <Spinner class="text-primary" />
+      <Spinner class="text-muted-foreground" />
+      <Spinner class="text-chart-2" />
+      <Spinner class="text-destructive" />
+    </div>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="flex items-center gap-6">
+      <Spinner class="text-primary" />
+      <Spinner class="text-muted-foreground" />
+      <Spinner class="text-chart-2" />
+      <Spinner class="text-destructive" />
+    </div>
+  </div>
+</ComponentViewer>
+
+### Inside Buttons
+
+Combine `Spinner` with interactive buttons to indicate asynchronous background submission or loading operations.
+
+<ComponentViewer
+  name="spinner-button"
+  title="Inside Buttons"
+  lang="tsx"
+  code={`import { Spinner } from "@/components/ui/spinner";
+import { Button } from "@/components/ui/button";
+
+export default function ButtonSpinnerDemo() {
+  return (
+    <div class="flex flex-wrap items-center gap-3">
+      <Button disabled>
+        <Spinner size="sm" class="text-current" />
+        Saving changes...
+      </Button>
+      <Button variant="secondary" disabled>
+        <Spinner size="sm" class="text-current" />
+        Exporting data...
+      </Button>
+      <Button variant="outline" size="icon" disabled aria-label="Loading">
+        <Spinner size="sm" class="text-current" />
+      </Button>
+    </div>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="flex flex-wrap items-center gap-3">
+      <Button disabled>
+        <Spinner size="sm" class="text-current" />
+        Saving changes...
+      </Button>
+      <Button variant="secondary" disabled>
+        <Spinner size="sm" class="text-current" />
+        Exporting data...
+      </Button>
+      <Button variant="outline" size="icon" disabled aria-label="Loading">
+        <Spinner size="sm" class="text-current" />
+      </Button>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Async Empty State
+
+Display a centered spinner within a card or content section during data synchronization.
+
+<ComponentViewer
+  name="spinner-card"
+  title="Async Empty State"
+  lang="tsx"
+  code={`import { Spinner } from "@/components/ui/spinner";
+
+export default function AsyncCardDemo() {
+  return (
+    <div class="flex flex-col items-center justify-center gap-3 p-8 rounded-lg border border-border bg-card shadow-sm w-full max-w-sm text-center">
+      <Spinner size="lg" />
+      <div class="space-y-1">
+        <p class="text-sm font-medium text-foreground">Syncing workspace</p>
+        <p class="text-xs text-muted-foreground">Please wait while your data is being updated...</p>
+      </div>
+    </div>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="flex flex-col items-center justify-center gap-3 p-8 rounded-lg border border-border bg-card shadow-sm w-full max-w-sm text-center">
+      <Spinner size="lg" />
+      <div class="space-y-1">
+        <p class="text-sm font-medium text-foreground">Syncing workspace</p>
+        <p class="text-xs text-muted-foreground">Please wait while your data is being updated...</p>
+      </div>
+    </div>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Spinner Props"
+  items={[
+    {
+      prop: "size",
+      type: '"sm" | "default" | "lg"',
+      default: '"default"',
+      description: "Controls the rendered dimensions and stroke width of the spinner ring.",
+    },
+    {
+      prop: "label",
+      type: "string",
+      default: '"Loading"',
+      description: "Accessible status text announced to screen readers via aria-label.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional Tailwind CSS classes for color (e.g. text-primary, text-current) and spacing.",
+    },
+    {
+      prop: "...rest",
+      type: "JSX.HTMLAttributes<HTMLSpanElement>",
+      default: "-",
+      description: "Standard HTML attributes forwarded directly to the root span element.",
+    },
+  ]}
+/>
+

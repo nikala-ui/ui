@@ -1,0 +1,341 @@
+---
+title: Toggle
+description: A two-state interactive button component built on Kobalte primitives.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import { Toggle } from "@/components/ui/toggle";
+import { Bold, Italic, Underline, Bookmark, Star } from "lucide-solid";
+
+A two-state interactive button component that can be toggled on or off. Built on Kobalte primitives with fine-grained SolidJS reactivity, accessible ARIA press states, outline variants, and size scales.
+
+export function ToggleHeroDemo() {
+  const [isBookmarked, setIsBookmarked] = createSignal(false);
+
+  return (
+    <div class="flex flex-col items-center gap-3 p-6">
+      <Toggle
+        variant="outline"
+        pressed={isBookmarked()}
+        onPressedChange={setIsBookmarked}
+        aria-label="Toggle bookmark"
+      >
+        <Bookmark class="size-4" classList={{ "fill-current": isBookmarked() }} />
+        <span>Bookmark</span>
+      </Toggle>
+
+      <p class="text-xs text-muted-foreground">
+        State: <span class="font-mono font-medium text-foreground">{isBookmarked() ? "Bookmarked (pressed)" : "Unbookmarked (idle)"}</span>
+      </p>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="toggle"
+  title="Toggle"
+  command="bunx @nikala-ui/cli add toggle"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import { Toggle } from "@/components/ui/toggle";
+import { Bookmark } from "lucide-solid";
+
+export default function ToggleDemo() {
+  const [isBookmarked, setIsBookmarked] = createSignal(false);
+
+  return (
+    <Toggle
+      variant="outline"
+      pressed={isBookmarked()}
+      onPressedChange={setIsBookmarked}
+      aria-label="Toggle bookmark"
+    >
+      <Bookmark
+        class="size-4"
+        classList={{ "fill-current": isBookmarked() }}
+      />
+      <span>Bookmark</span>
+    </Toggle>
+  );
+}`}
+>
+  <ToggleHeroDemo />
+</ComponentViewer>
+
+## Usage
+
+Import the toggle component into your SolidJS application:
+
+```tsx
+import { Toggle } from "@/components/ui/toggle";
+```
+
+## Examples
+
+### Outline Variant
+
+Pass `variant="outline"` to display a bordered toggle button.
+
+export function OutlineToggleDemo() {
+  return (
+    <div class="flex items-center justify-center gap-3 p-6">
+      <Toggle variant="outline" aria-label="Toggle italic">
+        <Italic class="size-4" />
+      </Toggle>
+      <Toggle variant="outline" aria-label="Toggle bold" defaultPressed>
+        <Bold class="size-4" />
+      </Toggle>
+      <Toggle variant="outline" aria-label="Toggle underline">
+        <Underline class="size-4" />
+      </Toggle>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="toggle-outline"
+  title="Outline Variant"
+  command="bunx @nikala-ui/cli add toggle"
+  lang="tsx"
+  code={`import { Toggle } from "@/components/ui/toggle";
+import { Italic, Bold, Underline } from "lucide-solid";
+
+export default function OutlineDemo() {
+  return (
+    <div class="flex items-center gap-3">
+      <Toggle variant="outline" aria-label="Toggle italic">
+        <Italic class="size-4" />
+      </Toggle>
+      <Toggle variant="outline" aria-label="Toggle bold" defaultPressed>
+        <Bold class="size-4" />
+      </Toggle>
+      <Toggle variant="outline" aria-label="Toggle underline">
+        <Underline class="size-4" />
+      </Toggle>
+    </div>
+  );
+}`}
+>
+  <OutlineToggleDemo />
+</ComponentViewer>
+
+### With Text Label
+
+Toggles can pair icons with text labels for descriptive controls.
+
+export function LabelToggleDemo() {
+  const [isStarred, setIsStarred] = createSignal(false);
+
+  return (
+    <div class="flex items-center justify-center p-6">
+      <Toggle
+        variant="outline"
+        pressed={isStarred()}
+        onPressedChange={setIsStarred}
+        aria-label="Star repository"
+      >
+        <Star class="size-4" classList={{ "fill-amber-400 text-amber-400": isStarred() }} />
+        <span>Star</span>
+      </Toggle>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="toggle-label"
+  title="With Text Label"
+  command="bunx @nikala-ui/cli add toggle"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import { Toggle } from "@/components/ui/toggle";
+import { Star } from "lucide-solid";
+
+export default function StarToggleDemo() {
+  const [isStarred, setIsStarred] = createSignal(false);
+
+  return (
+    <Toggle
+      variant="outline"
+      pressed={isStarred()}
+      onPressedChange={setIsStarred}
+      aria-label="Star repository"
+    >
+      <Star
+        class="size-4"
+        classList={{ "fill-amber-400 text-amber-400": isStarred() }}
+      />
+      <span>Star</span>
+    </Toggle>
+  );
+}`}
+>
+  <LabelToggleDemo />
+</ComponentViewer>
+
+### Size Scales
+
+Toggle buttons provide `sm`, `default`, and `lg` size scales to accommodate tight toolbars or large touch targets.
+
+export function SizesToggleDemo() {
+  return (
+    <div class="flex flex-wrap items-center justify-center gap-4 p-6">
+      <div class="flex flex-col items-center gap-1.5">
+        <span class="text-xs text-muted-foreground font-mono">size="sm"</span>
+        <Toggle size="sm" variant="outline" aria-label="Small toggle">
+          <Italic class="size-3.5" />
+          <span>Italic</span>
+        </Toggle>
+      </div>
+
+      <div class="flex flex-col items-center gap-1.5">
+        <span class="text-xs text-muted-foreground font-mono">size="default"</span>
+        <Toggle size="default" variant="outline" aria-label="Default toggle">
+          <Italic class="size-4" />
+          <span>Italic</span>
+        </Toggle>
+      </div>
+
+      <div class="flex flex-col items-center gap-1.5">
+        <span class="text-xs text-muted-foreground font-mono">size="lg"</span>
+        <Toggle size="lg" variant="outline" aria-label="Large toggle">
+          <Italic class="size-5" />
+          <span>Italic</span>
+        </Toggle>
+      </div>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="toggle-sizes"
+  title="Size Scales"
+  command="bunx @nikala-ui/cli add toggle"
+  lang="tsx"
+  code={`import { Toggle } from "@/components/ui/toggle";
+import { Italic } from "lucide-solid";
+
+export default function SizesDemo() {
+  return (
+    <div class="flex items-center gap-3">
+      <Toggle size="sm" variant="outline">
+        <Italic class="size-3.5" />
+        <span>Italic</span>
+      </Toggle>
+
+      <Toggle size="default" variant="outline">
+        <Italic class="size-4" />
+        <span>Italic</span>
+      </Toggle>
+
+      <Toggle size="lg" variant="outline">
+        <Italic class="size-5" />
+        <span>Italic</span>
+      </Toggle>
+    </div>
+  );
+}`}
+>
+  <SizesToggleDemo />
+</ComponentViewer>
+
+### Disabled State
+
+Add `disabled` to prevent interaction and visually mute the toggle button.
+
+export function DisabledToggleDemo() {
+  return (
+    <div class="flex items-center justify-center gap-3 p-6">
+      <Toggle variant="outline" disabled aria-label="Disabled toggle">
+        <Bold class="size-4" />
+        <span>Disabled</span>
+      </Toggle>
+      <Toggle variant="outline" disabled defaultPressed aria-label="Disabled pressed toggle">
+        <Italic class="size-4" />
+        <span>Pressed</span>
+      </Toggle>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="toggle-disabled"
+  title="Disabled State"
+  command="bunx @nikala-ui/cli add toggle"
+  lang="tsx"
+  code={`import { Toggle } from "@/components/ui/toggle";
+import { Bold, Italic } from "lucide-solid";
+
+export default function DisabledDemo() {
+  return (
+    <div class="flex items-center gap-3">
+      <Toggle variant="outline" disabled>
+        <Bold class="size-4" />
+        <span>Disabled</span>
+      </Toggle>
+
+      <Toggle variant="outline" disabled defaultPressed>
+        <Italic class="size-4" />
+        <span>Pressed</span>
+      </Toggle>
+    </div>
+  );
+}`}
+>
+  <DisabledToggleDemo />
+</ComponentViewer>
+
+## API Reference
+
+### Toggle
+
+<ApiTable
+  title="Toggle"
+  items={[
+    {
+      prop: "variant",
+      type: '"default" | "outline"',
+      default: '"default"',
+      description: "Visual appearance style variant of the toggle button.",
+    },
+    {
+      prop: "size",
+      type: '"default" | "sm" | "lg"',
+      default: '"default"',
+      description: "Dimensions and padding scale of the toggle button.",
+    },
+    {
+      prop: "pressed",
+      type: "boolean",
+      description: "Controlled boolean pressed state of the toggle button.",
+    },
+    {
+      prop: "defaultPressed",
+      type: "boolean",
+      default: "false",
+      description: "Initial pressed state when operating in uncontrolled mode.",
+    },
+    {
+      prop: "onPressedChange",
+      type: "(pressed: boolean) => void",
+      description: "Event handler fired whenever the toggle pressed state changes.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Prevents user interaction and mutes button styles.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the button element.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Button icon, text label, or custom children.",
+    },
+  ]}
+/>
+

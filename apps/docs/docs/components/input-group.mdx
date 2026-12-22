@@ -1,0 +1,288 @@
+---
+title: Input Group
+description: Compound input wrapper for combining text inputs with prefix and suffix addons.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import {
+  InputGroup,
+  InputGroupInput,
+  InputGroupAddon,
+} from "@/components/ui/input-group";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { Button } from "@/components/ui/button";
+import { Search, Mail, Globe, Copy, Check } from "lucide-solid";
+
+<ComponentViewer
+  name="input-group"
+  title="Input Group"
+  command="bunx @nikala-ui/cli add input-group"
+  lang="tsx"
+  code={`import {
+  InputGroup,
+  InputGroupInput,
+  InputGroupAddon,
+} from "@/components/ui/input-group";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { Search } from "lucide-solid";
+
+export default function InputGroupDemo() {
+  return (
+    <InputGroup class="w-full max-w-sm">
+      <InputGroupAddon align="inline-start">
+        <Search class="size-4 text-muted-foreground" />
+      </InputGroupAddon>
+      <InputGroupInput placeholder="Search components..." />
+      <InputGroupAddon align="inline-end">
+        <KbdGroup>
+          <Kbd size="sm">⌘</Kbd>
+          <Kbd size="sm">K</Kbd>
+        </KbdGroup>
+      </InputGroupAddon>
+    </InputGroup>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <InputGroup class="w-full max-w-sm">
+      <InputGroupAddon align="inline-start">
+        <Search class="size-4 text-muted-foreground" />
+      </InputGroupAddon>
+      <InputGroupInput placeholder="Search components..." />
+      <InputGroupAddon align="inline-end">
+        <KbdGroup>
+          <Kbd size="sm">⌘</Kbd>
+          <Kbd size="sm">K</Kbd>
+        </KbdGroup>
+      </InputGroupAddon>
+    </InputGroup>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component and subcomponents into your SolidJS application:
+
+```tsx
+import {
+  InputGroup,
+  InputGroupInput,
+  InputGroupAddon,
+} from "@/components/ui/input-group";
+```
+
+## Examples
+
+### With Prefix Icon
+
+Add leading icons using `InputGroupAddon align="inline-start"` to indicate field purpose.
+
+<ComponentViewer
+  name="input-group-prefix"
+  title="With prefix icon"
+  lang="tsx"
+  code={`<InputGroup class="w-full max-w-sm">
+  <InputGroupAddon align="inline-start">
+    <Mail class="size-4 text-muted-foreground" />
+  </InputGroupAddon>
+  <InputGroupInput type="email" placeholder="nikala@pirosmani.ge" />
+</InputGroup>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <InputGroup class="w-full max-w-sm">
+      <InputGroupAddon align="inline-start">
+        <Mail class="size-4 text-muted-foreground" />
+      </InputGroupAddon>
+      <InputGroupInput type="email" placeholder="nikala@pirosmani.ge" />
+    </InputGroup>
+  </div>
+</ComponentViewer>
+
+### URL Domain Input
+
+Combine static monospace prefixes and trailing network icons for website address inputs.
+
+<ComponentViewer
+  name="input-group-url"
+  title="URL domain input"
+  lang="tsx"
+  code={`<InputGroup class="w-full max-w-sm">
+  <InputGroupAddon align="inline-start" class="text-xs font-mono font-medium">https://</InputGroupAddon>
+  <InputGroupInput placeholder="nikala.dev" />
+  <InputGroupAddon align="inline-end">
+    <Globe class="size-4 text-muted-foreground" />
+  </InputGroupAddon>
+</InputGroup>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <InputGroup class="w-full max-w-sm">
+      <InputGroupAddon align="inline-start" class="text-xs font-mono font-medium">https://</InputGroupAddon>
+      <InputGroupInput placeholder="nikala.dev" />
+      <InputGroupAddon align="inline-end">
+        <Globe class="size-4 text-muted-foreground" />
+      </InputGroupAddon>
+    </InputGroup>
+  </div>
+</ComponentViewer>
+
+### With Inline Action Button
+
+Embed interactive action buttons inside `InputGroupAddon align="inline-end"` for promo codes or search submissions.
+
+<ComponentViewer
+  name="input-group-action"
+  title="With inline action button"
+  lang="tsx"
+  code={`<InputGroup class="w-full max-w-sm">
+  <InputGroupInput placeholder="Enter promo code" />
+  <InputGroupAddon align="inline-end">
+    <Button size="sm" class="h-7 px-2.5 text-xs">Apply</Button>
+  </InputGroupAddon>
+</InputGroup>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <InputGroup class="w-full max-w-sm">
+      <InputGroupInput placeholder="Enter promo code" />
+      <InputGroupAddon align="inline-end">
+        <Button size="sm" class="h-7 px-2.5 text-xs">Apply</Button>
+      </InputGroupAddon>
+    </InputGroup>
+  </div>
+</ComponentViewer>
+
+### Copy to Clipboard
+
+Integrate quick clipboard copy buttons for API keys, terminal commands, or share links.
+
+<ComponentViewer
+  name="input-group-copy"
+  title="Copy to clipboard"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import {
+  InputGroup,
+  InputGroupInput,
+  InputGroupAddon,
+} from "@/components/ui/input-group";
+import { Button } from "@/components/ui/button";
+import { Copy, Check } from "lucide-solid";
+
+export default function CopyInputDemo() {
+  const [copied, setCopied] = createSignal(false);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText("bunx @nikala-ui/cli add input-group");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <InputGroup class="w-full max-w-sm font-mono text-xs">
+      <InputGroupInput readOnly={true} value="bunx @nikala-ui/cli add input-group" class="font-mono text-xs" />
+      <InputGroupAddon align="inline-end">
+        <Button size="sm" variant="ghost" class="h-7 px-2 text-xs" onClick={handleCopy}>
+          {copied() ? <Check class="size-3.5 text-emerald-500" /> : <Copy class="size-3.5" />}
+        </Button>
+      </InputGroupAddon>
+    </InputGroup>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    {(() => {
+      const [copied, setCopied] = createSignal(false);
+
+      const handleCopy = () => {
+        if (typeof navigator !== "undefined") {
+          navigator.clipboard.writeText("bunx @nikala-ui/cli add input-group");
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        }
+      };
+
+      return (
+        <InputGroup class="w-full max-w-sm font-mono text-xs">
+          <InputGroupInput readOnly={true} value="bunx @nikala-ui/cli add input-group" class="font-mono text-xs" />
+          <InputGroupAddon align="inline-end">
+            <Button size="sm" variant="ghost" class="h-7 px-2 text-xs" onClick={handleCopy}>
+              {copied() ? <Check class="size-3.5 text-emerald-500" /> : <Copy class="size-3.5" />}
+            </Button>
+          </InputGroupAddon>
+        </InputGroup>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="InputGroup"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for custom container styling, width, and ring outlines.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "InputGroupAddon and InputGroupInput elements.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="InputGroupAddon"
+  items={[
+    {
+      prop: "align",
+      type: '"inline-start" | "inline-end"',
+      default: '"inline-start"',
+      description: "Positions the addon at the start (leading prefix) or end (trailing suffix) of the input.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for custom typography, spacing, or color.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Leading or trailing elements such as icons, text prefixes, badges, or buttons.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="InputGroupInput"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for typography and placeholder overrides.",
+    },
+    {
+      prop: "placeholder",
+      type: "string",
+      default: "-",
+      description: "Placeholder text displayed when the input is empty.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Whether the input element is disabled.",
+    },
+  ]}
+/>

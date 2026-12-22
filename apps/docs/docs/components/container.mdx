@@ -1,0 +1,249 @@
+---
+title: Container
+description: A responsive layout container constraining maximum width with semantic padding tokens.
+addedAt: 2026-09-12
+---
+
+import {
+  Container,
+} from "@/components/ui/container";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Zap, Layers, ShieldCheck } from "lucide-solid";
+
+<ComponentViewer
+  name="container"
+  title="Container"
+  command="bunx @nikala-ui/cli add container"
+  lang="tsx"
+  code={`import { Container } from "@/components/ui/container";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+export default function ContainerHeroDemo() {
+  return (
+    <Container size="2xl" class="py-10 px-4 sm:px-6 lg:px-8 text-center space-y-4 bg-muted/20 border border-border rounded-lg shadow-2xs">
+      <Badge variant="outline" class="text-xs">Nikala Design System</Badge>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+        Fluid Layout Primitives for SolidJS
+      </h1>
+      <p class="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
+        The Container primitive aligns and bounds horizontal viewport widths across mobile, tablet, and widescreen monitors with responsive gutter tokens.
+      </p>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <Button size="sm">Get Started</Button>
+        <Button variant="outline" size="sm">Components</Button>
+      </div>
+    </Container>
+  );
+}`}
+>
+  <div class="w-full py-4">
+    <Container size="2xl" class="py-10 px-4 sm:px-6 lg:px-8 text-center space-y-4 bg-muted/20 border border-border rounded-lg shadow-2xs">
+      <Badge variant="outline" class="text-xs">Nikala Design System</Badge>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+        Fluid Layout Primitives for SolidJS
+      </h1>
+      <p class="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
+        The Container primitive aligns and bounds horizontal viewport widths across mobile, tablet, and widescreen monitors with responsive gutter tokens.
+      </p>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <Button variant="default" size="sm">Get Started</Button>
+        <Button variant="outline" size="sm">Components</Button>
+      </div>
+    </Container>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Container } from "@/components/ui/container";
+```
+
+## Examples
+
+### Size Variants
+
+Constrain layout boundaries using standard screen breakpoints: `sm`, `md`, `lg`, `xl`, or `2xl`.
+
+<ComponentViewer
+  name="container-sizes"
+  title="Size variants"
+  lang="tsx"
+  code={`<div class="space-y-3 w-full">
+  <Container size="sm" class="rounded-lg border border-border bg-card p-3 text-center text-xs font-mono text-muted-foreground shadow-2xs">
+    size="sm" (max-w-screen-sm: 640px)
+  </Container>
+  <Container size="md" class="rounded-lg border border-border bg-card p-3 text-center text-xs font-mono text-muted-foreground shadow-2xs">
+    size="md" (max-w-screen-md: 768px)
+  </Container>
+  <Container size="lg" class="rounded-lg border border-border bg-card p-3 text-center text-xs font-mono text-muted-foreground shadow-2xs">
+    size="lg" (max-w-screen-lg: 1024px)
+  </Container>
+  <Container size="xl" class="rounded-lg border border-border bg-card p-3 text-center text-xs font-mono text-muted-foreground shadow-2xs">
+    size="xl" (max-w-screen-xl: 1280px)
+  </Container>
+  <Container size="2xl" class="rounded-lg border border-border bg-card p-3 text-center text-xs font-mono text-muted-foreground shadow-2xs">
+    size="2xl" (max-w-screen-2xl: 1536px)
+  </Container>
+</div>`}
+>
+  <div class="space-y-3 w-full py-2">
+    <Container size="sm" class="rounded-lg border border-border bg-card p-3 text-center text-xs font-mono text-muted-foreground shadow-2xs">
+      size="sm" (max-w-screen-sm: 640px)
+    </Container>
+    <Container size="md" class="rounded-lg border border-border bg-card p-3 text-center text-xs font-mono text-muted-foreground shadow-2xs">
+      size="md" (max-w-screen-md: 768px)
+    </Container>
+    <Container size="lg" class="rounded-lg border border-border bg-card p-3 text-center text-xs font-mono text-muted-foreground shadow-2xs">
+      size="lg" (max-w-screen-lg: 1024px)
+    </Container>
+    <Container size="xl" class="rounded-lg border border-border bg-card p-3 text-center text-xs font-mono text-muted-foreground shadow-2xs">
+      size="xl" (max-w-screen-xl: 1280px)
+    </Container>
+    <Container size="2xl" class="rounded-lg border border-border bg-card p-3 text-center text-xs font-mono text-muted-foreground shadow-2xs">
+      size="2xl" (max-w-screen-2xl: 1536px)
+    </Container>
+  </div>
+</ComponentViewer>
+
+### Responsive Grid Layout
+
+Wrap multi-column feature or card grids inside an `xl` container for clean marketing sections.
+
+<ComponentViewer
+  name="container-grid"
+  title="Responsive grid layout"
+  lang="tsx"
+  code={`<Container size="xl" class="@container p-0">
+  <div class="grid grid-cols-1 @md:grid-cols-3 gap-4">
+    <Card>
+      <CardHeader class="pb-2">
+        <Zap class="size-5 text-primary mb-1" />
+        <CardTitle class="text-base">Fine-Grained Reactivity</CardTitle>
+        <CardDescription class="text-xs">Zero Virtual DOM overhead with direct reactive signal bindings.</CardDescription>
+      </CardHeader>
+    </Card>
+
+    <Card>
+      <CardHeader class="pb-2">
+        <Layers class="size-5 text-primary mb-1" />
+        <CardTitle class="text-base">Tailwind CSS v4</CardTitle>
+        <CardDescription class="text-xs">Native CSS custom property tokens and zero legacy config files.</CardDescription>
+      </CardHeader>
+    </Card>
+
+    <Card>
+      <CardHeader class="pb-2">
+        <ShieldCheck class="size-5 text-primary mb-1" />
+        <CardTitle class="text-base">SSR Safe Hydration</CardTitle>
+        <CardDescription class="text-xs">Full SolidStart and Vinxi server-rendering hydration safety guards.</CardDescription>
+      </CardHeader>
+    </Card>
+  </div>
+</Container>`}
+>
+  <div class="w-full py-2">
+    <Container size="xl" class="@container p-0">
+      <div class="grid grid-cols-1 @md:grid-cols-3 gap-4">
+        <Card>
+          <CardHeader class="pb-2">
+            <Zap class="size-5 text-primary mb-1" />
+            <CardTitle class="text-base">Fine-Grained Reactivity</CardTitle>
+            <CardDescription class="text-xs">Zero Virtual DOM overhead with direct reactive signal bindings.</CardDescription>
+          </CardHeader>
+        </Card>
+
+        <Card>
+          <CardHeader class="pb-2">
+            <Layers class="size-5 text-primary mb-1" />
+            <CardTitle class="text-base">Tailwind CSS v4</CardTitle>
+            <CardDescription class="text-xs">Native CSS custom property tokens and zero legacy config files.</CardDescription>
+          </CardHeader>
+        </Card>
+
+        <Card>
+          <CardHeader class="pb-2">
+            <ShieldCheck class="size-5 text-primary mb-1" />
+            <CardTitle class="text-base">SSR Safe Hydration</CardTitle>
+            <CardDescription class="text-xs">Full SolidStart and Vinxi server-rendering hydration safety guards.</CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    </Container>
+  </div>
+</ComponentViewer>
+
+### Article & Reading Typography
+
+Use `size="md"` with `as="article"` for accessible documentation guides and blog essays.
+
+<ComponentViewer
+  name="container-article"
+  title="Article reading layout"
+  lang="tsx"
+  code={`<Container as="article" size="md" class="space-y-3 p-4 rounded-lg border border-border bg-card shadow-2xs">
+  <div class="space-y-1.5">
+    <Badge variant="secondary" class="text-[10px]">Architecture</Badge>
+    <h2 class="text-lg font-bold tracking-tight text-foreground">
+      Why Fine-Grained Signals Outperform Virtual DOM
+    </h2>
+    <p class="text-xs text-muted-foreground">September 4, 2026 • 6 min read</p>
+  </div>
+  <p class="text-xs text-muted-foreground leading-relaxed">
+    SolidJS eliminates reconciliation diff algorithms entirely by tracking dependencies directly at the DOM node level. The Container primitive automatically optimizes layout margins for maximum readability.
+  </p>
+</Container>`}
+>
+  <div class="w-full py-2">
+    <Container as="article" size="md" class="space-y-3 p-4 rounded-lg border border-border bg-card shadow-2xs">
+      <div class="space-y-1.5">
+        <Badge variant="secondary" class="text-[10px]">Architecture</Badge>
+        <h2 class="text-lg font-bold tracking-tight text-foreground">
+          Why Fine-Grained Signals Outperform Virtual DOM
+        </h2>
+        <p class="text-xs text-muted-foreground">September 4, 2026 • 6 min read</p>
+      </div>
+      <p class="text-xs text-muted-foreground leading-relaxed">
+        SolidJS eliminates reconciliation diff algorithms entirely by tracking dependencies directly at the DOM node level. The Container primitive automatically optimizes layout margins for maximum readability.
+      </p>
+    </Container>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Container"
+  items={[
+    {
+      prop: "size",
+      type: '"sm" | "md" | "lg" | "xl" | "2xl" | "full"',
+      default: '"2xl"',
+      description: "Maximum horizontal boundary breakpoint (sm: 640px, md: 768px, lg: 1024px, xl: 1280px, 2xl: 1536px, full: 100%).",
+    },
+    {
+      prop: "as",
+      type: "ValidComponent",
+      default: '"div"',
+      description: "Underlying HTML element or Solid component tag (e.g. 'main', 'section', 'article', 'header').",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the container element.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Child elements rendered inside the container wrapper.",
+    },
+  ]}
+/>
+

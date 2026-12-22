@@ -26,6 +26,226 @@ async function getFilesRecursively(dir: string, ext: string): Promise<string[]> 
 
   return files.sort((a, b) => a.localeCompare(b));
 }
+
+function toPascalCase(value: string) {
+  return value
+    .split("-")
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
+}
+
+function toHookIdentifier(value: string) {
+  const [prefix, ...parts] = value.split("-");
+  return `${prefix}${parts.map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("")}`;
+}
+
+/**
+ * Generate documentation boilerplates in apps/docs/docs for components, blocks, and hooks.
+ * Does not overwrite existing authored MDX documentation.
+ */
+async function generateDocsPages(cwd: string, items: RegistryIndex) {
+  const docsAppDir = path.join(cwd, "..", "..", "apps", "docs", "docs");
+  if (!(await fs.pathExists(docsAppDir))) return;
+
+  const docsComponentsDir = path.join(docsAppDir, "components");
+  const docsBlocksDir = path.join(docsAppDir, "blocks");
+  const docsHooksDir = path.join(docsAppDir, "hooks");
+
+  await fs.ensureDir(docsComponentsDir);
+  await fs.ensureDir(docsBlocksDir);
+  await fs.ensureDir(docsHooksDir);
+
+  const addedAt = new Date().toISOString().slice(0, 10);
+  let createdComponents = 0;
+  let createdBlocks = 0;
+  let createdHooks = 0;
+
+  // 1. Components
+  const uiItems = items.filter((item) => item.type === "registry:ui");
+  for (const item of uiItems) {
+    const outputPath = path.join(docsComponentsDir, `${item.name}.mdx`);
+    if (await fs.pathExists(outputPath)) continue;
+
+    let componentImports = [toPascalCase(item.name)];
+    let componentImportFile = item.name;
+    let previewCode = `<${componentImports[0]}>${item.title}</${componentImports[0]}>`;
+    let previewJsx = `<${componentImports[0]}>${item.title}</${componentImports[0]}>`;
+
+    if (item.name === "theme-manager") {
+      componentImports = ["ThemeToggle"];
+      componentImportFile = "theme-toggle";
+      previewCode = `<ThemeToggle />`;
+      previewJsx = `<ThemeToggle />`;
+    } else if (item.name === "resizable") {
+      componentImports = ["ResizableGroup", "ResizablePanel", "ResizableHandle"];
+      componentImportFile = "resizable";
+      previewCode = `<ResizableGroup orientation="horizontal" class="h-40 max-w-md rounded-lg border border-border">
+  <ResizablePanel id="panel-1" initialSize={30} class="flex items-center justify-center p-4 bg-muted/20 text-sm">
+    Sidebar
+  </ResizablePanel>
+  <ResizableHandle handleIndex={0} withHandle />
+  <ResizablePanel id="panel-2" initialSize={70} class="flex items-center justify-center p-4 bg-muted/40 text-sm">
+    Content
+  </ResizablePanel>
+</ResizableGroup>`;
+      previewJsx = `<ResizableGroup orientation="horizontal" class="h-40 w-full max-w-md rounded-lg border border-border">
+  <ResizablePanel id="panel-1" initialSize={30} class="flex items-center justify-center p-4 bg-muted/20 text-sm">
+    Sidebar
+  </ResizablePanel>
+  <ResizableHandle handleIndex={0} withHandle />
+  <ResizablePanel id="panel-2" initialSize={70} class="flex items-center justify-center p-4 bg-muted/40 text-sm">
+    Content
+  </ResizablePanel>
+</ResizableGroup>`;
+    }
+
+    const content = `---
+title: ${item.title}
+description: ${item.description}
+addedAt: ${addedAt}
+---
+
+import {
+  ${componentImports.join(",\n  ")},
+} from "@/components/ui/${componentImportFile}";
+
+<ComponentViewer
+  name="${item.name}"
+  title="${item.title}"
+  command="bunx @nikala-ui/cli add ${item.name}"
+  lang="tsx"
+  code={\`${previewCode}\`}
+>
+  ${previewJsx}
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+\`\`\`tsx
+import {
+  ${componentImports.join(",\n  ")},
+} from "@/components/ui/${componentImportFile}";
+\`\`\`
+
+## Examples
+
+### Basic
+
+<ComponentViewer
+  name="${item.name}-example"
+  title="${item.title} example"
+  command="bunx @nikala-ui/cli add ${item.name}"
+  lang="tsx"
+  code={\`// TODO: Add a ${item.title} example\`}
+>
+  <div class="flex min-h-32 w-full items-center justify-center rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
+    Add ${item.title} preview
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="${componentImports[0]}"
+  items={[]}
+/>
+`;
+
+    await fs.writeFile(outputPath, content);
+    createdComponents += 1;
+    console.log(pc.green(`  ✓ Generated apps/docs/docs/components/${item.name}.mdx`));
+  }
+
+  // 2. Blocks
+  const blockItems = items.filter((item) => item.type === "registry:block");
+  for (const item of blockItems) {
+    const outputPath = path.join(docsBlocksDir, `${item.name}.mdx`);
+    if (await fs.pathExists(outputPath)) continue;
+
+    const blockComponentName = toPascalCase(item.name);
+    const content = `---
+title: ${item.title}
+description: ${item.description}
+addedAt: ${addedAt}
+---
+
+<ComponentViewer
+  name="${item.name}"
+  title="${item.title}"
+  command="bunx @nikala-ui/cli add ${item.name}"
+  lang="tsx"
+  code={\`// ${item.title} block layout\`}
+>
+  <div class="flex min-h-32 w-full items-center justify-center rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
+    Add ${item.title} preview
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Add the block into your project via the CLI:
+
+\`\`\`bash
+bunx @nikala-ui/cli add ${item.name}
+\`\`\`
+`;
+
+    await fs.writeFile(outputPath, content);
+    createdBlocks += 1;
+    console.log(pc.green(`  ✓ Generated apps/docs/docs/blocks/${item.name}.mdx`));
+  }
+
+  // 3. Hooks
+  const hookItems = items.filter((item) => item.type === "registry:hook");
+  for (const item of hookItems) {
+    const outputPath = path.join(docsHooksDir, `${item.name}.mdx`);
+    if (await fs.pathExists(outputPath)) continue;
+
+    const hookIdentifier = toHookIdentifier(item.name);
+    const content = `---
+title: ${item.title}
+description: ${item.description}
+addedAt: ${addedAt}
+---
+
+## Usage
+
+Import the hook into your SolidJS application:
+
+\`\`\`tsx
+import { ${hookIdentifier} } from "@/hooks/${item.name}";
+\`\`\`
+
+## Example
+
+Add the primary interactive example for ${item.title} here.
+
+\`\`\`tsx
+// TODO: Add a ${item.title} example
+\`\`\`
+
+## API Reference
+
+<ApiTable title="${item.title}" items={[]} />
+`;
+
+    await fs.writeFile(outputPath, content);
+    createdHooks += 1;
+    console.log(pc.green(`  ✓ Generated apps/docs/docs/hooks/${item.name}.mdx`));
+  }
+
+  if (createdComponents > 0 || createdBlocks > 0 || createdHooks > 0) {
+    console.log(
+      pc.cyan(
+        `  ✓ Generated docs boilerplates in apps/docs/docs: ${createdComponents} components, ${createdBlocks} blocks, ${createdHooks} hooks`
+      )
+    );
+  }
+}
+
 /**
  * Main build process to transform TSX component and block files into JSON registry manifests.
  */
@@ -308,6 +528,28 @@ async function buildRegistry() {
     await fs.copy(hooksSourceDir, webHooksDir, { overwrite: true });
     console.log(pc.green("  ✓ Synced hooks to apps/web/src/hooks"));
   }
+
+  // 7. Automatically sync UI components, blocks, and hooks to apps/docs if it exists
+  const docsComponentsSrc = path.join(cwd, "..", "..", "apps", "docs", "src", "components", "ui");
+  if (await fs.pathExists(docsComponentsSrc) && await fs.pathExists(sourceDir)) {
+    await fs.copy(sourceDir, docsComponentsSrc, { overwrite: true });
+    console.log(pc.green("  ✓ Synced UI components to apps/docs/src/components/ui"));
+  }
+
+  const docsBlocksSrc = path.join(cwd, "..", "..", "apps", "docs", "src", "components", "blocks");
+  if (await fs.pathExists(docsBlocksSrc) && await fs.pathExists(blocksSourceDir)) {
+    await fs.copy(blocksSourceDir, docsBlocksSrc, { overwrite: true });
+    console.log(pc.green("  ✓ Synced blocks to apps/docs/src/components/blocks"));
+  }
+
+  const docsHooksSrc = path.join(cwd, "..", "..", "apps", "docs", "src", "hooks");
+  if (await fs.pathExists(docsHooksSrc) && await fs.pathExists(hooksSourceDir)) {
+    await fs.copy(hooksSourceDir, docsHooksSrc, { overwrite: true });
+    console.log(pc.green("  ✓ Synced hooks to apps/docs/src/hooks"));
+  }
+
+  // 8. Generate missing docs pages in apps/docs/docs on request, without overwriting authored docs
+  if (process.argv.includes("--docs")) await generateDocsPages(cwd, indexList);
 
   console.log(pc.cyan("\n✅ Registry build complete!"));
 }

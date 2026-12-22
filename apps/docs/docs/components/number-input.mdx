@@ -1,0 +1,199 @@
+---
+title: Number Input
+description: A numeric stepper input control supporting negative values, continuous long-press auto-repeat, min/max boundaries, and custom step intervals.
+addedAt: 2026-09-05
+---
+
+import { NumberInput } from "@/components/ui/number-input";
+import { Label } from "@/components/ui/label";
+
+<ComponentViewer
+  name="number-input"
+  title="Number Input"
+  command="bunx @nikala-ui/cli add number-input"
+  lang="tsx"
+  code={`<div class="flex flex-col space-y-2">
+  <Label for="quantity">Quantity</Label>
+  <NumberInput id="quantity" defaultValue={10} minValue={0} maxValue={100} />
+</div>`}
+>
+  <div class="flex items-center justify-center p-6">
+    <div class="flex flex-col space-y-2">
+      <Label for="quantity">Quantity</Label>
+      <NumberInput id="quantity" defaultValue={10} minValue={0} maxValue={100} />
+    </div>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { NumberInput } from "@/components/ui/number-input";
+import { Label } from "@/components/ui/label";
+```
+
+## Examples
+
+### Negative Values Support
+
+Pass `allowNegative` to allow negative values down to `minValue` (or `-Infinity`). Continuous long-press on increment or decrement triggers will smoothly auto-repeat via `@nikala-ui/hooks`'s `createLongPress` primitive.
+
+<ComponentViewer
+  name="number-input-negative"
+  title="Negative Values Support"
+  lang="tsx"
+  code={`<div class="flex flex-col space-y-2">
+  <Label for="negative-demo">Temperature Adjustment (°C)</Label>
+  <NumberInput
+    id="negative-demo"
+    defaultValue={-5}
+    allowNegative
+    minValue={-50}
+    maxValue={50}
+  />
+</div>`}
+>
+  <div class="flex items-center justify-center p-6">
+    <div class="flex flex-col space-y-2">
+      <Label for="negative-demo">Temperature Adjustment (°C)</Label>
+      <NumberInput
+        id="negative-demo"
+        defaultValue={-5}
+        allowNegative
+        minValue={-50}
+        maxValue={50}
+      />
+    </div>
+  </div>
+</ComponentViewer>
+
+### Custom Step Interval
+
+Pass `step={5}` to increment or decrement in steps of 5.
+
+<ComponentViewer
+  name="number-input-step"
+  title="Custom Step (Interval of 5)"
+  lang="tsx"
+  code={`<div class="flex flex-col space-y-2">
+  <Label for="step-demo">Custom Step</Label>
+  <NumberInput
+    id="step-demo"
+    defaultValue={50}
+    step={5}
+    minValue={0}
+    maxValue={100}
+  />
+</div>`}
+>
+  <div class="flex items-center justify-center p-6">
+    <div class="flex flex-col space-y-2">
+      <Label for="step-demo">Custom Step</Label>
+      <NumberInput
+        id="step-demo"
+        defaultValue={50}
+        step={5}
+        minValue={0}
+        maxValue={100}
+      />
+    </div>
+  </div>
+</ComponentViewer>
+
+### Disabled State
+
+Pass `disabled` to prevent user interactions.
+
+<ComponentViewer
+  name="number-input-disabled"
+  title="Disabled State"
+  lang="tsx"
+  code={`<div class="flex flex-col space-y-2">
+  <Label for="disabled-demo">Disabled</Label>
+  <NumberInput id="disabled-demo" defaultValue={15} disabled />
+</div>`}
+>
+  <div class="flex items-center justify-center p-6">
+    <div class="flex flex-col space-y-2">
+      <Label for="disabled-demo">Disabled</Label>
+      <NumberInput id="disabled-demo" defaultValue={15} disabled />
+    </div>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="NumberInput Props"
+  items={[
+    {
+      prop: "value",
+      type: "number",
+      default: "-",
+      description: "Controlled numeric value.",
+    },
+    {
+      prop: "defaultValue",
+      type: "number",
+      default: "0",
+      description: "Uncontrolled default initial numeric value.",
+    },
+    {
+      prop: "onValueChange",
+      type: "(value: number) => void",
+      default: "-",
+      description: "Callback fired whenever the numeric value changes.",
+    },
+    {
+      prop: "minValue",
+      type: "number",
+      default: "0 (or -Infinity if allowNegative)",
+      description: "Minimum allowable numeric value boundary.",
+    },
+    {
+      prop: "maxValue",
+      type: "number",
+      default: "Infinity",
+      description: "Maximum allowable numeric value boundary.",
+    },
+    {
+      prop: "step",
+      type: "number",
+      default: "1",
+      description: "Step amount for increment and decrement triggers.",
+    },
+    {
+      prop: "allowNegative",
+      type: "boolean",
+      default: "false",
+      description: "Allows negative numbers below zero down to minValue.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables user interaction and dims the control.",
+    },
+    {
+      prop: "readOnly",
+      type: "boolean",
+      default: "false",
+      description: "Prevents editing while keeping the value selectable and focusable.",
+    },
+    {
+      prop: "id",
+      type: "string",
+      default: "-",
+      description: "HTML id attribute for connecting with an external Label.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the root container.",
+    },
+  ]}
+/>
+

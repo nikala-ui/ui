@@ -1,0 +1,444 @@
+---
+title: Popover
+description: Displays rich content in a portal layer triggered by a button, built on Kobalte primitives.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverTitle,
+  PopoverDescription,
+  PopoverCloseButton,
+  PopoverArrow,
+} from "@/components/ui/popover";
+
+export const LiveControlledPopover = () => {
+  const [open, setOpen] = createSignal(false);
+
+  return (
+    <div class="flex items-center justify-center p-6 w-full">
+      <Popover open={open()} onOpenChange={setOpen}>
+        <PopoverTrigger as={Button} variant="outline">
+          {open() ? "Close Controlled Popover" : "Open Controlled Popover"}
+        </PopoverTrigger>
+        <PopoverContent class="w-72">
+          <PopoverArrow />
+          <PopoverCloseButton />
+          <div class="space-y-2">
+            <PopoverTitle>Controlled State</PopoverTitle>
+            <PopoverDescription>
+              This popover's visibility is managed by a SolidJS reactive signal.
+            </PopoverDescription>
+          </div>
+          <Button
+            size="sm"
+            class="mt-3 w-full"
+            onClick={() => setOpen(false)}
+          >
+            Dismiss
+          </Button>
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+};
+
+<ComponentViewer
+  name="popover"
+  title="Popover"
+  command="bunx @nikala-ui/cli add popover"
+  lang="tsx"
+  code={`<Popover placement="bottom">
+  <PopoverTrigger as={Button} variant="outline">
+    Open Popover
+  </PopoverTrigger>
+  <PopoverContent class="w-80">
+    <PopoverArrow />
+    <PopoverCloseButton />
+    <div class="grid gap-4">
+      <div class="space-y-2">
+        <PopoverTitle>Dimensions</PopoverTitle>
+        <PopoverDescription>
+          Set the width and max-height for the layer.
+        </PopoverDescription>
+      </div>
+      <div class="grid gap-2">
+        <div class="grid grid-cols-3 items-center gap-4">
+          <Label for="popover-width">Width</Label>
+          <Input id="popover-width" value="100%" class="col-span-2 h-8" />
+        </div>
+        <div class="grid grid-cols-3 items-center gap-4">
+          <Label for="popover-height">Height</Label>
+          <Input id="popover-height" value="25px" class="col-span-2 h-8" />
+        </div>
+      </div>
+    </div>
+  </PopoverContent>
+</Popover>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <Popover placement="bottom">
+      <PopoverTrigger as={Button} variant="outline">
+        Open Popover
+      </PopoverTrigger>
+      <PopoverContent class="w-80">
+        <PopoverArrow />
+        <PopoverCloseButton />
+        <div class="grid gap-4">
+          <div class="space-y-2">
+            <PopoverTitle>Dimensions</PopoverTitle>
+            <PopoverDescription>
+              Set the width and max-height for the layer.
+            </PopoverDescription>
+          </div>
+          <div class="grid gap-2">
+            <div class="grid grid-cols-3 items-center gap-4">
+              <Label for="popover-width">Width</Label>
+              <Input id="popover-width" value="100%" class="col-span-2 h-8" />
+            </div>
+            <div class="grid grid-cols-3 items-center gap-4">
+              <Label for="popover-height">Height</Label>
+              <Input id="popover-height" value="25px" class="col-span-2 h-8" />
+            </div>
+          </div>
+        </div>
+      </PopoverContent>
+    </Popover>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverTitle,
+  PopoverDescription,
+  PopoverCloseButton,
+  PopoverArrow,
+} from "@/components/ui/popover";
+```
+
+## Examples
+
+### Placements
+
+Configure popover positioning using the `placement` prop (`"top"`, `"right"`, `"bottom"`, `"left"`).
+
+<ComponentViewer
+  name="popover-placements"
+  title="Placements"
+  lang="tsx"
+  code={`<div class="flex flex-wrap items-center justify-center gap-4">
+  <Popover placement="top">
+    <PopoverTrigger as={Button} variant="outline">Top</PopoverTrigger>
+    <PopoverContent class="w-48">
+      <PopoverArrow />
+      <p class="text-sm">Top Placement</p>
+    </PopoverContent>
+  </Popover>
+
+  <Popover placement="right">
+    <PopoverTrigger as={Button} variant="outline">Right</PopoverTrigger>
+    <PopoverContent class="w-48">
+      <PopoverArrow />
+      <p class="text-sm">Right Placement</p>
+    </PopoverContent>
+  </Popover>
+
+  <Popover placement="bottom">
+    <PopoverTrigger as={Button} variant="outline">Bottom</PopoverTrigger>
+    <PopoverContent class="w-48">
+      <PopoverArrow />
+      <p class="text-sm">Bottom Placement</p>
+    </PopoverContent>
+  </Popover>
+
+  <Popover placement="left">
+    <PopoverTrigger as={Button} variant="outline">Left</PopoverTrigger>
+    <PopoverContent class="w-48">
+      <PopoverArrow />
+      <p class="text-sm">Left Placement</p>
+    </PopoverContent>
+  </Popover>
+</div>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="flex flex-wrap items-center justify-center gap-4">
+      <Popover placement="top">
+        <PopoverTrigger as={Button} variant="outline">Top</PopoverTrigger>
+        <PopoverContent class="w-48">
+          <PopoverArrow />
+          <p class="text-sm">Top Placement</p>
+        </PopoverContent>
+      </Popover>
+
+      <Popover placement="right">
+        <PopoverTrigger as={Button} variant="outline">Right</PopoverTrigger>
+        <PopoverContent class="w-48">
+          <PopoverArrow />
+          <p class="text-sm">Right Placement</p>
+        </PopoverContent>
+      </Popover>
+
+      <Popover placement="bottom">
+        <PopoverTrigger as={Button} variant="outline">Bottom</PopoverTrigger>
+        <PopoverContent class="w-48">
+          <PopoverArrow />
+          <p class="text-sm">Bottom Placement</p>
+        </PopoverContent>
+      </Popover>
+
+      <Popover placement="left">
+        <PopoverTrigger as={Button} variant="outline">Left</PopoverTrigger>
+        <PopoverContent class="w-48">
+          <PopoverArrow />
+          <p class="text-sm">Left Placement</p>
+        </PopoverContent>
+      </Popover>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Profile Card & Actions
+
+Construct rich contextual floating cards with avatars, metadata badges, and action buttons.
+
+<ComponentViewer
+  name="popover-profile"
+  title="Profile Card & Actions"
+  lang="tsx"
+  code={`<Popover placement="bottom-start">
+  <PopoverTrigger as={Button} variant="outline">
+    View Profile
+  </PopoverTrigger>
+  <PopoverContent class="w-80">
+    <PopoverArrow />
+    <PopoverCloseButton />
+    <div class="flex flex-col gap-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-sm">
+          NP
+        </div>
+        <div class="space-y-0.5">
+          <PopoverTitle>Niko Pirosmani</PopoverTitle>
+          <PopoverDescription>niko@nikala.dev</PopoverDescription>
+        </div>
+      </div>
+      <div class="rounded-md border border-border p-2.5 text-xs text-muted-foreground bg-muted/30">
+        Active Pro subscription • 14 days remaining
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <Button size="sm" variant="outline">Settings</Button>
+        <Button size="sm">Manage</Button>
+      </div>
+    </div>
+  </PopoverContent>
+</Popover>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <Popover placement="bottom-start">
+      <PopoverTrigger as={Button} variant="outline">
+        View Profile
+      </PopoverTrigger>
+      <PopoverContent class="w-80">
+        <PopoverArrow />
+        <PopoverCloseButton />
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-sm">
+              NP
+            </div>
+            <div class="space-y-0.5">
+              <PopoverTitle>Niko Pirosmani</PopoverTitle>
+              <PopoverDescription>niko@nikala.dev</PopoverDescription>
+            </div>
+          </div>
+          <div class="rounded-md border border-border p-2.5 text-xs text-muted-foreground bg-muted/30">
+            Active Pro subscription • 14 days remaining
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <Button size="sm" variant="outline">Settings</Button>
+            <Button size="sm">Manage</Button>
+          </div>
+        </div>
+      </PopoverContent>
+    </Popover>
+  </div>
+</ComponentViewer>
+
+### Controlled State
+
+Manage the popover's visibility programmatically using the `open` and `onOpenChange` props with a SolidJS reactive signal.
+
+<ComponentViewer
+  name="popover-controlled"
+  title="Controlled State"
+  lang="tsx"
+  code={`const [open, setOpen] = createSignal(false);
+
+return (
+  <Popover open={open()} onOpenChange={setOpen}>
+    <PopoverTrigger as={Button} variant="outline">
+      {open() ? "Close Controlled Popover" : "Open Controlled Popover"}
+    </PopoverTrigger>
+    <PopoverContent class="w-72">
+      <PopoverArrow />
+      <PopoverCloseButton />
+      <div class="space-y-2">
+        <PopoverTitle>Controlled State</PopoverTitle>
+        <PopoverDescription>
+          This popover's visibility is managed by a SolidJS reactive signal.
+        </PopoverDescription>
+      </div>
+      <Button
+        size="sm"
+        class="mt-3 w-full"
+        onClick={() => setOpen(false)}
+      >
+        Dismiss
+      </Button>
+    </PopoverContent>
+  </Popover>
+);`}
+>
+  <LiveControlledPopover />
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Popover Props"
+  items={[
+    {
+      prop: "open",
+      type: "boolean",
+      default: "-",
+      description: "Controlled open state of the popover.",
+    },
+    {
+      prop: "defaultOpen",
+      type: "boolean",
+      default: "false",
+      description: "Default open state when uncontrolled.",
+    },
+    {
+      prop: "onOpenChange",
+      type: "(open: boolean) => void",
+      default: "-",
+      description: "Callback invoked when the open state changes.",
+    },
+    {
+      prop: "placement",
+      type: '"top" | "bottom" | "left" | "right" | "top-start" | "top-end" | "bottom-start" | "bottom-end"',
+      default: '"bottom"',
+      description: "Preferred floating placement side of the popover relative to the trigger.",
+    },
+    {
+      prop: "gutter",
+      type: "number",
+      default: "0",
+      description: "Distance in pixels between the trigger and the popover content.",
+    },
+    {
+      prop: "modal",
+      type: "boolean",
+      default: "false",
+      description: "Whether focus should be trapped inside the popover and outside interactions blocked.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="PopoverTrigger Props"
+  items={[
+    {
+      prop: "as",
+      type: "Component",
+      default: '"button"',
+      description: "Polymorphic component to render as the trigger (e.g. Button).",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables trigger interactions.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="PopoverContent Props"
+  items={[
+    {
+      prop: "onInteractOutside",
+      type: "(event: CustomEvent) => void",
+      default: "-",
+      description: "Callback invoked when user clicks or interacts outside the popover content.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for styling the floating popover container.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="PopoverCloseButton Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the close button icon button.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "<X />",
+      description: "Optional custom close icon or children.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="PopoverArrow Props"
+  items={[
+    {
+      prop: "size",
+      type: "number",
+      default: "8",
+      description: "The width and height of the arrow SVG in pixels.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the arrow element.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="PopoverTitle & PopoverDescription Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the title and description typography.",
+    },
+  ]}
+/>

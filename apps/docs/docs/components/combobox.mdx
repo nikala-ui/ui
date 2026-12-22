@@ -1,0 +1,661 @@
+---
+title: Combobox
+description: Searchable autocomplete dropdown with single/multi-selection tags, avatars, group headers, and customizable clear controls.
+addedAt: 2026-09-12
+---
+
+import { createSignal, For } from "solid-js";
+import {
+  Combobox,
+  ComboboxControl,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxItem,
+  ComboboxGroup,
+  ComboboxToken,
+  ComboboxEmpty,
+} from "@/components/ui/combobox";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+
+export const COUNTRIES = [
+  { value: "ge", label: "Georgia", flag: "🇬🇪", region: "Europe" },
+  { value: "us", label: "United States", flag: "🇺🇸", region: "Americas" },
+  { value: "uk", label: "United Kingdom", flag: "🇬🇧", region: "Europe" },
+  { value: "de", label: "Germany", flag: "🇩🇪", region: "Europe" },
+  { value: "fr", label: "France", flag: "🇫🇷", region: "Europe" },
+  { value: "jp", label: "Japan", flag: "🇯🇵", region: "Asia" },
+  { value: "ca", label: "Canada", flag: "🇨🇦", region: "Americas" },
+];
+
+export const USERS = [
+  { value: "niko", name: "Niko Pirosmani", email: "niko@pirosmani.ge", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80", initials: "NP" },
+  { value: "lasha", name: "Giorgi Magradze", email: "giorgi@magradze.dev", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80", initials: "LM" },
+  { value: "alex", name: "Alex Rivers", email: "alex@nikala.dev", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80", initials: "AR" },
+];
+
+export const GROUPS = [
+  {
+    region: "Europe",
+    countries: [
+      { value: "ge", label: "Georgia", flag: "🇬🇪", region: "Europe" },
+      { value: "uk", label: "United Kingdom", flag: "🇬🇧", region: "Europe" },
+      { value: "de", label: "Germany", flag: "🇩🇪", region: "Europe" },
+      { value: "fr", label: "France", flag: "🇫🇷", region: "Europe" },
+    ],
+  },
+  {
+    region: "Americas",
+    countries: [
+      { value: "us", label: "United States", flag: "🇺🇸", region: "Americas" },
+      { value: "ca", label: "Canada", flag: "🇨🇦", region: "Americas" },
+    ],
+  },
+];
+
+<ComponentViewer
+  name="combobox"
+  title="Combobox"
+  command="bunx @nikala-ui/cli add combobox"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import {
+  Combobox,
+  ComboboxControl,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxItem,
+} from "@/components/ui/combobox";
+
+const COUNTRIES = [
+  { value: "ge", label: "Georgia", flag: "🇬🇪" },
+  { value: "us", label: "United States", flag: "🇺🇸" },
+  { value: "uk", label: "United Kingdom", flag: "🇬🇧" },
+  { value: "de", label: "Germany", flag: "🇩🇪" },
+];
+
+export default function ComboboxHeroDemo() {
+  const [value, setValue] = createSignal(COUNTRIES[0]);
+
+  return (
+    <Combobox
+      options={COUNTRIES}
+      optionValue="value"
+      optionTextValue="label"
+      optionLabel="label"
+      value={value()}
+      onChange={setValue}
+      placeholder="Search country..."
+      itemComponent={(props) => (
+        <ComboboxItem item={props.item}>
+          <span class="text-base mr-1.5">{props.item.rawValue.flag}</span>
+          <span>{props.item.textValue}</span>
+        </ComboboxItem>
+      )}
+    >
+      <ComboboxControl clearable onClear={() => setValue(null)}>
+        <ComboboxInput />
+      </ComboboxControl>
+      <ComboboxContent />
+    </Combobox>
+  );
+}`}
+>
+  <div class="flex w-full justify-center p-4">
+    {(() => {
+      const [singleValue, setSingleValue] = createSignal(COUNTRIES[0]);
+      return (
+        <div class="w-full max-w-sm">
+          <Combobox
+            options={COUNTRIES}
+            optionValue="value"
+            optionTextValue="label"
+            optionLabel="label"
+            value={singleValue()}
+            onChange={setSingleValue}
+            placeholder="Search country..."
+            itemComponent={(props) => (
+              <ComboboxItem item={props.item}>
+                <span class="text-base mr-1.5">{props.item.rawValue.flag}</span>
+                <span>{props.item.textValue}</span>
+              </ComboboxItem>
+            )}
+          >
+            <ComboboxControl clearable onClear={() => setSingleValue(null)}>
+              <ComboboxInput />
+            </ComboboxControl>
+            <ComboboxContent />
+          </Combobox>
+        </div>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  Combobox,
+  ComboboxControl,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxItem,
+  ComboboxGroup,
+  ComboboxToken,
+  ComboboxEmpty,
+} from "@/components/ui/combobox";
+```
+
+## Examples
+
+### Open on Focus / Click
+
+Set `triggerMode="focus"` or `triggerMode="both"` to automatically open the dropdown options as soon as the input is clicked or focused.
+
+<ComponentViewer
+  name="combobox-trigger-focus"
+  title="Open on focus or click"
+  lang="tsx"
+  code={`<Combobox
+  triggerMode="focus"
+  options={COUNTRIES}
+  optionValue="value"
+  optionTextValue="label"
+  optionLabel="label"
+  placeholder="Click or focus to open options..."
+  itemComponent={(props) => (
+    <ComboboxItem item={props.item}>
+      <span class="text-base mr-1.5">{props.item.rawValue.flag}</span>
+      <span>{props.item.textValue}</span>
+    </ComboboxItem>
+  )}
+>
+  <ComboboxControl clearable>
+    <ComboboxInput />
+  </ComboboxControl>
+  <ComboboxContent />
+</Combobox>`}
+>
+  <div class="flex w-full justify-center p-4">
+    <div class="w-full max-w-sm">
+      <Combobox
+        triggerMode="focus"
+        options={COUNTRIES}
+        optionValue="value"
+        optionTextValue="label"
+        optionLabel="label"
+        placeholder="Click or focus to open options..."
+        itemComponent={(props) => (
+          <ComboboxItem item={props.item}>
+            <span class="text-base mr-1.5">{props.item.rawValue.flag}</span>
+            <span>{props.item.textValue}</span>
+          </ComboboxItem>
+        )}
+      >
+        <ComboboxControl clearable>
+          <ComboboxInput />
+        </ComboboxControl>
+        <ComboboxContent />
+      </Combobox>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Multi-Select with Tags
+
+Multiple item selection with removable tag pills embedded inside the input container.
+
+<ComponentViewer
+  name="combobox-multi-select"
+  title="Multi-select with tags"
+  lang="tsx"
+  code={`import { createSignal, For } from "solid-js";
+import {
+  Combobox,
+  ComboboxControl,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxItem,
+  ComboboxToken,
+} from "@/components/ui/combobox";
+
+export default function MultiSelectDemo() {
+  const [multiValue, setMultiValue] = createSignal([COUNTRIES[0], COUNTRIES[1]]);
+
+  return (
+    <Combobox
+      multiple
+      options={COUNTRIES}
+      optionValue="value"
+      optionTextValue="label"
+      optionLabel="label"
+      value={multiValue()}
+      onChange={setMultiValue}
+      placeholder="Select countries..."
+      itemComponent={(props) => (
+        <ComboboxItem item={props.item}>
+          <span class="text-base mr-1.5">{props.item.rawValue.flag}</span>
+          <span>{props.item.textValue}</span>
+        </ComboboxItem>
+      )}
+    >
+      <ComboboxControl clearable onClear={() => setMultiValue([])}>
+        <For each={multiValue()}>
+          {(item) => (
+            <ComboboxToken
+              item={item}
+              onRemove={() =>
+                setMultiValue(multiValue().filter((v) => v.value !== item.value))
+              }
+            >
+              <span class="mr-1">{item.flag}</span> {item.label}
+            </ComboboxToken>
+          )}
+        </For>
+        <ComboboxInput />
+      </ComboboxControl>
+      <ComboboxContent />
+    </Combobox>
+  );
+}`}
+>
+  <div class="flex w-full justify-center p-4">
+    {(() => {
+      const [multiValue, setMultiValue] = createSignal([COUNTRIES[0], COUNTRIES[1]]);
+      return (
+        <div class="w-full max-w-md">
+          <Combobox
+            multiple
+            options={COUNTRIES}
+            optionValue="value"
+            optionTextValue="label"
+            optionLabel="label"
+            value={multiValue()}
+            onChange={setMultiValue}
+            placeholder="Select countries..."
+            itemComponent={(props) => (
+              <ComboboxItem item={props.item}>
+                <span class="text-base mr-1.5">{props.item.rawValue.flag}</span>
+                <span>{props.item.textValue}</span>
+              </ComboboxItem>
+            )}
+          >
+            <ComboboxControl clearable onClear={() => setMultiValue([])}>
+              <For each={multiValue()}>
+                {(item) => (
+                  <ComboboxToken
+                    item={item}
+                    onRemove={() =>
+                      setMultiValue(multiValue().filter((v) => v.value !== item.value))
+                    }
+                  >
+                    <span class="mr-1">{item.flag}</span> {item.label}
+                  </ComboboxToken>
+                )}
+              </For>
+              <ComboboxInput />
+            </ComboboxControl>
+            <ComboboxContent />
+          </Combobox>
+        </div>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+### Custom Items with Avatars
+
+Combobox option templates configured with user avatar images, names, and email subtext.
+
+<ComponentViewer
+  name="combobox-avatars"
+  title="Custom items and avatars"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import {
+  Combobox,
+  ComboboxControl,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxItem,
+} from "@/components/ui/combobox";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+
+export default function UserSelectDemo() {
+  const [userValue, setUserValue] = createSignal(USERS[0]);
+
+  return (
+    <Combobox
+      options={USERS}
+      optionValue="value"
+      optionTextValue="name"
+      optionLabel="name"
+      value={userValue()}
+      onChange={setUserValue}
+      placeholder="Search team member..."
+      itemComponent={(props) => (
+        <ComboboxItem item={props.item}>
+          <Avatar class="h-6 w-6 shrink-0 mr-1">
+            <AvatarImage src={props.item.rawValue.avatar} alt={props.item.rawValue.name} />
+            <AvatarFallback>{props.item.rawValue.initials}</AvatarFallback>
+          </Avatar>
+          <div class="flex flex-col min-w-0">
+            <span class="font-medium text-xs text-foreground truncate">{props.item.rawValue.name}</span>
+            <span class="text-[10px] text-muted-foreground truncate">{props.item.rawValue.email}</span>
+          </div>
+        </ComboboxItem>
+      )}
+    >
+      <ComboboxControl clearable onClear={() => setUserValue(null)}>
+        <ComboboxInput />
+      </ComboboxControl>
+      <ComboboxContent />
+    </Combobox>
+  );
+}`}
+>
+  <div class="flex w-full justify-center p-4">
+    {(() => {
+      const [userValue, setUserValue] = createSignal(USERS[0]);
+      return (
+        <div class="w-full max-w-sm">
+          <Combobox
+            options={USERS}
+            optionValue="value"
+            optionTextValue="name"
+            optionLabel="name"
+            value={userValue()}
+            onChange={setUserValue}
+            placeholder="Search team member..."
+            itemComponent={(props) => (
+              <ComboboxItem item={props.item}>
+                <Avatar class="h-6 w-6 shrink-0 mr-1">
+                  <AvatarImage src={props.item.rawValue.avatar} alt={props.item.rawValue.name} />
+                  <AvatarFallback>{props.item.rawValue.initials}</AvatarFallback>
+                </Avatar>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-medium text-xs text-foreground truncate">{props.item.rawValue.name}</span>
+                  <span class="text-[10px] text-muted-foreground truncate">{props.item.rawValue.email}</span>
+                </div>
+              </ComboboxItem>
+            )}
+          >
+            <ComboboxControl clearable onClear={() => setUserValue(null)}>
+              <ComboboxInput />
+            </ComboboxControl>
+            <ComboboxContent />
+          </Combobox>
+        </div>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+### Grouped Options
+
+Organize options into categorized groups with section headers.
+
+<ComponentViewer
+  name="combobox-groups"
+  title="Grouped options"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import {
+  Combobox,
+  ComboboxControl,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxItem,
+  ComboboxGroup,
+} from "@/components/ui/combobox";
+
+export default function GroupedDemo() {
+  const [groupedValue, setGroupedValue] = createSignal(COUNTRIES[0]);
+
+  return (
+    <Combobox
+      options={GROUPS}
+      optionValue="value"
+      optionTextValue="label"
+      optionLabel="label"
+      optionGroupChildren="countries"
+      value={groupedValue()}
+      onChange={setGroupedValue}
+      placeholder="Select grouped country..."
+      itemComponent={(props) => (
+        <ComboboxItem item={props.item}>
+          <span class="mr-1.5">{props.item.rawValue.flag}</span>
+          <span>{props.item.textValue}</span>
+        </ComboboxItem>
+      )}
+      sectionComponent={(props) => (
+        <ComboboxGroup label={props.section.rawValue.region} />
+      )}
+    >
+      <ComboboxControl clearable>
+        <ComboboxInput />
+      </ComboboxControl>
+      <ComboboxContent />
+    </Combobox>
+  );
+}`}
+>
+  <div class="flex w-full justify-center p-4">
+    {(() => {
+      const [groupedValue, setGroupedValue] = createSignal(COUNTRIES[0]);
+      return (
+        <div class="w-full max-w-sm">
+          <Combobox
+            options={GROUPS}
+            optionValue="value"
+            optionTextValue="label"
+            optionLabel="label"
+            optionGroupChildren="countries"
+            value={groupedValue()}
+            onChange={setGroupedValue}
+            placeholder="Select grouped country..."
+            itemComponent={(props) => (
+              <ComboboxItem item={props.item}>
+                <span class="mr-1.5">{props.item.rawValue.flag}</span>
+                <span>{props.item.textValue}</span>
+              </ComboboxItem>
+            )}
+            sectionComponent={(props) => (
+              <ComboboxGroup label={props.section.rawValue.region} />
+            )}
+          >
+            <ComboboxControl clearable>
+              <ComboboxInput />
+            </ComboboxControl>
+            <ComboboxContent />
+          </Combobox>
+        </div>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Combobox (Root)"
+  items={[
+    {
+      prop: "options",
+      type: "T[]",
+      default: "[]",
+      description: "Array of option objects or strings to filter and select from.",
+    },
+    {
+      prop: "optionValue",
+      type: "string | ((opt: T) => any)",
+      default: "-",
+      description: "Property key or function to extract option value identifier.",
+    },
+    {
+      prop: "optionTextValue",
+      type: "string | ((opt: T) => string)",
+      default: "-",
+      description: "Property key or function used for text search matching.",
+    },
+    {
+      prop: "optionLabel",
+      type: "string | ((opt: T) => string)",
+      default: "-",
+      description: "Property key or function to extract option label string.",
+    },
+    {
+      prop: "value",
+      type: "T | T[]",
+      default: "-",
+      description: "Controlled selected option value (or array if multiple).",
+    },
+    {
+      prop: "defaultValue",
+      type: "T | T[]",
+      default: "-",
+      description: "Initial selected option value for uncontrolled mode.",
+    },
+    {
+      prop: "onChange",
+      type: "(value: any) => void",
+      default: "-",
+      description: "Callback fired when the selected value changes.",
+    },
+    {
+      prop: "multiple",
+      type: "boolean",
+      default: "false",
+      description: "Enables multi-selection mode with tag pills.",
+    },
+    {
+      prop: "triggerMode",
+      type: '"focus" | "input" | "both" | "manual"',
+      default: '"input"',
+      description: "Determines whether popover opens on input focus, click, both, or trigger button only.",
+    },
+    {
+      prop: "placeholder",
+      type: "string",
+      default: '"Select..."',
+      description: "Placeholder text when no value is selected.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables interaction and dims trigger control.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the container.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="ComboboxControl"
+  items={[
+    {
+      prop: "clearable",
+      type: "boolean",
+      default: "false",
+      description: "Shows X button to clear current selection.",
+    },
+    {
+      prop: "onClear",
+      type: "() => void",
+      default: "-",
+      description: "Custom callback fired when clear button is clicked.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the input container.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="ComboboxInput"
+  items={[
+    {
+      prop: "openOnFocus",
+      type: "boolean",
+      default: "false",
+      description: "Automatically triggers dropdown opening when focused or clicked.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the search input field.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="ComboboxToken"
+  items={[
+    {
+      prop: "item",
+      type: "Option",
+      default: "-",
+      description: "The selected item object represented by this tag pill.",
+    },
+    {
+      prop: "onRemove",
+      type: "() => void",
+      default: "-",
+      description: "Callback fired when the remove icon button is clicked.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the token pill.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="ComboboxItem"
+  items={[
+    {
+      prop: "item",
+      type: "any",
+      default: "-",
+      description: "The item object passed from itemComponent render prop.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the list item.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="ComboboxGroup"
+  items={[
+    {
+      prop: "label",
+      type: "JSX.Element",
+      default: "-",
+      description: "Header label text or element for this option group.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the group section.",
+    },
+  ]}
+/>
+
