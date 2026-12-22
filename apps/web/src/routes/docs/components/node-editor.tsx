@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { Archive, Clock, GitBranch, Mail, Webhook } from "lucide-solid";
+import { Archive, Clock, Database, GitBranch, Mail, Webhook } from "lucide-solid";
 import {
   NodeCard,
   NodeEditor,
@@ -92,6 +92,25 @@ const notesCode = `const graph = createNodeGraph({
   ],
 });`;
 
+const groupsCode = `const graph = createNodeGraph({
+  nodes: [
+    { id: "schedule", type: "schedule", position: { x: 0, y: 0 }, data: { label: "Schedule" } },
+    { id: "load", type: "database", position: { x: 312, y: 0 }, groupId: "report", data: { label: "Load sales" } },
+    { id: "send", type: "email", position: { x: 600, y: 0 }, groupId: "report", data: { label: "Send report" } },
+    { id: "archive", type: "archive", position: { x: 580, y: 0 }, data: { label: "Archive" } },
+  ],
+  edges: [
+    { id: "1", source: "schedule", target: "load" },
+    { id: "2", source: "load", target: "send" },
+    { id: "3", source: "send", target: "archive" },
+  ],
+  groups: [{ id: "report", label: "Daily report", collapsed: true, pulledIn: ["archive"] }],
+});
+
+// The same with actions
+const id = graph.groupNodes(["load", "send"], { label: "Daily report" });
+graph.setGroupCollapsed(id, false);`;
+
 const saveCode = `// Save
 await fetch("/api/workflows/1", {
   method: "PUT",
@@ -112,6 +131,9 @@ const SHORTCUTS: { keys: string[]; action: string }[] = [
   { keys: ["Ctrl", "X"], action: "Cut the selected nodes" },
   { keys: ["Ctrl", "V"], action: "Paste nodes at the pointer" },
   { keys: ["D"], action: "Disable or enable the selected nodes" },
+  { keys: ["Ctrl", "G"], action: "Group the selected nodes" },
+  { keys: ["Ctrl", "Shift", "G"], action: "Dissolve the group, or take the selected node out of it" },
+  { keys: ["Double click"], action: "Open or collapse a group" },
   { keys: ["Ctrl", "D"], action: "Duplicate the selected nodes" },
   { keys: ["Delete"], action: "Remove the selection" },
   { keys: ["Ctrl", "Z"], action: "Undo" },
@@ -204,6 +226,48 @@ function NotesDemo() {
   );
 }
 
+function GroupsDemo() {
+  const graph = createNodeGraph({
+    nodes: [
+      { id: "schedule", type: "schedule", position: { x: 0, y: 0 }, data: { label: "Schedule" } },
+      { id: "load", type: "database", position: { x: 312, y: 0 }, groupId: "report", data: { label: "Load sales" } },
+      { id: "send", type: "email", position: { x: 600, y: 0 }, groupId: "report", data: { label: "Send report" } },
+      { id: "archive", type: "archive", position: { x: 580, y: 0 }, data: { label: "Archive" } },
+    ],
+    edges: [
+      { id: "1", source: "schedule", target: "load" },
+      { id: "2", source: "load", target: "send" },
+      { id: "3", source: "send", target: "archive" },
+    ],
+    groups: [{ id: "report", label: "Daily report", collapsed: true, pulledIn: ["archive"] }],
+  });
+
+  return (
+    <NodeEditor
+      graph={graph}
+      class="h-72"
+      nodeTemplates={[
+        { type: "schedule", label: "Schedule", icon: Clock, data: { label: "Schedule" }, input: false },
+        { type: "database", label: "Database", icon: Database, data: { label: "Load data" } },
+        { type: "email", label: "Send email", icon: Mail, data: { label: "Send email" } },
+        { type: "archive", label: "Archive", icon: Archive, data: { label: "Archive" }, output: false },
+      ]}
+      renderNode={(node) => (
+        <NodeCard title={node.data.label}>
+          <Show when={node.type !== "schedule"}>
+            <NodeHandle type="target" />
+          </Show>
+          <Show when={node.type !== "archive"}>
+            <NodeHandle type="source" />
+          </Show>
+        </NodeCard>
+      )}
+    >
+      <NodeEditorControls />
+    </NodeEditor>
+  );
+}
+
 function OutputsDemo() {
   const graph = createNodeGraph({
     nodes: [
@@ -291,6 +355,16 @@ export default function NodeEditorDocsPage() {
             </p>
             <ComponentPreview name="node-editor" code={notesCode}>
               <NotesDemo />
+            </ComponentPreview>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-lg font-semibold tracking-tight">Groups</h3>
+            <p class="text-sm text-muted-foreground">
+              Select nodes and press Ctrl+G to collapse them into one card. Double-click the card to open it in place. Nodes and connections stay unchanged in the saved graph, so your backend can ignore groups.
+            </p>
+            <ComponentPreview name="node-editor" code={groupsCode}>
+              <GroupsDemo />
             </ComponentPreview>
           </div>
 

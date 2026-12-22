@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { createNodeGraph, type CreateNodeGraphOptions } from "../../../../packages/hooks/src/create-node-graph";
+import {
+  createNodeGraph,
+  getGroupBox,
+  type CreateNodeGraphOptions,
+} from "../../../../packages/hooks/src/create-node-graph";
 
 interface Data {
   label: string;
@@ -223,5 +227,96 @@ describe("createNodeGraph", () => {
     restored.load(saved);
     expect(restored.toJSON()).toEqual(graph.toJSON());
     expect(restored.canUndo()).toBe(false);
+  });
+
+  describe("groups", () => {
+    const setupChain = () =>
+      createNodeGraph<Data>({
+        nodes: ["a", "b", "c", "d"].map((id, index) => ({
+          id,
+          position: { x: index * 300, y: 0 },
+          data: { label: id },
+        })),
+        edges: [
+          { id: "ab", source: "a", target: "b" },
+          { id: "bc", source: "b", target: "c" },
+          { id: "cd", source: "c", target: "d" },
+        ],
+      });
+    const xOf = (graph: ReturnType<typeof setupChain>, id: string) => graph.getNode(id)!.position.x;
+
+    it("collapses new groups and closes the gap in one undo step", () => {
+      const graph = setupChain();
+      const before = graph.toJSON();
+      expect(graph.groupNodes(["b"])).toBeNull();
+      const id = graph.groupNodes(["b", "c"], { label: "Work" })!;
+
+      expect(graph.groups()[0]).toMatchObject({ id, label: "Work", collapsed: true });
+      expect(graph.getGroupNodes(id).map((node) => node.id)).toEqual(["b", "c"]);
+      expect(graph.edges()).toHaveLength(3);
+      expect(xOf(graph, "a")).toBe(0);
+      expect(xOf(graph, "d")).toBeLessThan(900);
+      graph.undo();
+      expect(graph.toJSON()).toEqual(before);
+    });
+
+    it("moves nodes back when the group opens", () => {
+      const graph = setupChain();
+      const id = graph.groupNodes(["b", "c"])!;
+      graph.addNode({ id: "above", position: { x: 700, y: -400 }, data: { label: "" } });
+      graph.setGroupCollapsed(id, false);
+      expect(xOf(graph, "d")).toBe(900);
+      expect(xOf(graph, "above")).toBe(700);
+      expect(graph.groups()[0].collapsed).toBeUndefined();
+    });
+
+    it("restores the graph when a collapsed group is dissolved", () => {
+      const graph = setupChain();
+      const before = graph.toJSON();
+      graph.groupNodes(["b", "c"]);
+      graph.ungroupNodes(["b", "c"]);
+      expect(graph.toJSON()).toEqual(before);
+    });
+
+    it("copies a whole group but not a single member with its group", () => {
+      const graph = setupChain();
+      const id = graph.groupNodes(["b", "c"])!;
+      expect(graph.copyNodes(["b"]).nodes[0].groupId).toBeUndefined();
+
+      const copies = graph.duplicateNodes(["b", "c"]);
+      expect(graph.groups()).toHaveLength(2);
+      const copiedGroup = graph.getNode(copies[0])!.groupId!;
+      expect(copiedGroup).not.toBe(id);
+      expect(graph.getGroupNodes(copiedGroup)).toHaveLength(2);
+    });
+
+    it("removes a group with its last node and survives JSON", () => {
+      const graph = setupChain();
+      graph.groupNodes(["b", "c"]);
+      const saved = JSON.parse(JSON.stringify(graph.toJSON()));
+      const restored = createNodeGraph<Data>();
+      restored.load(saved);
+      expect(restored.toJSON()).toEqual(saved);
+      restored.removeNodes(["b", "c"]);
+      expect(restored.groups()).toEqual([]);
+      expect(restored.toJSON()).not.toHaveProperty("groups");
+    });
+
+    it("adds a node inserted between two members to their group", () => {
+      const graph = setupChain();
+      const id = graph.groupNodes(["b", "c"])!;
+      const added = graph.insertNode("bc", { position: { x: 0, y: 0 }, data: { label: "" } })!;
+      expect(graph.getNode(added)?.groupId).toBe(id);
+    });
+
+    it("keeps groups together when arranging nodes", () => {
+      const graph = setupChain();
+      const id = graph.groupNodes(["b", "c"])!;
+      graph.moveNodes({ d: { x: -500, y: 300 } });
+      graph.layout();
+      const box = getGroupBox(graph.getGroupNodes(id), true);
+      expect(box.x).toBeGreaterThanOrEqual(xOf(graph, "a") + 208);
+      expect(xOf(graph, "d")).toBeGreaterThanOrEqual(box.x + box.width);
+    });
   });
 });

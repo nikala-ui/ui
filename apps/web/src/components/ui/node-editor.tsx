@@ -25,14 +25,19 @@ import {
   ClipboardPaste,
   Copy,
   Focus,
+  Group,
+  Maximize2,
+  Minimize2,
   MoveDiagonal2,
   Network,
+  Pencil,
   Plus,
   Power,
   Redo2,
   StickyNote,
   Trash2,
   Undo2,
+  Ungroup,
   Unlink,
   X,
   ZoomIn,
@@ -65,19 +70,22 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
+import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { Status, type StatusProps } from "@/components/ui/status";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type {
-  CreateNodeGraphReturn,
-  GraphConnection,
-  GraphEdge,
-  GraphNode,
-  NewNodeConnection,
-  NodeGraphValue,
-  NodePosition,
-  NodeSize,
+import {
+  getGroupBox,
+  type CreateNodeGraphReturn,
+  type GraphConnection,
+  type GraphEdge,
+  type GraphGroup,
+  type GraphNode,
+  type NewNodeConnection,
+  type NodeGraphValue,
+  type NodePosition,
+  type NodeSize,
 } from "@/hooks/create-node-graph";
 import { createClipboard } from "@/hooks/create-clipboard";
 import { createHover } from "@/hooks/create-hover";
@@ -147,7 +155,11 @@ function parseNodes(text: string): NodeGraphValue<any> | undefined {
           Number.isFinite(node.position?.x) &&
           Number.isFinite(node.position?.y)
       );
-    return isValid ? { nodes: value.nodes, edges: value.edges } : undefined;
+    if (!isValid) return undefined;
+    const groups = Array.isArray(value.groups)
+      ? value.groups.filter((group: any) => typeof group?.id === "string")
+      : [];
+    return { nodes: value.nodes, edges: value.edges, groups };
   } catch {
     return undefined;
   }
@@ -165,7 +177,7 @@ interface PickerRequest {
 }
 
 interface MenuTarget {
-  type: "canvas" | "node" | "edge";
+  type: "canvas" | "node" | "edge" | "group";
   id?: string;
   /** Canvas position of the pointer */
   point: NodePosition;
@@ -197,6 +209,19 @@ interface NodeEditorContextValue {
   copySelection: () => void;
   pasteAt: (point?: NodePosition) => Promise<void>;
   toggleSelectionDisabled: () => void;
+  snapToGrid: Accessor<number | undefined>;
+  /** Collapsed group that hides the node */
+  getCollapsedGroup: (nodeId: string) => GraphGroup | undefined;
+  getGroupBounds: (group: GraphGroup) => Bounds;
+  isGroupSelected: (groupId: string) => boolean;
+  groupSelection: () => void;
+  ungroupSelection: () => void;
+  toggleGroup: (groupId: string) => void;
+  renamingGroupId: Accessor<string | undefined>;
+  setRenamingGroupId: (groupId?: string) => void;
+  /** Run status reported by the card of a node */
+  nodeStatus: Record<string, NodeStatus | undefined>;
+  setNodeStatus: (nodeId: string, status?: NodeStatus) => void;
   connectingFrom: Accessor<HandleRef | undefined>;
   connectionPoint: Accessor<NodePosition | undefined>;
   /** Pass an edge ID to pick up the loose end of an existing edge */
@@ -364,6 +389,36 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     });
   };
 
+  const getSize = (id: string) => geometry[id];
+  const collapsedGroups = createMemo(
+    () => new Map(local.graph.groups().flatMap((group) => (group.collapsed ? [[group.id, group]] : [])))
+  );
+  const getCollapsedGroup = (nodeId: string) =>
+    collapsedGroups().get(local.graph.getNode(nodeId)?.groupId ?? "");
+  const getGroupBounds = (group: GraphGroup) =>
+    getGroupBox(local.graph.getGroupNodes(group.id), Boolean(group.collapsed), getSize);
+
+  /** Boxes of everything visible: single nodes and collapsed groups with their node IDs. */
+  const visibleBoxes = () => [
+    ...local.graph
+      .nodes()
+      .filter((node) => !getCollapsedGroup(node.id))
+      .map((node) => {
+        const { width, height } = geometry[node.id] ?? DEFAULT_NODE_SIZE;
+        return { ids: [node.id], x: node.position.x, y: node.position.y, width, height };
+      }),
+    ...[...collapsedGroups().values()].map((group) => ({
+      ids: local.graph.getGroupNodes(group.id).map((node) => node.id),
+      ...getGroupBounds(group),
+    })),
+  ];
+
+  const [renamingGroupId, setRenamingGroupId] = createSignal<string>();
+  const [nodeStatus, setNodeStatus] = createStore<Record<string, NodeStatus | undefined>>({});
+
+  const isGroupSelected = (groupId: string) =>
+    local.graph.getGroupNodes(groupId).every((node) => local.graph.isNodeSelected(node.id));
+
   const isNote = (id: string) => local.graph.getNode(id)?.type === NOTE_TYPE;
 
   const getMovingPositions = () => {
@@ -372,12 +427,13 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     for (const note of nodes) {
       const area = geometry[note.id];
       if (!ids.has(note.id) || !area || !isNote(note.id)) continue;
-      for (const node of nodes) {
-        const size = geometry[node.id] ?? DEFAULT_NODE_SIZE;
-        const x = node.position.x + size.width / 2 - note.position.x;
-        const y = node.position.y + size.height / 2 - note.position.y;
-        const isSmaller = size.width * size.height < area.width * area.height;
-        if (isSmaller && x > 0 && x < area.width && y > 0 && y < area.height) ids.add(node.id);
+      for (const box of visibleBoxes()) {
+        const x = box.x + box.width / 2 - note.position.x;
+        const y = box.y + box.height / 2 - note.position.y;
+        const isSmaller = box.width * box.height < area.width * area.height;
+        if (isSmaller && x > 0 && x < area.width && y > 0 && y < area.height) {
+          box.ids.forEach((id) => ids.add(id));
+        }
       }
     }
     return Object.fromEntries(
@@ -386,16 +442,16 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
   };
 
   const nodeBounds = createMemo<Bounds | undefined>(() => {
-    const nodes = local.graph.nodes();
-    if (nodes.length === 0) return undefined;
+    const openGroups = local.graph.groups().filter((group) => !group.collapsed);
+    const boxes: Bounds[] = [...visibleBoxes(), ...openGroups.map(getGroupBounds)];
+    if (boxes.length === 0) return undefined;
 
     let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
-    for (const node of nodes) {
-      const size = geometry[node.id] ?? DEFAULT_NODE_SIZE;
-      left = Math.min(left, node.position.x);
-      top = Math.min(top, node.position.y);
-      right = Math.max(right, node.position.x + size.width);
-      bottom = Math.max(bottom, node.position.y + size.height);
+    for (const box of boxes) {
+      left = Math.min(left, box.x);
+      top = Math.min(top, box.y);
+      right = Math.max(right, box.x + box.width);
+      bottom = Math.max(bottom, box.y + box.height);
     }
     return { x: left, y: top, width: right - left, height: bottom - top };
   });
@@ -511,9 +567,10 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     const nodeId = element.closest<HTMLElement>("[data-node-id]")?.dataset.nodeId;
     const edgeElement = element.closest<HTMLElement>("[data-edge-id], [data-edge-actions]");
     const edgeId = edgeElement?.dataset.edgeId ?? edgeElement?.dataset.edgeActions;
+    const groupId = element.closest<HTMLElement>("[data-group-id]")?.dataset.groupId;
     setMenuTarget({
-      type: nodeId ? "node" : edgeId ? "edge" : "canvas",
-      id: nodeId ?? edgeId,
+      type: nodeId ? "node" : edgeId ? "edge" : groupId ? "group" : "canvas",
+      id: nodeId ?? edgeId ?? groupId,
       point: toCanvasPoint(event.clientX, event.clientY),
     });
   };
@@ -525,12 +582,22 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     if (!isOpen || !target?.id) return;
     cancelConnection();
     if (target.type === "edge") local.graph.select({ edges: [target.id] });
+    else if (target.type === "group") {
+      if (isGroupSelected(target.id)) return;
+      local.graph.select({ nodes: local.graph.getGroupNodes(target.id).map((node) => node.id) });
+    }
     else if (!local.graph.isNodeSelected(target.id)) local.graph.select({ nodes: [target.id] });
   };
 
   const restoreFocus = (event: Event) => {
     event.preventDefault();
     if (pickerRequest()) return;
+    if (renamingGroupId()) {
+      const input = rootRef.querySelector<HTMLInputElement>("[data-group-name]");
+      input?.focus({ preventScroll: true });
+      input?.select();
+      return;
+    }
     const element = nodeElements.get(menuTarget()?.id ?? "") ?? rootRef;
     element.focus({ preventScroll: true });
   };
@@ -566,6 +633,8 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     const handleElement = element.closest<HTMLElement>("[data-node-handle]");
     if (handleElement) return finishConnection(readHandle(handleElement));
 
+    if (element.closest("[data-group-id][data-collapsed]")) return cancelConnection();
+
     const nodeElement = element.closest<HTMLElement>("[data-node-id]");
     if (nodeElement && !isNote(nodeElement.dataset.nodeId!)) {
       const handles = [...nodeElement.querySelectorAll<HTMLElement>("[data-node-handle]")];
@@ -591,8 +660,19 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
       .nodes()
       .filter((node) => node.type !== NOTE_TYPE)
       .map((node) => node.id);
-    local.graph.layout({ ids, getSize: (id) => geometry[id] });
+    local.graph.layout({ ids, getSize });
     fitView();
+  };
+
+  const groupSelection = () => {
+    const ids = local.graph.selectedNodeIds();
+    if (local.graph.groupNodes(ids, { getSize })) local.graph.select({ nodes: ids });
+  };
+  const ungroupSelection = () =>
+    local.graph.ungroupNodes(local.graph.selectedNodeIds(), { getSize });
+  const toggleGroup = (groupId: string) => {
+    const group = local.graph.groups().find((item) => item.id === groupId);
+    if (group) local.graph.setGroupCollapsed(groupId, !group.collapsed, { getSize });
   };
 
   const clipboard = createClipboard();
@@ -664,6 +744,17 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     },
     pasteAt,
     toggleSelectionDisabled,
+    snapToGrid: () => local.snapToGrid,
+    getCollapsedGroup,
+    getGroupBounds,
+    isGroupSelected,
+    groupSelection,
+    ungroupSelection,
+    toggleGroup,
+    renamingGroupId,
+    setRenamingGroupId,
+    nodeStatus,
+    setNodeStatus,
     connectingFrom,
     connectionPoint,
     detachedEdgeId,
@@ -697,16 +788,14 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     };
     setSelectionBox(box);
 
-    const inside = local.graph.nodes().filter(({ id, position }) => {
-      const size = geometry[id] ?? DEFAULT_NODE_SIZE;
-      return (
-        position.x < box.x + box.width &&
-        position.x + size.width > box.x &&
-        position.y < box.y + box.height &&
-        position.y + size.height > box.y
-      );
-    });
-    local.graph.select({ nodes: [...new Set([...selected, ...inside.map((node) => node.id)])] });
+    const inside = visibleBoxes().filter(
+      (item) =>
+        item.x < box.x + box.width &&
+        item.x + item.width > box.x &&
+        item.y < box.y + box.height &&
+        item.y + item.height > box.y
+    );
+    local.graph.select({ nodes: [...new Set([...selected, ...inside.flatMap((item) => item.ids)])] });
   };
 
   const endSelectionBox = () => {
@@ -764,6 +853,7 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
       else if (key === "y") graph.redo();
       else if (key === "a") graph.selectAll();
       else if (key === "d") graph.duplicateNodes(graph.selectedNodeIds());
+      else if (key === "g") event.shiftKey ? ungroupSelection() : groupSelection();
       else return;
       event.preventDefault();
       return;
@@ -845,10 +935,11 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
             }}
           >
             <div class="pointer-events-none absolute left-0 top-0 size-0" style={panZoom.transformStyle()}>
+              <For each={local.graph.groups()}>{(group) => <GroupItem group={group} />}</For>
               <EdgeLayer isEdgeActive={local.isEdgeActive} />
               <For each={local.graph.nodes()}>
                 {(node) => (
-                  <NodeItem node={node} snapToGrid={local.snapToGrid}>
+                  <NodeItem node={node}>
                     <Show when={node.type === NOTE_TYPE} fallback={local.renderNode(node)}>
                       <NoteContent data={node.data as { label?: string; color?: string }} />
                     </Show>
@@ -893,13 +984,21 @@ const EditorMenuItems: Component<{ target?: MenuTarget }> = (props) => {
   const editor = useNodeEditor();
   const isSelectionDisabled = () =>
     editor.graph.selectedNodeIds().every((id) => editor.graph.getNode(id)?.disabled);
-  const hasConnections = () =>
-    editor.graph
-      .edges()
-      .some(
-        (edge) =>
-          editor.graph.isNodeSelected(edge.source) || editor.graph.isNodeSelected(edge.target)
-      );
+  const isGroup = () => props.target?.type === "group";
+  const isCollapsed = () =>
+    editor.graph.groups().find((group) => group.id === props.target?.id)?.collapsed;
+  const isAnyGrouped = () =>
+    editor.graph.selectedNodeIds().some((id) => editor.graph.getNode(id)?.groupId);
+
+  /* A group keeps the connections between its own nodes. */
+  const getConnections = () =>
+    editor.graph.edges().filter(({ source, target }) => {
+      const isSourceSelected = editor.graph.isNodeSelected(source);
+      const isTargetSelected = editor.graph.isNodeSelected(target);
+      return isGroup()
+        ? isSourceSelected !== isTargetSelected
+        : isSourceSelected || isTargetSelected;
+    });
 
   return (
     <Switch
@@ -957,7 +1056,21 @@ const EditorMenuItems: Component<{ target?: MenuTarget }> = (props) => {
         </>
       }
     >
-      <Match when={props.target?.type === "node"}>
+      <Match when={props.target?.type === "node" || isGroup()}>
+        <Show when={isGroup()}>
+          <ContextMenuItem class="gap-2" onSelect={() => editor.toggleGroup(props.target!.id!)}>
+            <Dynamic component={isCollapsed() ? Maximize2 : Minimize2} class="size-4" />
+            {isCollapsed() ? "Open group" : "Collapse group"}
+          </ContextMenuItem>
+          <ContextMenuItem
+            class="gap-2"
+            onSelect={() => editor.setRenamingGroupId(props.target!.id)}
+          >
+            <Pencil class="size-4" />
+            Rename
+          </ContextMenuItem>
+          <ContextMenuSeparator />
+        </Show>
         <ContextMenuItem class="gap-2" onSelect={() => editor.copySelection()}>
           <ClipboardCopy class="size-4" />
           Copy
@@ -973,8 +1086,8 @@ const EditorMenuItems: Component<{ target?: MenuTarget }> = (props) => {
         </ContextMenuItem>
         <ContextMenuItem
           class="gap-2"
-          disabled={!hasConnections()}
-          onSelect={() => editor.graph.disconnectNodes(editor.graph.selectedNodeIds())}
+          disabled={getConnections().length === 0}
+          onSelect={() => editor.graph.removeEdges(getConnections().map((edge) => edge.id))}
         >
           <Unlink class="size-4" />
           Disconnect
@@ -984,6 +1097,20 @@ const EditorMenuItems: Component<{ target?: MenuTarget }> = (props) => {
           {isSelectionDisabled() ? "Enable" : "Disable"}
           <ContextMenuShortcut>D</ContextMenuShortcut>
         </ContextMenuItem>
+        <Show when={!isGroup() && editor.graph.selectedNodeIds().length > 1}>
+          <ContextMenuItem class="gap-2" onSelect={() => editor.groupSelection()}>
+            <Group class="size-4" />
+            Group
+            <ContextMenuShortcut>Ctrl G</ContextMenuShortcut>
+          </ContextMenuItem>
+        </Show>
+        <Show when={isAnyGrouped()}>
+          <ContextMenuItem class="gap-2" onSelect={() => editor.ungroupSelection()}>
+            <Ungroup class="size-4" />
+            {isGroup() ? "Ungroup" : "Remove from group"}
+            <ContextMenuShortcut>Ctrl ⇧ G</ContextMenuShortcut>
+          </ContextMenuItem>
+        </Show>
         <ContextMenuSeparator />
         <ContextMenuItem
           class="gap-2 text-destructive focus:text-destructive"
@@ -1107,34 +1234,33 @@ const NodePicker: Component<{ onClose: () => void }> = (props) => {
 
 /* --- Nodes --- */
 
-interface NodeItemProps {
-  node: GraphNode<any>;
-  snapToGrid?: number;
-  children: JSX.Element;
-}
-
-const NodeItem: Component<NodeItemProps> = (props) => {
+/** Selects and drags a node, or all nodes of a group, together with the rest of the selection. */
+function createItemDrag(getIds: () => string[]) {
   const editor = useNodeEditor();
-  const id = props.node.id;
-  const [element, setElement] = createSignal<HTMLDivElement>();
-  const isSelected = () => editor.graph.isNodeSelected(id);
+  const isSelected = () => getIds().every((id) => editor.graph.isNodeSelected(id));
 
   let drag:
     | { pointerId: number; start: NodePosition; origins: Record<string, NodePosition>; moved: boolean }
     | undefined;
 
-  createResizeObserver(element, () => editor.measureNode(id));
+  const snap = (value: number) => {
+    const grid = editor.snapToGrid();
+    return grid ? Math.round(value / grid) * grid : value;
+  };
 
-  const snap = (value: number) =>
-    props.snapToGrid ? Math.round(value / props.snapToGrid) * props.snapToGrid : value;
+  const toggleSelection = () => {
+    const ids = getIds();
+    const others = editor.graph.selectedNodeIds().filter((id) => !ids.includes(id));
+    editor.graph.select({ nodes: isSelected() ? others : [...others, ...ids] });
+  };
 
-  const handlePointerDown = (event: PointerEvent) => {
+  const onPointerDown = (event: PointerEvent & { currentTarget: HTMLElement }) => {
     const target = event.target as Element;
     if (event.button !== 0 || event.ctrlKey || editor.panZoom.isSpacePressed()) return;
     if (target.closest("[data-node-handle]")) return;
 
-    if (event.shiftKey) editor.graph.toggleNodeSelection(id);
-    else if (!isSelected()) editor.graph.select({ nodes: [id] });
+    if (event.shiftKey) toggleSelection();
+    else if (!isSelected()) editor.graph.select({ nodes: getIds() });
 
     if (!isSelected() || target.closest("button, a, [data-no-drag]") || isEditable(target)) return;
 
@@ -1144,10 +1270,10 @@ const NodeItem: Component<NodeItemProps> = (props) => {
       origins: editor.getMovingPositions(),
       moved: false,
     };
-    element()?.setPointerCapture(event.pointerId);
+    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const handlePointerMove = (event: PointerEvent) => {
+  const onPointerMove = (event: PointerEvent) => {
     if (drag?.pointerId !== event.pointerId || editor.isMenuOpen()) return;
     const dx = event.clientX - drag.start.x;
     const dy = event.clientY - drag.start.y;
@@ -1162,17 +1288,33 @@ const NodeItem: Component<NodeItemProps> = (props) => {
     editor.graph.moveNodes(positions, { transient: true });
   };
 
-  const handlePointerUp = (event: PointerEvent) => {
+  const onPointerUp = (event: PointerEvent) => {
     if (drag?.pointerId !== event.pointerId) return;
     if (drag.moved) editor.graph.commit();
-    else if (!event.shiftKey) editor.graph.select({ nodes: [id] });
+    else if (!event.shiftKey) editor.graph.select({ nodes: getIds() });
     drag = undefined;
   };
 
-  const handlePointerCancel = () => {
+  const onPointerCancel = () => {
     if (drag?.moved) editor.graph.rollback();
     drag = undefined;
   };
+
+  return { isSelected, handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel } };
+}
+
+interface NodeItemProps {
+  node: GraphNode<any>;
+  children: JSX.Element;
+}
+
+const NodeItem: Component<NodeItemProps> = (props) => {
+  const editor = useNodeEditor();
+  const id = props.node.id;
+  const [element, setElement] = createSignal<HTMLDivElement>();
+  const { isSelected, handlers } = createItemDrag(() => [id]);
+
+  createResizeObserver(element, () => editor.measureNode(id));
 
   return (
     <NodeContext.Provider
@@ -1195,10 +1337,7 @@ const NodeItem: Component<NodeItemProps> = (props) => {
         role="group"
         aria-label={`Node ${id}`}
         tabindex={0}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerCancel}
+        {...handlers}
         onKeyDown={(event) => {
           if (event.key === "Enter" && event.target === event.currentTarget) {
             editor.graph.select({ nodes: [id] });
@@ -1206,7 +1345,9 @@ const NodeItem: Component<NodeItemProps> = (props) => {
         }}
         class={cn(
           "pointer-events-auto absolute left-0 top-0 w-max cursor-grab touch-none rounded-lg active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring has-data-node-note:-z-10",
-          isSelected() && "z-10"
+          isSelected() && "z-10",
+          /* Hidden instead of removed, so its size stays known. */
+          editor.getCollapsedGroup(id) && "invisible"
         )}
         style={{
           transform: `translate(${props.node.position.x}px, ${props.node.position.y}px)`,
@@ -1215,6 +1356,172 @@ const NodeItem: Component<NodeItemProps> = (props) => {
         {props.children}
       </div>
     </NodeContext.Provider>
+  );
+};
+
+const GROUP_ICON_COUNT = 3;
+
+const GroupItem: Component<{ group: GraphGroup }> = (props) => {
+  const editor = useNodeEditor();
+  const id = props.group.id;
+  const nodes = () => editor.graph.getGroupNodes(id);
+  const { isSelected, handlers } = createItemDrag(() => nodes().map((node) => node.id));
+  const bounds = createMemo(() => editor.getGroupBounds(props.group));
+  const count = () => `${nodes().length} ${nodes().length === 1 ? "node" : "nodes"}`;
+  const isDisabled = () => nodes().every((node) => node.disabled);
+  const isRenaming = () => editor.renamingGroupId() === id;
+
+  const icons = createMemo(() => {
+    const types = new Set(nodes().map((node) => node.type));
+    return editor
+      .templates()
+      .filter((template) => template.icon && types.has(template.type))
+      .slice(0, GROUP_ICON_COUNT);
+  });
+
+  /* A failure matters most, then work in progress. */
+  const status = () => {
+    const all = nodes().map((node) => editor.nodeStatus[node.id]);
+    const current = (["error", "running", "success"] as const).find((item) => all.includes(item));
+    return current && { name: current, ...NODE_STATUS[current] };
+  };
+
+  const hasCrossingEdge = (inside: "source" | "target", outside: "source" | "target") =>
+    editor.graph.edges().some((edge) => {
+      const isInside = (nodeId: string) => editor.graph.getNode(nodeId)?.groupId === id;
+      return isInside(edge[inside]) && !isInside(edge[outside]);
+    });
+
+  const Label = () => (
+    <Show
+      when={isRenaming()}
+      fallback={<span class="block truncate text-sm font-medium">{props.group.label}</span>}
+    >
+      <Input
+        data-group-name=""
+        aria-label="Group name"
+        value={props.group.label}
+        class="h-7 cursor-text px-2"
+        onDblClick={(event) => event.stopPropagation()}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+          if (event.key === "Escape") {
+            event.currentTarget.value = props.group.label;
+            event.currentTarget.blur();
+          }
+        }}
+        onBlur={(event) => {
+          const label = event.currentTarget.value.trim();
+          editor.setRenamingGroupId(undefined);
+          if (label) editor.graph.renameGroup(id, label);
+        }}
+      />
+    </Show>
+  );
+
+  return (
+    <div
+      data-group-id={id}
+      data-collapsed={props.group.collapsed ? "" : undefined}
+      data-selected={isSelected() ? "" : undefined}
+      role="group"
+      aria-label={`Group ${props.group.label}, ${count()}`}
+      tabindex={0}
+      {...handlers}
+      onDblClick={() => editor.toggleGroup(id)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && event.target === event.currentTarget) editor.toggleGroup(id);
+      }}
+      class={cn(
+        "pointer-events-auto absolute left-0 top-0 cursor-grab touch-none rounded-lg active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        props.group.collapsed ? isSelected() && "z-10" : "-z-20"
+      )}
+      style={{
+        transform: `translate(${bounds().x}px, ${bounds().y}px)`,
+        width: `${bounds().width}px`,
+        height: `${bounds().height}px`,
+      }}
+    >
+      <Show
+        when={props.group.collapsed}
+        fallback={
+          <div
+            class={cn(
+              "size-full rounded-lg border border-dashed border-primary/50 bg-primary/5",
+              isSelected() && "border-solid border-primary"
+            )}
+          >
+            <div class="flex h-11 items-center gap-2 px-3">
+              <Group aria-hidden="true" class="size-4 shrink-0 text-primary" />
+              <div class="min-w-0">
+                <Label />
+              </div>
+              <span class="shrink-0 text-xs text-muted-foreground">{count()}</span>
+              <IconButton
+                label="Collapse group"
+                title="Collapse group"
+                variant="ghost"
+                class="ml-auto size-7"
+                onClick={() => editor.toggleGroup(id)}
+              >
+                <Minimize2 class="size-3.5" />
+              </IconButton>
+            </div>
+          </div>
+        }
+      >
+        <div class="relative isolate size-full">
+          {/* Edges of two more cards make the group look like a stack */}
+          <div class="absolute inset-0 -z-20 translate-x-3 translate-y-3 rounded-lg border border-primary/30 bg-card" />
+          <div class="absolute inset-0 -z-10 translate-x-1.5 translate-y-1.5 rounded-lg border border-primary/40 bg-card" />
+          <div
+            class={cn(
+              "flex size-full items-center gap-3 rounded-lg border border-primary/60 bg-card p-3 text-card-foreground shadow-sm transition-[border-color,box-shadow]",
+              status()?.border,
+              isDisabled() && "border-dashed bg-muted text-muted-foreground",
+              isSelected() && "border-primary ring-1 ring-primary"
+            )}
+          >
+            <div
+              aria-hidden="true"
+              class="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground"
+            >
+              <Group class="size-4.5" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <Label />
+              <Show when={!isRenaming()}>
+                <div class="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  {count()}
+                  <For each={icons()}>
+                    {(template) => (
+                      <Dynamic component={template.icon} class="size-3.5 shrink-0" />
+                    )}
+                  </For>
+                </div>
+              </Show>
+            </div>
+            <Show when={status()}>
+              {(current) => (
+                <Status
+                  variant={current().variant}
+                  animation={current().name === "running" ? "ping" : "none"}
+                  class="shrink-0"
+                >
+                  <span class="sr-only">{current().label}</span>
+                </Status>
+              )}
+            </Show>
+          </div>
+          <Show when={hasCrossingEdge("target", "source")}>
+            <span class="absolute -left-1.5 top-1/2 size-3 -translate-y-1/2 rounded-lg border-2 border-muted-foreground bg-background" />
+          </Show>
+          <Show when={hasCrossingEdge("source", "target")}>
+            <span class="absolute -right-1.5 top-1/2 size-3 -translate-y-1/2 rounded-lg border-2 border-muted-foreground bg-background" />
+          </Show>
+        </div>
+      </Show>
+    </div>
   );
 };
 
@@ -1248,6 +1555,7 @@ export const NodeCard: Component<NodeCardProps> = (props) => {
     "class",
     "children",
   ]);
+  const editor = useNodeEditor();
   const node = useNode();
   const icon = children(() => {
     const custom = local.icon;
@@ -1256,6 +1564,11 @@ export const NodeCard: Component<NodeCardProps> = (props) => {
     return templateIcon && <Dynamic component={templateIcon} />;
   });
   const description = children(() => local.description);
+
+  /* A collapsed group shows the status of the cards it hides. */
+  createEffect(() => editor.setNodeStatus(node.id, local.status));
+  onCleanup(() => editor.setNodeStatus(node.id, undefined));
+
   const status = () =>
     local.status && local.status !== "idle" ? NODE_STATUS[local.status] : undefined;
 
@@ -1565,6 +1878,12 @@ const EdgeLayer: Component<{ isEdgeActive?: (edge: GraphEdge) => boolean }> = (p
   const editor = useNodeEditor();
 
   const getHandlePoint = (handle: HandleRef): NodePosition | undefined => {
+    const group = editor.getCollapsedGroup(handle.nodeId);
+    if (group) {
+      const box = editor.getGroupBounds(group);
+      const x = handle.type === "source" ? box.x + box.width : box.x;
+      return { x, y: box.y + box.height / 2 };
+    }
     const node = editor.graph.getNode(handle.nodeId);
     const offset = editor.geometry[handle.nodeId]?.handles[getHandleKey(handle.type, handle.handleId)];
     return node && offset && { x: node.position.x + offset.x, y: node.position.y + offset.y };
@@ -1583,6 +1902,8 @@ const EdgeLayer: Component<{ isEdgeActive?: (edge: GraphEdge) => boolean }> = (p
     const isSelected = () => editor.graph.isEdgeSelected(id);
     const points = createMemo(() => {
       const { source, sourceHandle, target, targetHandle } = edgeProps.edge;
+      const group = editor.getCollapsedGroup(source);
+      if (group && group.id === editor.getCollapsedGroup(target)?.id) return undefined;
       const from = getHandlePoint({ nodeId: source, type: "source", handleId: sourceHandle });
       const to = getHandlePoint({ nodeId: target, type: "target", handleId: targetHandle });
       return from && to ? { from, to } : undefined;
@@ -1831,7 +2152,22 @@ export const NodeEditorMinimap: Component<NodeEditorMinimapProps> = (props) => {
           if (event.currentTarget.hasPointerCapture(event.pointerId)) centerAt(event);
         }}
       >
-        <For each={editor.graph.nodes()}>
+        <For each={editor.graph.groups().filter((group) => group.collapsed)}>
+          {(group) => {
+            const box = createMemo(() => editor.getGroupBounds(group));
+            return (
+              <rect
+                x={box().x}
+                y={box().y}
+                width={box().width}
+                height={box().height}
+                rx="8"
+                class={editor.isGroupSelected(group.id) ? "fill-primary" : "fill-primary/50"}
+              />
+            );
+          }}
+        </For>
+        <For each={editor.graph.nodes().filter((node) => !editor.getCollapsedGroup(node.id))}>
           {(node) => (
             <rect
               x={node.position.x}
