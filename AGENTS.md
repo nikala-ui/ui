@@ -104,11 +104,11 @@ Nikala UI implements a 100% **Pure Copy-Paste Ownership** model for both compone
 
 ---
 
-## 5. Complete Catalog of Components (70) & Primitives (49)
+## 5. Complete Catalog of Components (71) & Primitives (49)
 
 ### UI & Desktop Components (`@nikala-ui/core`)
 
-`accordion`, `alert`, `aspect-ratio`, `avatar`, `badge`, `banner`, `breadcrumb`, `bubble`, `button`, `button-group`, `card`, `checkbox`, `collapsible`, `combobox`, `command`, `context-menu`, `dialog`, `dropdown-menu`, `dropzone`, `empty`, `field`, `footer`, `form`, `form-message`, `hover-card`, `icon-button`, `input`, `input-group`, `kbd`, `label`, `list`, `logo`, `marker`, `marquee`, `message`, `navbar`, `navigation-menu`, `node-editor`, `number-input`, `pagination`, `pin-input`, `popover`, `progress`, `radio-group`, `rating`, `resizable`, `review-card`, `scroll-area`, `select`, `separator`, `sheet`, `sidebar`, `skeleton`, `slider`, `spinner`, `stat`, `status`, `switch`, `table`, `tabs`, `textarea`, `theme-manager`, `timeline`, `titlebar`, `titlebar-tabs`, `toast`, `toggle`, `toggle-group`, `tooltip`, `updater-modal`.
+`accordion`, `alert`, `aspect-ratio`, `avatar`, `badge`, `banner`, `breadcrumb`, `bubble`, `button`, `button-group`, `card`, `checkbox`, `collapsible`, `combobox`, `command`, `context-menu`, `dialog`, `dropdown-menu`, `dropzone`, `empty`, `field`, `footer`, `form`, `form-message`, `hover-card`, `icon-button`, `input`, `input-group`, `kbd`, `label`, `list`, `logo`, `marker`, `marquee`, `message`, `navbar`, `navigation-menu`, `node-editor`, `number-input`, `pagination`, `pin-input`, `popover`, `progress`, `prompt-input`, `radio-group`, `rating`, `resizable`, `review-card`, `scroll-area`, `select`, `separator`, `sheet`, `sidebar`, `skeleton`, `slider`, `spinner`, `stat`, `status`, `switch`, `table`, `tabs`, `textarea`, `theme-manager`, `timeline`, `titlebar`, `titlebar-tabs`, `toast`, `toggle`, `toggle-group`, `tooltip`, `updater-modal`.
 
 ### Reactive Primitives / Hooks (`@nikala-ui/hooks`)
 

@@ -503,6 +503,24 @@ export const COMPONENT_METADATA: Record<string, ComponentMeta> = {
       "create-resize-observer",
     ],
   },
+  "prompt-input": {
+    title: "Prompt Input",
+    description: "A message field for chat interfaces with attachments, slash commands, toggles, a model select, and a stop button.",
+    dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
+    registryDependencies: [
+      "button",
+      "icon-button",
+      "list",
+      "popover",
+      "select",
+      "slider",
+      "switch",
+      "textarea",
+      "toggle",
+      "create-controllable-signal",
+      "create-drop-zone",
+    ],
+  },
   "table-of-contents": {
     title: "Table of Contents",
     description: "An accessible heading navigation tree with ScrollSpy tracking and smooth scrolling, composed of ScrollArea and List.",
@@ -770,6 +788,12 @@ export const BLOCK_METADATA: Record<string, ComponentMeta> = {
     description: "A workflow builder with a node canvas, settings panel, branching, and a simulated run.",
     dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
     registryDependencies: ["badge", "button", "empty", "field", "icon-button", "input", "node-editor", "create-clipboard", "create-node-graph"],
+  },
+  "chat-01": {
+    title: "Chat 01 — Assistant Conversation",
+    description: "A chat interface with a prompt input, attachments, slash commands, model choice, and a simulated streamed response.",
+    dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
+    registryDependencies: ["badge", "bubble", "button", "empty", "icon-button", "message", "prompt-input", "spinner", "create-chat-scroll"],
   },
   "otp-verification-01": {
     title: "OTP Verification 01 — Two-Factor Security Code",

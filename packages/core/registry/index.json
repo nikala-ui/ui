@@ -676,6 +676,30 @@
     ]
   },
   {
+    "name": "prompt-input",
+    "title": "Prompt Input",
+    "description": "A message field for chat interfaces with attachments, slash commands, toggles, a model select, and a stop button.",
+    "type": "registry:ui",
+    "dependencies": [
+      "clsx",
+      "tailwind-merge",
+      "lucide-solid"
+    ],
+    "registryDependencies": [
+      "button",
+      "icon-button",
+      "list",
+      "popover",
+      "select",
+      "slider",
+      "switch",
+      "textarea",
+      "toggle",
+      "create-controllable-signal",
+      "create-drop-zone"
+    ]
+  },
+  {
     "name": "radio-group",
     "title": "Radio Group",
     "description": "A set of checkable buttons built on Kobalte primitives where only one button can be checked at a time.",
@@ -1106,6 +1130,28 @@
       "progress",
       "alert",
       "create-app-updater"
+    ]
+  },
+  {
+    "name": "chat-01",
+    "title": "Chat 01 — Assistant Conversation",
+    "description": "A chat interface with a prompt input, attachments, slash commands, model choice, and a simulated streamed response.",
+    "type": "registry:block",
+    "dependencies": [
+      "clsx",
+      "tailwind-merge",
+      "lucide-solid"
+    ],
+    "registryDependencies": [
+      "badge",
+      "bubble",
+      "button",
+      "empty",
+      "icon-button",
+      "message",
+      "prompt-input",
+      "spinner",
+      "create-chat-scroll"
     ]
   },
   {

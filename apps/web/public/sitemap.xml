@@ -599,4 +599,16 @@
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <lastmod>2026-12-22</lastmod>
+    <loc>https://nikala.dev/docs/components/prompt-input</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <lastmod>2026-12-22</lastmod>
+    <loc>https://nikala.dev/blocks/chat-01</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

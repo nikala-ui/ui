@@ -53,12 +53,12 @@ const CATEGORIES: BlockCategoryCard[] = [
   {
     id: "application",
     title: "Application",
-    description: "Node-based workflow builders with a canvas, settings panel, and run status.",
-    href: "/blocks/workflow-01",
-    count: 1,
+    description: "Workflow builders with a node canvas and chat interfaces with attachments and commands.",
+    href: "/blocks/chat-01",
+    count: 2,
     icon: Workflow,
     isAvailable: true,
-    featured: "Workflow 01",
+    featured: "Chat 01, Workflow 01",
   },
   {
     id: "pricing",
