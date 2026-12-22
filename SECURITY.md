@@ -68,7 +68,7 @@ When a vulnerability report is received:
 ## 4. Scope & Key Security Considerations
 
 - **`@nikala-ui/cli`**: Secure path sanitization during component scaffolding, avoiding directory traversal or untrusted script execution.
-- **`@nikala-ui/mcp`**: Workspace directory boundary enforcement, safe tool execution, and secure SSE endpoint streaming.
+- **`@nikala-ui/mcp`**: Workspace directory boundary enforcement, safe tool execution, and a read-only remote HTTP endpoint.
 - **`@nikala-ui/core` & `@nikala-ui/hooks`**: Preventing Cross-Site Scripting (XSS), prototype pollution, unsafe DOM injections, and ensuring safe SSR hydration.
 
 Thank you for helping keep the Nikala UI ecosystem safe and secure for everyone!

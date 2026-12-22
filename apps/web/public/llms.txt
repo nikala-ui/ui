@@ -22,7 +22,7 @@ Nikala UI rejects heavy `node_modules` UI dependencies for component structures 
 - **Full Source Ownership**: The CLI writes components to `src/components/ui/` and primitive hooks directly to `src/hooks/`. Developers own, inspect, and customize all generated source files.
 - **Tauri v2 Desktop Native**: First-class support for cross-platform desktop applications (macOS, Windows 11, Linux) with custom frameless window chrome, drag regions, auto-updaters, and native OS hotkey primitives.
 - **Zero Lock-In**: Decoupled `@nikala-ui/cli` client, `@nikala-ui/core` registry, and `@nikala-ui/mcp` server for remote HTTP(S) manifest installs and direct AI IDE integration.
-- **Model Context Protocol (MCP)**: Native `@nikala-ui/mcp` integration supporting Stdio local execution (`npx @nikala-ui/mcp`) and remote HTTP/SSE streaming (`https://nikala.dev/api/mcp/sse`) with callable tools, pre-built AI prompts, and SolidJS engineering resources.
+- **Model Context Protocol (MCP)**: Native `@nikala-ui/mcp` integration supporting Stdio local execution (`npx @nikala-ui/mcp`) and remote Streamable HTTP (`https://nikala.dev/api/mcp`) with callable tools, pre-built AI prompts, and SolidJS engineering resources.
 
 ---
 

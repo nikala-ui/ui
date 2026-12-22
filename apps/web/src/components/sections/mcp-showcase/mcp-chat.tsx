@@ -17,7 +17,7 @@ export function McpChat() {
           </span>
         </div>
         <Badge variant="outline" class="border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 text-[10px] py-0">
-          Connected (Stdio/SSE)
+          Connected (Stdio/HTTP)
         </Badge>
       </div>
 
