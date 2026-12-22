@@ -9,6 +9,11 @@ export type PackageManager = "bun" | "pnpm" | "yarn" | "npm";
 // Standard npm package name regex validator (supports scoped packages and version specifiers)
 const NPM_PACKAGE_REGEX = /^(@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*(@[a-zA-Z0-9^~.*><=-]+)?$/;
 
+/** Name without the version, e.g. "@kobalte/core" for "@kobalte/core@^0.13.12". */
+export function getPackageName(dependency: string): string {
+  return dependency.replace(/(?<=.)@.*$/, "");
+}
+
 /**
  * Detects the package manager used in the target project workspace by checking lockfiles.
  *

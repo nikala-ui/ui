@@ -6,7 +6,7 @@
   "dependencies": [
     "clsx",
     "tailwind-merge",
-    "@kobalte/core"
+    "@kobalte/core@^0.13.12"
   ],
   "registryDependencies": [
     "scroll-area"
