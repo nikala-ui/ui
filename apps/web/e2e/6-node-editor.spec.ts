@@ -462,4 +462,40 @@ test.describe("6. Node Editor", () => {
       await expect(page.locator(card)).toContainText("Succeeded", { timeout: 10_000 });
     });
   });
+
+  test("should not scroll the page when menus and the search open", async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 800 });
+    await page.goto("/docs/components/node-editor");
+    await page.waitForLoadState("networkidle");
+    const editor = page.getByRole("application").nth(3);
+    await expect(editor.locator("[data-edge-id]")).toHaveCount(2);
+    await editor.evaluate((element) => element.scrollIntoView({ block: "center" }));
+    const getScroll = () => page.evaluate(() => window.scrollY);
+    const before = await getScroll();
+    expect(before).toBeGreaterThan(500);
+
+    const card = (await editor.locator("[data-group-id]").boundingBox())!;
+    const archive = (await editor.locator('[data-node-id="archive"]').boundingBox())!;
+    await page.mouse.move((card.x + card.width + archive.x) / 2, card.y + card.height / 2);
+    await page.getByRole("button", { name: "Insert node" }).click();
+    await expect(page.getByRole("textbox", { name: "Search nodes" })).toBeFocused();
+    expect(await getScroll()).toBe(before);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(await getScroll()).toBe(before);
+
+    const output = editor.locator('[data-node-id="schedule"] [data-handle-type="source"]');
+    const canvas = (await editor.boundingBox())!;
+    await dragTo(page, output, { x: canvas.x + 400, y: canvas.y + 40 });
+    await expect(page.getByRole("textbox", { name: "Search nodes" })).toBeFocused();
+    expect(await getScroll()).toBe(before);
+    await page.keyboard.press("Escape");
+
+    await editor.locator("[data-group-id]").click({ button: "right" });
+    await expect(page.getByRole("menuitem", { name: "Rename" })).toBeVisible();
+    expect(await getScroll()).toBe(before);
+    await page.getByRole("menuitem", { name: "Rename" }).click();
+    await expect(page.getByRole("textbox", { name: "Group name" })).toBeFocused();
+    expect(await getScroll()).toBe(before);
+  });
 });

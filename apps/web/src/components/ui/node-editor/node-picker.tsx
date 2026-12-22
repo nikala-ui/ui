@@ -72,7 +72,8 @@ export const NodePicker: Component<{ onClose: () => void }> = (props) => {
         class="p-0"
         onOpenAutoFocus={(event: Event) => {
           event.preventDefault();
-          inputRef?.focus();
+          /* The popover is not positioned yet, so scrolling to the input would move the page. */
+          inputRef?.focus({ preventScroll: true });
         }}
         onCloseAutoFocus={(event: Event) => event.preventDefault()}
       >
