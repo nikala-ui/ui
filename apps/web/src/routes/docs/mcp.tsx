@@ -105,7 +105,7 @@ export default function McpDocsPage() {
               <h3 class="font-semibold text-sm">Option 2: Remote SSE Transport (HTTP)</h3>
             </div>
             <p class="text-xs text-muted-foreground">
-              For web-based AI tools or assistants supporting Server-Sent Events (SSE) remote MCP connections:
+              For web-based AI tools or assistants supporting Server-Sent Events (SSE) remote MCP connections. This endpoint is read-only: tools that access your project files require the local Stdio server.
             </p>
             <CodeBlock code={sseEndpointCode} lang="ts" />
           </div>

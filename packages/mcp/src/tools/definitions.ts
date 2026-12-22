@@ -178,3 +178,13 @@ export const MCP_TOOLS: Tool[] = [
     },
   },
 ];
+
+/** Tools that touch the local filesystem and are only available over stdio. */
+export const WORKSPACE_TOOLS: ReadonlySet<string> = new Set([
+  "install_component",
+  "install_hook",
+  "validate_project",
+  "inspect_workspace",
+  "generate_ai_rules",
+  "diff_component",
+]);

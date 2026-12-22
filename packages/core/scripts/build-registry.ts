@@ -251,17 +251,19 @@ async function buildRegistry() {
 
   for (const [hookName, meta] of Object.entries(HOOK_METADATA)) {
     const hookFileName = `${hookName}.ts`;
-    const hookFilePath = path.join(hooksSourceDir, hookFileName);
-    const hookFiles = [];
+    const hookFilePath = path.join(hooksSourceDir, meta.sourceFile ?? hookFileName);
 
-    if (await fs.pathExists(hookFilePath)) {
-      const hookContent = await fs.readFile(hookFilePath, "utf-8");
-      hookFiles.push({
-        path: `hooks/${hookFileName}`,
-        content: hookContent,
-        type: "registry:hook" as const,
-      });
+    if (!(await fs.pathExists(hookFilePath))) {
+      throw new Error(`Source file for hook "${hookName}" not found: ${hookFilePath}`);
     }
+
+    const hookFiles = [
+      {
+        path: `hooks/${hookFileName}`,
+        content: await fs.readFile(hookFilePath, "utf-8"),
+        type: "registry:hook" as const,
+      },
+    ];
 
     const registryItem: RegistryItem = {
       name: hookName,
@@ -269,6 +271,7 @@ async function buildRegistry() {
       description: meta.description,
       type: "registry:hook",
       dependencies: meta.dependencies,
+      registryDependencies: meta.registryDependencies,
       files: hookFiles,
     };
 
@@ -281,6 +284,7 @@ async function buildRegistry() {
       description: meta.description,
       type: "registry:hook",
       dependencies: meta.dependencies,
+      registryDependencies: meta.registryDependencies,
     });
 
     console.log(pc.green(`  ✓ Generated registry/${hookName}.json`));

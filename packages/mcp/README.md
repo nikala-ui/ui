@@ -39,6 +39,8 @@ Add `@nikala-ui/mcp` to your MCP configuration file (e.g. `mcp.json` or Claude D
 If your AI assistant supports SSE / Remote MCP endpoints:
 
 - **SSE Endpoint URL**: `https://nikala.dev/api/mcp/sse`
+
+The remote endpoint is read-only: it can list, search, and return source code. Tools that access your project files (`install_component`, `install_hook`, `validate_project`, `inspect_workspace`, `generate_ai_rules`, `diff_component`) require the local Stdio server.
 - **Messages Endpoint URL**: `https://nikala.dev/api/mcp/messages`
 
 ---

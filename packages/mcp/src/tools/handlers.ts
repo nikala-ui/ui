@@ -67,6 +67,18 @@ async function resolveWorkspaceRoot(customWorkspaceDir?: string): Promise<string
   return cwd;
 }
 
+/**
+ * Resolves an install directory and rejects paths outside the workspace root.
+ */
+function resolveTargetDir(workspaceRoot: string, targetDir: string): string {
+  const resolved = path.resolve(workspaceRoot, targetDir);
+  const relative = path.relative(workspaceRoot, resolved);
+  if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+    throw new Error(`target_dir '${targetDir}' must be inside the workspace root.`);
+  }
+  return resolved;
+}
+
 const cursorRuleContent = `---
 description: Nikala UI & SolidJS Reactivity Development Rules
 globs: **/*.{ts,tsx,js,jsx}
@@ -237,7 +249,7 @@ export async function handleToolCall(name: string, args: Record<string, unknown>
 
     const workspaceRoot = await resolveWorkspaceRoot(args?.workspace_dir as string | undefined);
     const targetDirRelative = String(args?.target_dir || "src/components/ui");
-    const targetDir = path.resolve(workspaceRoot, targetDirRelative);
+    const targetDir = resolveTargetDir(workspaceRoot, targetDirRelative);
 
     await fs.ensureDir(targetDir);
 
@@ -283,7 +295,7 @@ export async function handleToolCall(name: string, args: Record<string, unknown>
 
     const workspaceRoot = await resolveWorkspaceRoot(args?.workspace_dir as string | undefined);
     const targetDirRelative = String(args?.target_dir || "src/hooks");
-    const targetDir = path.resolve(workspaceRoot, targetDirRelative);
+    const targetDir = resolveTargetDir(workspaceRoot, targetDirRelative);
 
     await fs.ensureDir(targetDir);
 

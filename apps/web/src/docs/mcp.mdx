@@ -37,6 +37,8 @@ Use Stdio with Cursor, Antigravity, Claude Desktop, and other local MCP clients.
 
 ### Remote SSE Transport
 
+The remote endpoint is read-only: it can list, search, and return source code. Tools that access your project files (`install_component`, `install_hook`, `validate_project`, `inspect_workspace`, `generate_ai_rules`, `diff_component`) require the local Stdio server.
+
 For web-based AI tools or assistants supporting remote Server-Sent Events connections:
 
 ```text
