@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@kobalte/core": "^0.13.12",
-    "@modelcontextprotocol/sdk": "^1.2.0",
+    "@modelcontextprotocol/sdk": "^1.32.0",
     "@nikala-ui/cli": "workspace:*",
     "@nikala-ui/core": "workspace:*",
     "@nikala-ui/hooks": "workspace:*",
@@ -46,7 +46,7 @@
     "solid-js": "^1.9.5",
     "tailwind-merge": "^3.6.0",
     "tiptap-markdown": "^0.9.0",
-    "vite": "^8.0.0"
+    "vite": "^8.2.4"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.0",
@@ -55,7 +55,7 @@
     "tailwindcss": "^4.0.7",
     "vite-plugin-lucide-preprocess": "^1.5.2",
     "vite-plugin-solid": "^2.11.14",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.11"
   },
   "engines": {
     "node": ">=24"

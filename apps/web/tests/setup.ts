@@ -44,6 +44,13 @@ if (typeof window === "undefined") {
   (globalThis as any).location = win.location;
   (globalThis as any).CustomEvent = win.CustomEvent;
   (globalThis as any).Event = win.Event;
+  (globalThis as any).MutationObserver = class MutationObserver {
+    observe() {}
+    disconnect() {}
+    takeRecords() {
+      return [];
+    }
+  };
 
   try {
     Object.defineProperty(globalThis, "navigator", {
