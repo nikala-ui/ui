@@ -21,9 +21,8 @@ const stdioConfigCode = `
   }
 }`;
 
-const sseEndpointCode = `// Remote SSE Connection Endpoint
-URL: https://nikala.dev/api/mcp/sse
-Messages: https://nikala.dev/api/mcp/messages`;
+const httpEndpointCode = `// Remote endpoint (Streamable HTTP)
+URL: https://nikala.dev/api/mcp`;
 
 export default function McpDocsPage() {
   return (
@@ -83,7 +82,7 @@ export default function McpDocsPage() {
         {/* 2. Configuration & Transports */}
         <DocSectionHeader
           title="Configuration & Setup"
-          description="Support for both Stdio local execution and remote HTTP/SSE transports"
+          description="Support for both Stdio local execution and remote Streamable HTTP transports"
         />
 
         <div class="space-y-6">
@@ -102,12 +101,12 @@ export default function McpDocsPage() {
           <div class="p-4 rounded-lg border border-border/60 bg-muted/20 space-y-3">
             <div class="flex items-center gap-2">
               <Globe class="w-4 h-4 text-primary" />
-              <h3 class="font-semibold text-sm">Option 2: Remote SSE Transport (HTTP)</h3>
+              <h3 class="font-semibold text-sm">Option 2: Remote HTTP Transport</h3>
             </div>
             <p class="text-xs text-muted-foreground">
-              For web-based AI tools or assistants supporting Server-Sent Events (SSE) remote MCP connections. This endpoint is read-only: tools that access your project files require the local Stdio server.
+              For web-based AI tools or assistants supporting remote MCP servers over Streamable HTTP. This endpoint is read-only: tools that access your project files require the local Stdio server.
             </p>
-            <CodeBlock code={sseEndpointCode} lang="ts" />
+            <CodeBlock code={httpEndpointCode} lang="ts" />
           </div>
         </div>
 

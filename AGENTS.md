@@ -31,7 +31,7 @@ nikala-ui/
 - **`packages/cli`**: The command-line client (`nikala` / `npx @nikala-ui/cli`). Handles project initialization, interactive multiselect for UI components and `--hook` primitives, theme configuration, and diagnostic validation.
 - **`packages/core`**: Central registry containing full source manifests for Kobalte-based UI components.
 - **`packages/hooks`**: Standalone primitives library providing 40 reactive hooks written specifically for SolidJS fine-grained reactivity.
-- **`packages/mcp`**: Model Context Protocol (MCP) server integration supporting Stdio local execution (`npx @nikala-ui/mcp`) and remote HTTP/SSE streaming (`https://nikala.dev/api/mcp/sse`) with callable tools (`list_components`, `install_component`, `validate_project`, `inspect_workspace`), pre-built AI prompts, and SolidJS engineering resources.
+- **`packages/mcp`**: Model Context Protocol (MCP) server integration supporting Stdio local execution (`npx @nikala-ui/mcp`) and remote Streamable HTTP (`https://nikala.dev/api/mcp`) with callable tools (`list_components`, `install_component`, `validate_project`, `inspect_workspace`), pre-built AI prompts, and SolidJS engineering resources.
 
 ---
 
