@@ -209,4 +209,60 @@ test.describe("6. Node Editor", () => {
     await dragTo(page, output, await centerOf(page.locator('[data-node-id="confirm"]')));
     await expect(page.locator("[data-edge-id]")).toHaveCount(5);
   });
+
+  test("should remove a connection with the button shown on hover", async ({ page }) => {
+    const from = await centerOf(page.locator('[data-node-id="webhook"] [data-handle-type="source"]'));
+    const to = await centerOf(page.locator('[data-node-id="customer"] [data-handle-type="target"]'));
+    await page.mouse.move(from.x + (to.x - from.x) * 0.25, from.y);
+    await page.getByRole("button", { name: "Remove connection" }).click();
+    await expect(page.locator("[data-edge-id]")).toHaveCount(3);
+  });
+
+  test("should insert a node into a connection", async ({ page }) => {
+    const from = await centerOf(page.locator('[data-node-id="webhook"] [data-handle-type="source"]'));
+    const to = await centerOf(page.locator('[data-node-id="customer"] [data-handle-type="target"]'));
+    await page.mouse.move((from.x + to.x) / 2, from.y);
+    await page.getByRole("button", { name: "Insert node" }).click();
+    await expect(page.getByRole("textbox", { name: "Search nodes" })).toBeFocused();
+    await page.keyboard.type("email");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("[data-node-id]")).toHaveCount(6);
+    await expect(page.locator("[data-edge-id]")).toHaveCount(5);
+
+    const added = (await page.locator("[data-node-id][data-selected]").boundingBox())!;
+    const next = (await page.locator('[data-node-id="customer"]').boundingBox())!;
+    expect(next.x).toBeGreaterThan(added.x + added.width);
+
+    await page.keyboard.press("Control+z");
+    await expect(page.locator("[data-node-id]")).toHaveCount(5);
+    await expect(page.locator("[data-edge-id]")).toHaveCount(4);
+    expect((await centerOf(page.locator('[data-node-id="customer"] [data-handle-type="target"]'))).x).toBeCloseTo(to.x, 0);
+  });
+
+  test("should detach and reconnect a line by dragging its input", async ({ page }) => {
+    const canvas = (await page.getByRole("application").boundingBox())!;
+    const input = page.locator('[data-node-id="customer"] [data-handle-type="target"]');
+    await dragTo(page, input, await centerOf(input));
+    await expect(page.locator("[data-edge-id]")).toHaveCount(4);
+    await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
+
+    await dragTo(page, input, await centerOf(page.locator('[data-node-id="confirm"]')));
+    await expect(page.locator("[data-edge-id]")).toHaveCount(4);
+    await expect(page.getByLabel("Connection from webhook to confirm")).toHaveCount(1);
+    await page.getByRole("button", { name: "Undo" }).click();
+
+    await dragTo(page, input, { x: canvas.x + 300, y: canvas.y + canvas.height - 130 });
+    await expect(page.locator("[data-edge-id]")).toHaveCount(3);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("should disconnect a node from the context menu", async ({ page }) => {
+    const node = page.locator('[data-node-id="customer"]');
+    await node.click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Disconnect" }).click();
+    await expect(page.locator("[data-edge-id]")).toHaveCount(2);
+    await expect(page.locator("[data-node-id]")).toHaveCount(5);
+    await node.click({ button: "right" });
+    await expect(page.getByRole("menuitem", { name: "Disconnect" })).toHaveAttribute("aria-disabled", "true");
+  });
 });

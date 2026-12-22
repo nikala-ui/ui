@@ -52,6 +52,38 @@ describe("createNodeGraph", () => {
     expect(graph.edges()).toHaveLength(1);
   });
 
+  it("inserts a node into an edge as one undo step", () => {
+    const graph = setup();
+    const node = { position: { x: 100, y: 0 }, data: { label: "Middle" } };
+    const id = graph.insertNode("a-b", node, { output: "true" });
+    expect(graph.edges()).toHaveLength(2);
+    expect(graph.edges()).toContainEqual({ id: "a-b", source: "a", target: id });
+    expect(graph.edges().at(-1)).toMatchObject({ source: id, sourceHandle: "true", target: "b" });
+
+    graph.undo();
+    expect(graph.toJSON()).toEqual(setup().toJSON());
+    expect(graph.insertNode("missing", node)).toBeNull();
+  });
+
+  it("moves an edge to another node", () => {
+    const graph = setup();
+    expect(graph.canConnect({ source: "a", target: "b" })).toBe(false);
+    expect(graph.canConnect({ source: "a", target: "b" }, "a-b")).toBe(true);
+
+    expect(graph.reconnect("a-b", { source: "a", target: "b" })).toBe(true);
+    expect(graph.canUndo()).toBe(false);
+    expect(graph.reconnect("a-b", { source: "a", target: "a" })).toBe(false);
+    expect(graph.reconnect("a-b", { source: "a", target: "c" })).toBe(true);
+    expect(graph.edges()).toEqual([{ id: "a-b", source: "a", target: "c" }]);
+  });
+
+  it("disconnects nodes without removing them", () => {
+    const graph = setup();
+    graph.disconnectNodes(["b"]);
+    expect(graph.edges()).toEqual([]);
+    expect(graph.nodes()).toHaveLength(3);
+  });
+
   it("removes attached edges with a node and restores both on undo", () => {
     const graph = setup();
     graph.select({ nodes: ["a"] });

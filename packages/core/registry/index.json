@@ -567,6 +567,7 @@
       "popover",
       "status",
       "tooltip",
+      "create-hover",
       "create-node-graph",
       "create-pan-zoom",
       "create-resize-observer"

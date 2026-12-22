@@ -76,8 +76,25 @@ export interface CreateNodeGraphReturn<T> {
   duplicateNodes: (ids: string[]) => string[];
   /** Remove nodes together with their edges */
   removeNodes: (ids: string[]) => void;
-  /** Whether a connection would be accepted by `connect` */
-  canConnect: (connection: GraphConnection) => boolean;
+  /**
+   * Place a new node on an edge. The edge then ends at the new node, and a second edge leads
+   * on to the previous target. Returns the node ID, or null when the edge does not exist or
+   * one of the connections is not valid.
+   */
+  insertNode: (
+    edgeId: string,
+    node: Omit<GraphNode<T>, "id"> & { id?: string },
+    handles?: { input?: string; output?: string }
+  ) => string | null;
+  /** Remove all edges of the given nodes */
+  disconnectNodes: (ids: string[]) => void;
+  /**
+   * Whether a connection would be accepted by `connect`, or by `reconnect` when the ID of the
+   * edge being replaced is given
+   */
+  canConnect: (connection: GraphConnection, replacedEdgeId?: string) => boolean;
+  /** Move an existing edge to other nodes or handles. Returns false when it is not valid. */
+  reconnect: (edgeId: string, connection: GraphConnection) => boolean;
   /** Add an edge. Returns its ID, or null when the connection is not valid. */
   connect: (connection: GraphConnection) => string | null;
   removeEdges: (ids: string[]) => void;
@@ -307,7 +324,56 @@ export function createNodeGraph<T = Record<string, unknown>>(
     apply({ nodes, edges });
   };
 
-  const canConnect = (connection: GraphConnection) => isConnectionAllowed(connection, store);
+  const canConnect = (connection: GraphConnection, replacedEdgeId?: string) =>
+    isConnectionAllowed(connection, {
+      nodes: store.nodes,
+      edges: store.edges.filter((edge) => edge.id !== replacedEdgeId),
+    });
+
+  const reconnect = (edgeId: string, connection: GraphConnection): boolean => {
+    const graph = snapshot();
+    const index = graph.edges.findIndex((edge) => edge.id === edgeId);
+    if (index === -1 || !untrack(() => canConnect(connection, edgeId))) return false;
+
+    const next = { ...createEdge(connection, graph.edges), id: edgeId };
+    const { source, sourceHandle, target, targetHandle } = graph.edges[index];
+    const isUnchanged =
+      next.source === source &&
+      next.sourceHandle === sourceHandle &&
+      next.target === target &&
+      next.targetHandle === targetHandle;
+    if (isUnchanged) return true;
+
+    apply({ ...graph, edges: graph.edges.map((edge) => (edge.id === edgeId ? next : edge)) });
+    return true;
+  };
+
+  const insertNode: CreateNodeGraphReturn<T>["insertNode"] = (edgeId, node, handles) => {
+    const graph = snapshot();
+    const edge = graph.edges.find((item) => item.id === edgeId);
+    if (!edge) return null;
+
+    const id = node.id ?? createUniqueId("node", graph.nodes);
+    if (graph.nodes.some((existing) => existing.id === id)) return null;
+    const nodes = [...graph.nodes, clonePlain({ ...node, id }) as GraphNode<T>];
+    const others = graph.edges.filter((item) => item.id !== edgeId);
+    const { source, sourceHandle, target, targetHandle } = edge;
+
+    const incoming = {
+      ...createEdge({ source, sourceHandle, target: id, targetHandle: handles?.input }, others),
+      id: edgeId,
+    };
+    if (!isConnectionAllowed(incoming, { nodes, edges: others })) return null;
+    const edges = [...others, incoming];
+    const outgoing = createEdge(
+      { source: id, sourceHandle: handles?.output, target, targetHandle },
+      edges
+    );
+    if (!isConnectionAllowed(outgoing, { nodes, edges })) return null;
+
+    apply({ nodes, edges: [...edges, outgoing] });
+    return id;
+  };
 
   const connect = (connection: GraphConnection): string | null => {
     if (!untrack(() => canConnect(connection))) return null;
@@ -342,8 +408,17 @@ export function createNodeGraph<T = Record<string, unknown>>(
     updateNodeData,
     moveNodes,
     duplicateNodes,
+    insertNode,
+    disconnectNodes: (ids) =>
+      remove(
+        [],
+        unwrap(store)
+          .edges.filter((edge) => ids.includes(edge.source) || ids.includes(edge.target))
+          .map((edge) => edge.id)
+      ),
     removeNodes: (ids) => remove(ids, []),
     canConnect,
+    reconnect,
     connect,
     removeEdges: (ids) => remove([], ids),
     commit,

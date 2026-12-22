@@ -494,6 +494,7 @@ export const COMPONENT_METADATA: Record<string, ComponentMeta> = {
       "popover",
       "status",
       "tooltip",
+      "create-hover",
       "create-node-graph",
       "create-pan-zoom",
       "create-resize-observer",

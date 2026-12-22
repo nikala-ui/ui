@@ -19,7 +19,7 @@ import {
 } from "solid-js";
 import { createStore, produce } from "solid-js/store";
 import { Dynamic } from "solid-js/web";
-import { BoxSelect, Copy, Focus, Plus, Redo2, Trash2, Undo2, X, ZoomIn, ZoomOut } from "lucide-solid";
+import { BoxSelect, Copy, Focus, Plus, Redo2, Trash2, Undo2, Unlink, X, ZoomIn, ZoomOut } from "lucide-solid";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
@@ -58,6 +58,7 @@ import type {
   NewNodeConnection,
   NodePosition,
 } from "@/hooks/create-node-graph";
+import { createHover } from "@/hooks/create-hover";
 import { createPanZoom, type CreatePanZoomReturn } from "@/hooks/create-pan-zoom";
 import { createElementSize, createResizeObserver } from "@/hooks/create-resize-observer";
 import { cn } from "@/lib/cn";
@@ -65,6 +66,7 @@ import { cn } from "@/lib/cn";
 const FIT_PADDING = 48;
 const DRAG_THRESHOLD = 3;
 const KEYBOARD_STEP = 10;
+const NODE_GAP = 60;
 const DEFAULT_NODE_SIZE = { width: 208, height: 64 };
 
 export type NodeHandleType = "source" | "target";
@@ -102,8 +104,11 @@ export interface NodeTemplate<T = Record<string, unknown>> {
   output?: string | false;
 }
 
-interface DroppedConnection {
-  from: HandleRef;
+interface PickerRequest {
+  /** Handle the new node gets connected to */
+  from?: HandleRef;
+  /** Edge the new node gets inserted into */
+  edgeId?: string;
   /** Canvas position of the pointer */
   point: NodePosition;
   /** Viewport position of the pointer */
@@ -137,13 +142,18 @@ interface NodeEditorContextValue {
   fitView: () => void;
   connectingFrom: Accessor<HandleRef | undefined>;
   connectionPoint: Accessor<NodePosition | undefined>;
-  startConnection: (from: HandleRef, point?: NodePosition) => void;
+  /** Pass an edge ID to pick up the loose end of an existing edge */
+  startConnection: (from: HandleRef, point?: NodePosition, detachedEdgeId?: string) => void;
+  detachedEdgeId: Accessor<string | undefined>;
   moveConnection: (point: NodePosition) => void;
   finishConnection: (to?: HandleRef) => void;
   canConnectTo: (to: HandleRef) => boolean;
+  openPicker: (request: PickerRequest) => void;
+  /** Inserts a node into an edge and makes room for it when needed */
+  insertFromTemplate: (template: NodeTemplate<any>, edgeId: string, point: NodePosition) => void;
   /** Connects to the handle or node under the pointer, or offers new nodes on empty canvas */
   dropConnection: (clientX: number, clientY: number) => void;
-  droppedConnection: Accessor<DroppedConnection | undefined>;
+  pickerRequest: Accessor<PickerRequest | undefined>;
 }
 
 const NodeEditorContext = createContext<NodeEditorContextValue>();
@@ -183,9 +193,13 @@ function readHandle(element: HTMLElement): HandleRef {
   };
 }
 
-/** Templates that have a handle on the side the dragged connection needs. */
-function getCompatibleTemplates<T>(templates: NodeTemplate<T>[], from: HandleRef) {
-  return templates.filter((item) => (from.type === "source" ? item.input : item.output) !== false);
+/** Templates that have the handles the new node needs for its connections. */
+function getCompatibleTemplates<T>(templates: NodeTemplate<T>[], from?: HandleRef) {
+  return templates.filter(
+    (item) =>
+      (from?.type === "target" || item.input !== false) &&
+      (from?.type === "source" || item.output !== false)
+  );
 }
 
 function getEdgePath(from: NodePosition, to: NodePosition): string {
@@ -248,7 +262,8 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
   const [geometry, setGeometry] = createStore<Record<string, NodeGeometry | undefined>>({});
   const [connectingFrom, setConnectingFrom] = createSignal<HandleRef>();
   const [connectionPoint, setConnectionPoint] = createSignal<NodePosition>();
-  const [droppedConnection, setDroppedConnection] = createSignal<DroppedConnection>();
+  const [detachedEdgeId, setDetachedEdgeId] = createSignal<string>();
+  const [pickerRequest, setPickerRequest] = createSignal<PickerRequest>();
 
   const measureNode = (id: string) => {
     const element = nodeElements.get(id);
@@ -360,13 +375,55 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     return id;
   };
 
+  const insertFromTemplate = (template: NodeTemplate<T>, edgeId: string, point: NodePosition) => {
+    const graph = local.graph;
+    const edge = graph.edges().find((item) => item.id === edgeId);
+    const source = edge && graph.getNode(edge.source);
+    const target = edge && graph.getNode(edge.target);
+    if (!edge || !source || !target) return;
+
+    const position = {
+      x: Math.round(point.x - DEFAULT_NODE_SIZE.width / 2),
+      y: Math.round(point.y - DEFAULT_NODE_SIZE.height / 2),
+    };
+    const start = source.position.x + (geometry[source.id] ?? DEFAULT_NODE_SIZE).width;
+    const missingSpace = DEFAULT_NODE_SIZE.width + NODE_GAP * 2 - (target.position.x - start);
+
+    if (target.position.x > start && missingSpace > 0) {
+      position.x = Math.round(start + NODE_GAP);
+      const downstream = new Set([edge.target]);
+      for (const id of downstream) {
+        for (const next of graph.edges()) {
+          if (next.source === id && next.target !== edge.source) downstream.add(next.target);
+        }
+      }
+      const positions: Record<string, NodePosition> = {};
+      for (const id of downstream) {
+        const node = graph.getNode(id);
+        if (node && node.position.x > start) {
+          positions[id] = { x: Math.round(node.position.x + missingSpace), y: node.position.y };
+        }
+      }
+      graph.moveNodes(positions, { transient: true });
+    }
+
+    const id = graph.insertNode(
+      edgeId,
+      { type: template.type, position, data: template.data },
+      { input: template.input || undefined, output: template.output || undefined }
+    );
+    if (id) graph.select({ nodes: [id] });
+    else graph.rollback();
+  };
+
   const [isMenuOpen, setIsMenuOpen] = createSignal(false);
   const [menuTarget, setMenuTarget] = createSignal<MenuTarget>();
 
   const updateMenuTarget = (event: MouseEvent) => {
     const element = event.target as Element;
     const nodeId = element.closest<HTMLElement>("[data-node-id]")?.dataset.nodeId;
-    const edgeId = element.closest<SVGElement>("[data-edge-id]")?.dataset.edgeId;
+    const edgeElement = element.closest<HTMLElement>("[data-edge-id], [data-edge-actions]");
+    const edgeId = edgeElement?.dataset.edgeId ?? edgeElement?.dataset.edgeActions;
     setMenuTarget({
       type: nodeId ? "node" : edgeId ? "edge" : "canvas",
       id: nodeId ?? edgeId,
@@ -386,6 +443,7 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
 
   const restoreFocus = (event: Event) => {
     event.preventDefault();
+    if (pickerRequest()) return;
     const element = nodeElements.get(menuTarget()?.id ?? "") ?? rootRef;
     element.focus({ preventScroll: true });
   };
@@ -393,20 +451,24 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
   const cancelConnection = () => {
     setConnectingFrom(undefined);
     setConnectionPoint(undefined);
-    setDroppedConnection(undefined);
+    setDetachedEdgeId(undefined);
+    setPickerRequest(undefined);
   };
 
   const canConnectTo = (to: HandleRef) => {
     const from = connectingFrom();
     const connection = from && toConnection(from, to);
-    return Boolean(connection && local.graph.canConnect(connection));
+    return Boolean(connection && local.graph.canConnect(connection, detachedEdgeId()));
   };
 
   const finishConnection = (to?: HandleRef) => {
     const from = connectingFrom();
     const connection = from && to && toConnection(from, to);
+    const edgeId = detachedEdgeId();
     cancelConnection();
-    if (connection) local.graph.connect(connection);
+    if (!connection) return;
+    if (edgeId) local.graph.reconnect(edgeId, connection);
+    else local.graph.connect(connection);
   };
 
   const dropConnection = (clientX: number, clientY: number) => {
@@ -423,12 +485,18 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
       return finishConnection(handles.map(readHandle).find(canConnectTo));
     }
 
+    const edgeId = detachedEdgeId();
+    if (edgeId) {
+      cancelConnection();
+      return local.graph.removeEdges([edgeId]);
+    }
+
     if (getCompatibleTemplates(local.nodeTemplates ?? [], from).length === 0) {
       return cancelConnection();
     }
     const point = toCanvasPoint(clientX, clientY);
     setConnectionPoint(point);
-    setDroppedConnection({ from, point, anchor: { x: clientX, y: clientY } });
+    setPickerRequest({ from, point, anchor: { x: clientX, y: clientY } });
   };
 
   const context: NodeEditorContextValue = {
@@ -448,7 +516,11 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     fitView,
     connectingFrom,
     connectionPoint,
-    startConnection: (from, point) => {
+    detachedEdgeId,
+    openPicker: setPickerRequest,
+    insertFromTemplate,
+    startConnection: (from, point, edgeId) => {
+      setDetachedEdgeId(edgeId);
       setConnectionPoint(point);
       setConnectingFrom(from);
     },
@@ -456,7 +528,7 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     finishConnection,
     canConnectTo,
     dropConnection,
-    droppedConnection,
+    pickerRequest,
   };
 
   /* A click on the empty canvas clears the selection, a pan does not. */
@@ -597,6 +669,13 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
 
 const EditorMenuItems: Component<{ target?: MenuTarget }> = (props) => {
   const editor = useNodeEditor();
+  const hasConnections = () =>
+    editor.graph
+      .edges()
+      .some(
+        (edge) =>
+          editor.graph.isNodeSelected(edge.source) || editor.graph.isNodeSelected(edge.target)
+      );
 
   return (
     <Switch
@@ -647,6 +726,14 @@ const EditorMenuItems: Component<{ target?: MenuTarget }> = (props) => {
           Duplicate
           <ContextMenuShortcut>Ctrl D</ContextMenuShortcut>
         </ContextMenuItem>
+        <ContextMenuItem
+          class="gap-2"
+          disabled={!hasConnections()}
+          onSelect={() => editor.graph.disconnectNodes(editor.graph.selectedNodeIds())}
+        >
+          <Unlink class="size-4" />
+          Disconnect
+        </ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem
           class="gap-2 text-destructive focus:text-destructive"
@@ -673,16 +760,16 @@ const EditorMenuItems: Component<{ target?: MenuTarget }> = (props) => {
 
 /* --- Node Picker --- */
 
-/** Searchable list of nodes, shown where a connection was dropped on the canvas. */
+/** Searchable list of nodes to connect to a dropped line or to insert into an edge. */
 const NodePicker: Component<{ onClose: () => void }> = (props) => {
   const editor = useNodeEditor();
   let inputRef: HTMLInputElement | undefined;
 
   const getMatches = (search: string) => {
-    const dropped = editor.droppedConnection();
-    if (!dropped) return [];
+    const request = editor.pickerRequest();
+    if (!request) return [];
     const query = search.trim().toLowerCase();
-    return getCompatibleTemplates(editor.templates(), dropped.from).filter((template) =>
+    return getCompatibleTemplates(editor.templates(), request.from).filter((template) =>
       [template.label, template.description, template.type].some((text) =>
         text?.toLowerCase().includes(query)
       )
@@ -690,19 +777,21 @@ const NodePicker: Component<{ onClose: () => void }> = (props) => {
   };
 
   const addNode = (template: NodeTemplate<any>) => {
-    const dropped = editor.droppedConnection();
-    if (!dropped) return;
-    const { from, point } = dropped;
+    const request = editor.pickerRequest();
+    if (!request) return;
+    const { from, edgeId, point } = request;
     const y = point.y - DEFAULT_NODE_SIZE.height / 2;
 
-    if (from.type === "source") {
+    if (edgeId) {
+      editor.insertFromTemplate(template, edgeId, point);
+    } else if (from?.type === "source") {
       const connection = {
         source: from.nodeId,
         sourceHandle: from.handleId,
         targetHandle: template.input || undefined,
       };
       editor.addFromTemplate(template, { x: point.x, y }, connection);
-    } else {
+    } else if (from) {
       const connection = {
         target: from.nodeId,
         targetHandle: from.handleId,
@@ -716,11 +805,11 @@ const NodePicker: Component<{ onClose: () => void }> = (props) => {
   return (
     <Popover
       modal
-      open={Boolean(editor.droppedConnection())}
+      open={Boolean(editor.pickerRequest())}
       onOpenChange={(isOpen) => {
         if (!isOpen) props.onClose();
       }}
-      getAnchorRect={() => editor.droppedConnection()?.anchor}
+      getAnchorRect={() => editor.pickerRequest()?.anchor}
       placement="right-start"
       gutter={8}
     >
@@ -978,14 +1067,36 @@ export const NodeHandle: Component<NodeHandleProps> = (props) => {
   onMount(() => editor.measureNode(node.id));
   createEffect(on(() => local.offset, () => editor.measureNode(node.id), { defer: true }));
 
+  let isDragging = false;
+
   const handlePointerDown = (event: PointerEvent & { currentTarget: HTMLButtonElement }) => {
-    if (event.button !== 0 || editor.panZoom.isSpacePressed()) return;
+    if (event.button !== 0 || event.ctrlKey || editor.panZoom.isSpacePressed()) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    editor.startConnection(ref(), editor.toCanvasPoint(event.clientX, event.clientY));
+    isDragging = true;
+    const point = editor.toCanvasPoint(event.clientX, event.clientY);
+
+    /* Dragging a connected input picks up its latest edge instead of starting a new one. */
+    const edge =
+      local.type === "target"
+        ? editor.graph
+            .edges()
+            .filter((item) => item.target === node.id && item.targetHandle === local.id)
+            .at(-1)
+        : undefined;
+    if (edge) {
+      const source: HandleRef = {
+        nodeId: edge.source,
+        type: "source",
+        handleId: edge.sourceHandle,
+      };
+      editor.startConnection(source, point, edge.id);
+    } else {
+      editor.startConnection(ref(), point);
+    }
   };
 
   const handlePointerMove = (event: PointerEvent) => {
-    if (!isOrigin() || !editor.connectionPoint() || editor.droppedConnection()) return;
+    if (!isDragging || !editor.connectingFrom()) return;
     editor.moveConnection(editor.toCanvasPoint(event.clientX, event.clientY));
   };
 
@@ -1007,9 +1118,13 @@ export const NodeHandle: Component<NodeHandleProps> = (props) => {
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={(event) => {
-        if (isOrigin()) editor.dropConnection(event.clientX, event.clientY);
+        if (isDragging) editor.dropConnection(event.clientX, event.clientY);
+        isDragging = false;
       }}
-      onPointerCancel={() => editor.finishConnection()}
+      onPointerCancel={() => {
+        isDragging = false;
+        editor.finishConnection();
+      }}
       onClick={handleClick}
       class={cn(
         "absolute size-3 -translate-y-1/2 cursor-crosshair touch-none rounded-lg border-2 border-muted-foreground bg-background transition-colors after:absolute after:-inset-2.5 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -1064,9 +1179,15 @@ const EdgeLayer: Component<{ isEdgeActive?: (edge: GraphEdge) => boolean }> = (p
       return from && to ? { from, to } : undefined;
     });
     const select = () => editor.graph.select({ edges: [id] });
+    const hover = createHover({ delayLeave: 200 });
+    const canInsert = () => getCompatibleTemplates(editor.templates()).length > 0;
+    const center = () => {
+      const { from, to } = points()!;
+      return { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+    };
 
     return (
-      <Show when={points()}>
+      <Show when={editor.detachedEdgeId() !== id && points()}>
         {(current) => (
           <>
             <svg
@@ -1080,6 +1201,7 @@ const EdgeLayer: Component<{ isEdgeActive?: (edge: GraphEdge) => boolean }> = (p
                 aria-label={`Connection from ${edgeProps.edge.source} to ${edgeProps.edge.target}`}
                 aria-pressed={isSelected()}
                 onClick={select}
+                {...hover.props}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") select();
                 }}
@@ -1112,20 +1234,41 @@ const EdgeLayer: Component<{ isEdgeActive?: (edge: GraphEdge) => boolean }> = (p
                 </path>
               </g>
             </svg>
-            <Show when={isSelected()}>
-              <IconButton
-                label="Remove connection"
-                variant="outline"
-                size="sm"
-                class="pointer-events-auto absolute z-20 size-6 -translate-x-1/2 -translate-y-1/2 [&_svg]:size-3"
-                style={{
-                  left: `${(current().from.x + current().to.x) / 2}px`,
-                  top: `${(current().from.y + current().to.y) / 2}px`,
-                }}
-                onClick={() => editor.graph.removeEdges([id])}
+            <Show when={isSelected() || hover.isHovered()}>
+              <ButtonGroup
+                aria-label="Connection actions"
+                data-edge-actions={id}
+                class="pointer-events-auto absolute z-20 -translate-x-1/2 -translate-y-1/2 [&_svg]:size-3"
+                style={{ left: `${center().x}px`, top: `${center().y}px` }}
+                {...hover.props}
               >
-                <X />
-              </IconButton>
+                <Show when={canInsert()}>
+                  <IconButton
+                    label="Insert node"
+                    title="Insert node"
+                    variant="outline"
+                    class="size-6"
+                    onClick={(event) =>
+                      editor.openPicker({
+                        edgeId: id,
+                        point: center(),
+                        anchor: { x: event.clientX, y: event.clientY },
+                      })
+                    }
+                  >
+                    <Plus />
+                  </IconButton>
+                </Show>
+                <IconButton
+                  label="Remove connection"
+                  title="Remove connection"
+                  variant="outline"
+                  class="size-6"
+                  onClick={() => editor.graph.removeEdges([id])}
+                >
+                  <X />
+                </IconButton>
+              </ButtonGroup>
             </Show>
           </>
         )}
