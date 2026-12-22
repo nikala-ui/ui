@@ -491,6 +491,7 @@ export const COMPONENT_METADATA: Record<string, ComponentMeta> = {
       "context-menu",
       "dropdown-menu",
       "icon-button",
+      "input",
       "popover",
       "status",
       "textarea",

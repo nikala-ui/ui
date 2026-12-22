@@ -23,6 +23,17 @@ export interface GraphNode<T = Record<string, unknown>> {
   size?: NodeSize;
   /** Marks a node that should be skipped when the graph runs */
   disabled?: boolean;
+  /** ID of the group the node belongs to */
+  groupId?: string;
+}
+
+export interface GraphGroup {
+  id: string;
+  label: string;
+  /** Shows the group as a single card */
+  collapsed?: boolean;
+  /** Nodes that moved closer when the group collapsed and move back when it opens */
+  pulledIn?: string[];
 }
 
 export interface GraphConnection {
@@ -44,6 +55,8 @@ export type NewNodeConnection = Omit<GraphConnection, "target"> | Omit<GraphConn
 export interface NodeGraphValue<T = Record<string, unknown>> {
   nodes: GraphNode<T>[];
   edges: GraphEdge[];
+  /** Only affects how the graph is displayed */
+  groups?: GraphGroup[];
 }
 
 export interface NodeGraphChangeOptions {
@@ -51,11 +64,13 @@ export interface NodeGraphChangeOptions {
   transient?: boolean;
 }
 
+export type GetNodeSize = (id: string) => NodeSize | undefined;
+
 export interface NodeGraphLayoutOptions {
   /** Nodes to arrange. Defaults to all nodes. */
   ids?: string[];
   /** Size of a node. Defaults to 208 by 64 pixels. */
-  getSize?: (id: string) => NodeSize | undefined;
+  getSize?: GetNodeSize;
   /** Horizontal space between columns. Defaults to 80. */
   columnGap?: number;
   /** Vertical space between nodes. Defaults to 40. */
@@ -67,6 +82,8 @@ export interface CreateNodeGraphOptions<T> {
   nodes?: GraphNode<T>[];
   /** Initial edges */
   edges?: GraphEdge[];
+  /** Initial groups. Nodes refer to them with groupId. */
+  groups?: GraphGroup[];
   /** Maximum number of undo steps. Defaults to 50. */
   maxHistory?: number;
   /** Extra connection rule. Self-connections and duplicates are always rejected. */
@@ -103,6 +120,22 @@ export interface CreateNodeGraphReturn<T> {
    * top-left corner; without it they are placed next to the originals.
    */
   pasteNodes: (value: NodeGraphValue<T>, position?: NodePosition) => string[];
+  groups: Accessor<GraphGroup[]>;
+  getGroupNodes: (groupId: string) => GraphNode<T>[];
+  /**
+   * Put at least two nodes into a new collapsed group and return its ID. Nodes leave their
+   * previous group. Pass getSize to close the gap next to the collapsed group precisely.
+   */
+  groupNodes: (ids: string[], options?: { label?: string; getSize?: GetNodeSize }) => string | null;
+  /** Take nodes out of their groups. Groups without nodes are removed. */
+  ungroupNodes: (ids: string[], options?: { getSize?: GetNodeSize }) => void;
+  renameGroup: (groupId: string, label: string) => void;
+  /** Open or collapse a group and move the nodes to its right to fit */
+  setGroupCollapsed: (
+    groupId: string,
+    collapsed: boolean,
+    options?: { getSize?: GetNodeSize }
+  ) => void;
   /** Turn nodes on or off without removing them */
   setNodesDisabled: (ids: string[], disabled: boolean) => void;
   /** Arrange nodes in columns that follow the direction of their edges */
@@ -158,6 +191,37 @@ export interface CreateNodeGraphReturn<T> {
 }
 
 const PASTE_OFFSET = 32;
+const DEFAULT_NODE_SIZE: NodeSize = { width: 208, height: 64 };
+const GROUP_PADDING = { side: 24, top: 56, bottom: 24 };
+const COLLAPSED_GROUP_SIZE: NodeSize = { width: 208, height: 72 };
+
+/** Frame around the nodes of an open group, or the card of a collapsed one. */
+export function getGroupBox(
+  nodes: Pick<GraphNode<unknown>, "id" | "position">[],
+  collapsed: boolean,
+  getSize?: GetNodeSize
+): NodePosition & NodeSize {
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const { id, position } of nodes) {
+    const size = getSize?.(id) ?? DEFAULT_NODE_SIZE;
+    left = Math.min(left, position.x);
+    top = Math.min(top, position.y);
+    right = Math.max(right, position.x + size.width);
+    bottom = Math.max(bottom, position.y + size.height);
+  }
+  const frame = {
+    x: left - GROUP_PADDING.side,
+    y: top - GROUP_PADDING.top,
+    width: right - left + GROUP_PADDING.side * 2,
+    height: bottom - top + GROUP_PADDING.top + GROUP_PADDING.bottom,
+  };
+  if (!collapsed) return frame;
+  return {
+    x: frame.x,
+    y: Math.round((top + bottom - COLLAPSED_GROUP_SIZE.height) / 2),
+    ...COLLAPSED_GROUP_SIZE,
+  };
+}
 
 /** Copies plain objects and arrays, so store updates never leak into history snapshots. */
 function clonePlain<V>(value: V): V {
@@ -171,6 +235,11 @@ function clonePlain<V>(value: V): V {
     }
   }
   return value;
+}
+
+function withoutGroup<T>(node: GraphNode<T>): GraphNode<T> {
+  const { groupId: _, ...rest } = node;
+  return rest;
 }
 
 function createUniqueId(prefix: string, items: { id: string }[]): string {
@@ -187,7 +256,7 @@ function getLayeredPositions<T>(
   options: NodeGraphLayoutOptions
 ): Record<string, NodePosition> {
   const { columnGap = 80, rowGap = 40 } = options;
-  const getSize = (id: string) => options.getSize?.(id) ?? { width: 208, height: 64 };
+  const getSize = (id: string) => options.getSize?.(id) ?? DEFAULT_NODE_SIZE;
   const positions: Record<string, NodePosition> = {};
   if (nodes.length === 0) return positions;
 
@@ -285,27 +354,51 @@ function getLayeredPositions<T>(
 export function createNodeGraph<T = Record<string, unknown>>(
   options: CreateNodeGraphOptions<T> = {}
 ): CreateNodeGraphReturn<T> {
-  const initial: NodeGraphValue<T> = clonePlain({
-    nodes: options.nodes ?? [],
-    edges: options.edges ?? [],
-  });
+  type Graph = NodeGraphValue<T> & { groups: GraphGroup[] };
 
-  const history = createUndoRedo<NodeGraphValue<T>>(initial, {
+  /** Removes empty groups and references to missing ones. */
+  const normalize = (graph: NodeGraphValue<T>): Graph => {
+    const used = new Set(graph.nodes.map((node) => node.groupId));
+    const groups = (graph.groups ?? []).filter((group) => used.has(group.id));
+    const known = new Set(groups.map((group) => group.id));
+    const nodes = graph.nodes.map((node) =>
+      node.groupId === undefined || known.has(node.groupId) ? node : withoutGroup(node)
+    );
+    return { nodes, edges: graph.edges, groups };
+  };
+
+  const initial = normalize(
+    clonePlain({
+      nodes: options.nodes ?? [],
+      edges: options.edges ?? [],
+      groups: options.groups ?? [],
+    })
+  );
+
+  const history = createUndoRedo<Graph>(initial, {
     maxHistory: options.maxHistory,
   });
-  const [store, setStore] = createStore<NodeGraphValue<T>>(clonePlain(initial));
+  const [store, setStore] = createStore<Graph>(clonePlain(initial));
   const [selectedNodeIds, setSelectedNodeIds] = createSignal<string[]>([]);
   const [selectedEdgeIds, setSelectedEdgeIds] = createSignal<string[]>([]);
   const [isDirty, setIsDirty] = createSignal(false);
 
-  const snapshot = (): NodeGraphValue<T> => clonePlain(unwrap(store));
+  const snapshot = (): Graph => clonePlain(unwrap(store));
+
+  /** Graph for saving, without the groups key when there are none. */
+  const toJSON = (): NodeGraphValue<T> => {
+    const { groups, ...graph } = snapshot();
+    return groups.length > 0 ? { ...graph, groups } : graph;
+  };
+
   const transact = <R>(fn: () => R): R => untrack(() => batch(fn));
 
   /** Reconciles by ID, so unchanged nodes keep their identity and DOM. */
-  const render = (graph: NodeGraphValue<T>) => {
+  const render = (graph: Graph) => {
     const next = clonePlain(graph);
     setStore("nodes", reconcile(next.nodes, { key: "id" }));
     setStore("edges", reconcile(next.edges, { key: "id" }));
+    setStore("groups", reconcile(next.groups, { key: "id" }));
     setIsDirty(false);
 
     const nodeIds = new Set(next.nodes.map((node) => node.id));
@@ -318,9 +411,11 @@ export function createNodeGraph<T = Record<string, unknown>>(
     }
   };
 
-  const notify = () => options.onChange?.(snapshot());
+  const notify = () => options.onChange?.(toJSON());
 
-  const apply = (graph: NodeGraphValue<T>) => {
+  /** Saves a new state. Groups are kept unless the change includes them. */
+  const apply = (change: NodeGraphValue<T>) => {
+    const graph = normalize({ groups: snapshot().groups, ...change });
     transact(() => {
       history.set(graph);
       render(graph);
@@ -389,10 +484,16 @@ export function createNodeGraph<T = Record<string, unknown>>(
 
   const copyNodes = (ids: string[]): NodeGraphValue<T> => {
     const graph = snapshot();
-    return {
+    /* A group is only copied as a whole. Single nodes are copied without it. */
+    const groups = graph.groups.filter((group) =>
+      graph.nodes.every((node) => node.groupId !== group.id || ids.includes(node.id))
+    );
+    const copy = normalize({
       nodes: graph.nodes.filter((node) => ids.includes(node.id)),
       edges: graph.edges.filter((edge) => ids.includes(edge.source) && ids.includes(edge.target)),
-    };
+      groups: groups.map(({ pulledIn: _, ...group }) => group),
+    });
+    return copy.groups.length > 0 ? copy : { nodes: copy.nodes, edges: copy.edges };
   };
 
   const pasteNodes = (value: NodeGraphValue<T>, position?: NodePosition): string[] => {
@@ -400,7 +501,14 @@ export function createNodeGraph<T = Record<string, unknown>>(
     const graph = snapshot();
     const nodes = [...graph.nodes];
     const edges = [...graph.edges];
+    const groups = [...graph.groups];
     const newIds = new Map<string, string>();
+    const newGroupIds = new Map<string, string>();
+    for (const group of value.groups ?? []) {
+      const id = createUniqueId("group", groups);
+      newGroupIds.set(group.id, id);
+      groups.push({ ...clonePlain(group), id });
+    }
     const left = Math.min(...value.nodes.map((node) => node.position.x));
     const top = Math.min(...value.nodes.map((node) => node.position.y));
     const dx = position ? position.x - left : PASTE_OFFSET;
@@ -409,10 +517,12 @@ export function createNodeGraph<T = Record<string, unknown>>(
     for (const node of value.nodes) {
       const id = createUniqueId("node", nodes);
       newIds.set(node.id, id);
+      const groupId = node.groupId && newGroupIds.get(node.groupId);
       nodes.push({
-        ...clonePlain(node),
+        ...withoutGroup(clonePlain(node)),
         id,
         position: { x: node.position.x + dx, y: node.position.y + dy },
+        ...(groupId ? { groupId } : {}),
       });
     }
     for (const edge of value.edges) {
@@ -423,7 +533,7 @@ export function createNodeGraph<T = Record<string, unknown>>(
 
     const pastedIds = [...newIds.values()];
     batch(() => {
-      apply({ nodes, edges });
+      apply({ nodes, edges, groups });
       select({ nodes: pastedIds });
     });
     return pastedIds;
@@ -445,8 +555,158 @@ export function createNodeGraph<T = Record<string, unknown>>(
 
   const layout = (layoutOptions: NodeGraphLayoutOptions = {}) => {
     const graph = snapshot();
-    const nodes = graph.nodes.filter((node) => layoutOptions.ids?.includes(node.id) ?? true);
-    moveNodes(getLayeredPositions(nodes, graph.edges, layoutOptions));
+    const { ids, getSize } = layoutOptions;
+    const isIncluded = (node: GraphNode<T>) => ids?.includes(node.id) ?? true;
+    const positions: Record<string, NodePosition> = {};
+
+    /* Groups are arranged inside first and then take part as a single block. */
+    const blocks = graph.nodes.filter((node) => node.groupId === undefined && isIncluded(node));
+    const sizes = new Map<string, NodeSize>();
+    const boxes = new Map<string, NodePosition>();
+    for (const group of graph.groups) {
+      const members = graph.nodes.filter((node) => node.groupId === group.id);
+      const inner = getLayeredPositions(members.filter(isIncluded), graph.edges, layoutOptions);
+      for (const node of members) node.position = inner[node.id] ?? node.position;
+      const box = getGroupBox(members, Boolean(group.collapsed), getSize);
+      boxes.set(group.id, box);
+      sizes.set(group.id, box);
+      blocks.push({ id: group.id, position: { x: box.x, y: box.y }, data: {} as T });
+    }
+
+    const blockOf = new Map(graph.nodes.map((node) => [node.id, node.groupId ?? node.id]));
+    const edges = graph.edges
+      .map((edge) => ({
+        ...edge,
+        source: blockOf.get(edge.source)!,
+        target: blockOf.get(edge.target)!,
+      }))
+      .filter((edge) => edge.source !== edge.target);
+    const arranged = getLayeredPositions(blocks, edges, {
+      ...layoutOptions,
+      getSize: (id) => sizes.get(id) ?? getSize?.(id),
+    });
+
+    for (const node of graph.nodes) {
+      const box = node.groupId === undefined ? undefined : boxes.get(node.groupId);
+      if (box) {
+        const target = arranged[node.groupId!];
+        positions[node.id] = {
+          x: node.position.x + target.x - box.x,
+          y: node.position.y + target.y - box.y,
+        };
+      } else if (arranged[node.id]) {
+        positions[node.id] = arranged[node.id];
+      }
+    }
+    moveNodes(positions);
+  };
+
+  /** Changes the state of a group and moves the blocks to its right by the change in width. */
+  const withGroupCollapsed = (
+    graph: Graph,
+    groupId: string,
+    collapsed: boolean,
+    getSize?: GetNodeSize
+  ): Graph => {
+    const group = graph.groups.find((item) => item.id === groupId);
+    if (!group || Boolean(group.collapsed) === collapsed) return graph;
+
+    const membersOf = (id: string) => graph.nodes.filter((node) => node.groupId === id);
+    const frame = getGroupBox(membersOf(groupId), false, getSize);
+    const card = getGroupBox(membersOf(groupId), true, getSize);
+    const difference = frame.width - card.width;
+
+    const blocks = [
+      ...graph.nodes
+        .filter((node) => node.groupId === undefined)
+        .map((node) => ({
+          ids: [node.id],
+          box: { ...node.position, ...(getSize?.(node.id) ?? DEFAULT_NODE_SIZE) },
+        })),
+      ...graph.groups
+        .filter((item) => item.id !== groupId)
+        .map((item) => ({
+          ids: membersOf(item.id).map((node) => node.id),
+          box: getGroupBox(membersOf(item.id), Boolean(item.collapsed), getSize),
+        })),
+    ];
+
+    const moved = new Set<string>();
+    for (const { ids, box } of blocks) {
+      const isMoved = collapsed
+        ? box.x >= frame.x + frame.width
+        : box.x >= card.x + card.width &&
+          (ids.some((id) => group.pulledIn?.includes(id)) ||
+            (box.x < frame.x + frame.width &&
+              box.y < frame.y + frame.height &&
+              box.y + box.height > frame.y));
+      if (isMoved) ids.forEach((id) => moved.add(id));
+    }
+
+    const { collapsed: _, pulledIn: __, ...open } = group;
+    const next = collapsed ? { ...open, collapsed, pulledIn: [...moved] } : open;
+    return {
+      ...graph,
+      nodes: graph.nodes.map((node) => {
+        if (!moved.has(node.id)) return node;
+        const x = node.position.x + (collapsed ? -difference : difference);
+        return { ...node, position: { x, y: node.position.y } };
+      }),
+      groups: graph.groups.map((item) => (item.id === groupId ? next : item)),
+    };
+  };
+
+  const setGroupCollapsed: CreateNodeGraphReturn<T>["setGroupCollapsed"] = (
+    groupId,
+    collapsed,
+    groupOptions
+  ) => {
+    const graph = snapshot();
+    const next = withGroupCollapsed(graph, groupId, collapsed, groupOptions?.getSize);
+    if (next !== graph) apply(next);
+  };
+
+  /** Takes nodes out of their groups. Collapsed groups are opened first to make room. */
+  const withoutGroups = (graph: Graph, ids: string[], getSize?: GetNodeSize): Graph => {
+    const groupIds = new Set(
+      graph.nodes.flatMap((node) => (ids.includes(node.id) && node.groupId ? [node.groupId] : []))
+    );
+    let next = graph;
+    for (const groupId of groupIds) next = withGroupCollapsed(next, groupId, false, getSize);
+    return normalize({
+      ...next,
+      nodes: next.nodes.map((node) => (ids.includes(node.id) ? withoutGroup(node) : node)),
+    });
+  };
+
+  const groupNodes: CreateNodeGraphReturn<T>["groupNodes"] = (ids, groupOptions = {}) => {
+    const { label, getSize } = groupOptions;
+    const graph = withoutGroups(snapshot(), ids, getSize);
+    if (graph.nodes.filter((node) => ids.includes(node.id)).length < 2) return null;
+
+    const id = createUniqueId("group", graph.groups);
+    const next = {
+      ...graph,
+      nodes: graph.nodes.map((node) => (ids.includes(node.id) ? { ...node, groupId: id } : node)),
+      groups: [...graph.groups, { id, label: label ?? `Group ${graph.groups.length + 1}` }],
+    };
+    apply(withGroupCollapsed(next, id, true, getSize));
+    return id;
+  };
+
+  const ungroupNodes: CreateNodeGraphReturn<T>["ungroupNodes"] = (ids, groupOptions) => {
+    const graph = snapshot();
+    if (!graph.nodes.some((node) => node.groupId !== undefined && ids.includes(node.id))) return;
+    apply(withoutGroups(graph, ids, groupOptions?.getSize));
+  };
+
+  const renameGroup = (groupId: string, label: string) => {
+    const graph = snapshot();
+    if (!graph.groups.some((group) => group.id === groupId && group.label !== label)) return;
+    apply({
+      ...graph,
+      groups: graph.groups.map((group) => (group.id === groupId ? { ...group, label } : group)),
+    });
   };
 
   const updateNodeData: CreateNodeGraphReturn<T>["updateNodeData"] = (id, patch, changeOptions) => {
@@ -525,7 +785,11 @@ export function createNodeGraph<T = Record<string, unknown>>(
 
     const id = node.id ?? createUniqueId("node", graph.nodes);
     if (graph.nodes.some((existing) => existing.id === id)) return null;
-    const nodes = [...graph.nodes, clonePlain({ ...node, id }) as GraphNode<T>];
+    const groupOf = (nodeId: string) =>
+      graph.nodes.find((item) => item.id === nodeId)?.groupId;
+    const groupId = groupOf(edge.source) === groupOf(edge.target) ? groupOf(edge.source) : undefined;
+    const added = clonePlain({ ...node, id }) as GraphNode<T>;
+    const nodes = [...graph.nodes, groupId ? { ...added, groupId } : added];
     const others = graph.edges.filter((item) => item.id !== edgeId);
     const { source, sourceHandle, target, targetHandle } = edge;
 
@@ -573,6 +837,12 @@ export function createNodeGraph<T = Record<string, unknown>>(
   return {
     nodes: () => store.nodes,
     edges: () => store.edges,
+    groups: () => store.groups,
+    getGroupNodes: (groupId) => store.nodes.filter((node) => node.groupId === groupId),
+    groupNodes,
+    ungroupNodes,
+    renameGroup,
+    setGroupCollapsed,
     getNode: (id) => store.nodes.find((node) => node.id === id),
     addNode,
     updateNodeData,
@@ -614,9 +884,9 @@ export function createNodeGraph<T = Record<string, unknown>>(
     selectAll: () => select({ nodes: unwrap(store).nodes.map((node) => node.id) }),
     clearSelection: () => select({}),
     removeSelected: () => remove(untrack(selectedNodeIds), untrack(selectedEdgeIds)),
-    toJSON: snapshot,
+    toJSON,
     load: (graph) => {
-      const next = clonePlain({ nodes: graph.nodes, edges: graph.edges });
+      const next = normalize(clonePlain(graph));
       transact(() => {
         history.reset(next);
         render(next);

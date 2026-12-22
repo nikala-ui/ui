@@ -387,4 +387,79 @@ test.describe("6. Node Editor", () => {
     await expect(pasted.getByRole("textbox", { name: "Note", exact: true })).toHaveValue(/customer\.$/);
     await expect(pasted.locator("[data-node-handle]")).toHaveCount(0);
   });
+
+  test.describe("groups", () => {
+    const card = '[data-group-id][data-collapsed]';
+
+    /** Groups the two nodes in the middle of the workflow */
+    async function groupMiddle(page: Page) {
+      await page.locator('[data-node-id="customer"]').click();
+      await page.locator('[data-node-id="check"]').click({ modifiers: ["Shift"] });
+      await page.keyboard.press("Control+g");
+      await expect(page.locator(card)).toHaveCount(1);
+    }
+
+    test("should collapse nodes into a card and open it with a double click", async ({ page }) => {
+      const notify = page.locator('[data-node-id="notify"]');
+      const before = await centerOf(notify);
+      await groupMiddle(page);
+      await expect(page.locator(card)).toContainText("2 nodes");
+      await expect(page.locator('[data-node-id="customer"]')).toBeHidden();
+      // Three connections cross the group, the one inside is hidden
+      await expect(page.locator("[data-edge-id]")).toHaveCount(3);
+      expect((await centerOf(notify)).x).toBeLessThan(before.x);
+
+      await page.locator(card).dblclick();
+      await expect(page.locator(card)).toHaveCount(0);
+      await expect(page.locator('[data-node-id="customer"]')).toBeVisible();
+      await expect(page.locator("[data-edge-id]")).toHaveCount(4);
+      expect((await centerOf(notify)).x).toBeCloseTo(before.x, 0);
+
+      await page.getByRole("button", { name: "Collapse group" }).click();
+      await expect(page.locator(card)).toHaveCount(1);
+    });
+
+    test("should move and delete a collapsed group with its nodes", async ({ page }) => {
+      await groupMiddle(page);
+      const before = await centerOf(page.locator(card));
+      await dragTo(page, page.locator(card), { x: before.x + 20, y: before.y + 90 });
+      expect((await centerOf(page.locator(card))).y).toBeCloseTo(before.y + 90, 0);
+      await page.keyboard.press("Delete");
+      await expect(page.locator(card)).toHaveCount(0);
+      await expect(page.locator(NODES)).toHaveCount(3);
+      await page.keyboard.press("Control+z");
+      await expect(page.locator(card)).toHaveCount(1);
+      await expect(page.locator(NODES)).toHaveCount(5);
+    });
+
+    test("should rename and dissolve a group from the context menu", async ({ page }) => {
+      await groupMiddle(page);
+      await page.locator(card).click({ button: "right" });
+      await page.getByRole("menuitem", { name: "Rename" }).click();
+      const name = page.getByRole("textbox", { name: "Group name" });
+      await expect(name).toBeFocused();
+      await page.keyboard.type("Check order");
+      await page.keyboard.press("Enter");
+      await expect(page.locator(card)).toContainText("Check order");
+
+      await page.locator(card).click({ button: "right" });
+      await page.getByRole("menuitem", { name: /Ungroup/ }).click();
+      await expect(page.locator("[data-group-id]")).toHaveCount(0);
+      await expect(page.locator('[data-node-id="customer"]')).toBeVisible();
+    });
+
+    test("should duplicate a group", async ({ page }) => {
+      await groupMiddle(page);
+      await page.keyboard.press("Control+d");
+      await expect(page.locator(card)).toHaveCount(2);
+      await expect(page.locator(NODES)).toHaveCount(7);
+    });
+
+    test("should show the run status of hidden nodes", async ({ page }) => {
+      await groupMiddle(page);
+      await page.getByRole("button", { name: "Run workflow" }).click();
+      await expect(page.locator(card)).toContainText("Running");
+      await expect(page.locator(card)).toContainText("Succeeded", { timeout: 10_000 });
+    });
+  });
 });

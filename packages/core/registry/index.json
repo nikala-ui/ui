@@ -564,6 +564,7 @@
       "context-menu",
       "dropdown-menu",
       "icon-button",
+      "input",
       "popover",
       "status",
       "textarea",

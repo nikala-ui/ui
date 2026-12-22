@@ -212,6 +212,24 @@ export default function CreateNodeGraphDocPage() {
                 description: "Set the size of a resizable node such as a note.",
               },
               {
+                prop: "groups / getGroupNodes",
+                type: "Accessor<GraphGroup[]> / (groupId) => GraphNode<T>[]",
+                default: "-",
+                description: "Current groups and their nodes.",
+              },
+              {
+                prop: "groupNodes / ungroupNodes",
+                type: "(ids, options?) => string | null / (ids, options?) => void",
+                default: "-",
+                description: "Put nodes into a new collapsed group, or take them out of their groups.",
+              },
+              {
+                prop: "setGroupCollapsed / renameGroup",
+                type: "(groupId, collapsed, options?) => void / (groupId, label) => void",
+                default: "-",
+                description: "Open, collapse, or rename a group.",
+              },
+              {
                 prop: "setNodesDisabled",
                 type: "(ids: string[], disabled: boolean) => void",
                 default: "-",
