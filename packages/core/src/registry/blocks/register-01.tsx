@@ -1,5 +1,5 @@
 import { createSignal, Show, type Component } from "solid-js";
-import { createForm } from "@nikala-ui/hooks";
+import { createForm } from "@/hooks/create-form";
 import {
   Card,
   CardHeader,
@@ -7,17 +7,17 @@ import {
   CardDescription,
   CardContent,
   CardFooter,
-} from "../components/ui/card";
-import { Form } from "../components/ui/form";
-import { Field, FieldLabel } from "../components/ui/field";
-import { FormMessage } from "../components/ui/form-message";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { Checkbox } from "../components/ui/checkbox";
-import { Label } from "../components/ui/label";
-import { Progress } from "../components/ui/progress";
-import { Badge } from "../components/ui/badge";
-import { Separator } from "../components/ui/separator";
+} from "@/components/ui/card";
+import { Form } from "@/components/ui/form";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { FormMessage } from "@/components/ui/form-message";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { Eye, EyeOff, Check, X, ArrowRight, ShieldCheck } from "lucide-solid";
 
 export const Register01: Component = () => {

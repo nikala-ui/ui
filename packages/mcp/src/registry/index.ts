@@ -39,7 +39,12 @@ export async function fetchRegistryIndex(): Promise<RegistryIndexItem[]> {
   return [];
 }
 
+const REGISTRY_NAME_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 export async function fetchRegistryItem(name: string): Promise<RegistryItem | null> {
+  // Names are interpolated into the URL, so "../" would escape to other GitHub repositories
+  if (!REGISTRY_NAME_REGEX.test(name)) return null;
+
   try {
     const cacheBuster = Date.now();
     const res = await fetch(`${OFFICIAL_REGISTRY_URL}/${name}.json?t=${cacheBuster}`);

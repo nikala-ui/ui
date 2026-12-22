@@ -3,6 +3,9 @@
   "title": "createAppUpdater",
   "description": "SolidJS reactive primitive for controlling and observing Tauri v2 application updates",
   "type": "registry:hook",
+  "registryDependencies": [
+    "create-tauri-window"
+  ],
   "files": [
     {
       "path": "hooks/create-app-updater.ts",

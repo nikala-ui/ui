@@ -1,14 +1,19 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { MCP_TOOLS, handleToolCall } from "./tools/index.js";
+import { MCP_TOOLS, WORKSPACE_TOOLS, handleToolCall } from "./tools/index.js";
 import { SOLIDJS_RULES, THEMING_RULES } from "./resources/index.js";
 import { handleGetPrompt } from "./prompts/index.js";
+
+export interface NikalaMcpServerOptions {
+  /** Expose tools that read or write the local filesystem. Never enable for remote transports. */
+  allowWorkspaceAccess?: boolean;
+}
 
 /**
  * Creates and configures the Nikala UI MCP Server instance.
  */
-export function createNikalaMcpServer() {
+export function createNikalaMcpServer(options: NikalaMcpServerOptions = {}) {
   const server = new McpServer({
     name: "nikala-ui-mcp",
     version: "0.12.2",
@@ -17,6 +22,8 @@ export function createNikalaMcpServer() {
   /* --- Register Tools via high-level API --- */
   for (const tool of MCP_TOOLS) {
     const toolName = tool.name;
+    if (WORKSPACE_TOOLS.has(toolName) && !options.allowWorkspaceAccess) continue;
+
     const toolDesc = tool.description || "";
 
     // Build zod shape from JSON Schema properties
@@ -91,7 +98,7 @@ export function createNikalaMcpServer() {
  * Runs the MCP server over Stdio transport.
  */
 export async function runStdioServer() {
-  const server = createNikalaMcpServer();
+  const server = createNikalaMcpServer({ allowWorkspaceAccess: true });
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error("[Nikala MCP] Server running on stdio");

@@ -6,12 +6,12 @@ import {
   CardDescription,
   CardContent,
   CardFooter,
-} from "../components/ui/card";
-import { Form } from "../components/ui/form";
-import { Button } from "../components/ui/button";
-import { PinInput, PinInputInput } from "../components/ui/pin-input";
-import { Alert, AlertTitle, AlertDescription } from "../components/ui/alert";
-import { Badge } from "../components/ui/badge";
+} from "@/components/ui/card";
+import { Form } from "@/components/ui/form";
+import { Button } from "@/components/ui/button";
+import { PinInput, PinInputInput } from "@/components/ui/pin-input";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { KeyRound, Mail, CheckCircle2, RotateCcw, ArrowRight } from "lucide-solid";
 
 export const OtpVerification01: Component = () => {

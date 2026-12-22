@@ -1,5 +1,5 @@
 import { createSignal, Show, type Component } from "solid-js";
-import { createForm } from "@nikala-ui/hooks";
+import { createForm } from "@/hooks/create-form";
 import {
   Card,
   CardHeader,
@@ -7,13 +7,13 @@ import {
   CardDescription,
   CardContent,
   CardFooter,
-} from "../components/ui/card";
-import { Form } from "../components/ui/form";
-import { Field, FieldLabel } from "../components/ui/field";
-import { FormMessage } from "../components/ui/form-message";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { Alert, AlertTitle, AlertDescription } from "../components/ui/alert";
+} from "@/components/ui/card";
+import { Form } from "@/components/ui/form";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { FormMessage } from "@/components/ui/form-message";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Lock, Mail, ArrowLeft, ArrowRight, CheckCircle2, RotateCcw } from "lucide-solid";
 
 export const ForgotPassword01: Component = () => {

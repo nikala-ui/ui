@@ -68,7 +68,16 @@ describe("MCP SSE and HTTP Transport", () => {
     const toolsChunk = await reader.read();
     const toolsText = decoder.decode(toolsChunk.value);
     expect(toolsText).toContain("list_components");
-    expect(toolsText).toContain("install_component");
+    for (const name of [
+      "install_component",
+      "install_hook",
+      "validate_project",
+      "inspect_workspace",
+      "generate_ai_rules",
+      "diff_component",
+    ]) {
+      expect(toolsText).not.toContain(`"name":"${name}"`);
+    }
 
     await reader.cancel();
   });

@@ -1097,7 +1097,8 @@
       "alert",
       "form",
       "field",
-      "form-message"
+      "form-message",
+      "create-form"
     ]
   },
   {
@@ -1133,7 +1134,8 @@
       "separator",
       "form",
       "field",
-      "form-message"
+      "form-message",
+      "create-form"
     ]
   },
   {
@@ -1176,7 +1178,8 @@
       "separator",
       "form",
       "field",
-      "form-message"
+      "form-message",
+      "create-form"
     ]
   },
   {
@@ -1345,7 +1348,10 @@
     "name": "create-audio",
     "title": "createAudio & createVideo",
     "description": "SolidJS reactive primitives for controlling HTML audio and video playback, duration, volume, and seeking",
-    "type": "registry:hook"
+    "type": "registry:hook",
+    "registryDependencies": [
+      "create-controllable-signal"
+    ]
   },
   {
     "name": "create-orientation",
@@ -1447,13 +1453,19 @@
     "name": "create-global-shortcut",
     "title": "createGlobalShortcut",
     "description": "SolidJS reactive primitive for registering OS-level global keyboard shortcuts via Tauri v2 plugin",
-    "type": "registry:hook"
+    "type": "registry:hook",
+    "registryDependencies": [
+      "create-tauri-window"
+    ]
   },
   {
     "name": "create-app-updater",
     "title": "createAppUpdater",
     "description": "SolidJS reactive primitive for controlling and observing Tauri v2 application updates",
-    "type": "registry:hook"
+    "type": "registry:hook",
+    "registryDependencies": [
+      "create-tauri-window"
+    ]
   },
   {
     "name": "create-document-tabs",
