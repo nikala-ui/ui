@@ -140,7 +140,7 @@ When generating or editing SolidJS code using Nikala UI components and hooks, AI
 
 ---
 
-## 4. UI & Desktop Components Registry (83 Components)
+## 4. UI & Desktop Components Registry (84 Components)
 
 Below is the complete inventory of available Nikala UI components with exported JSX elements:
 
@@ -227,6 +227,7 @@ Below is the complete inventory of available Nikala UI components with exported 
 81. **Container**: `Container`
 82. **Pager**: `Pager`, `PagerLink`
 83. **Node Editor**: `NodeEditor`, `NodeCard`, `NodeHandle`, `NodeEditorAddMenu`, `NodeEditorControls`, `NodeEditorMinimap`, `useNodeEditor`
+84. **Prompt Input**: `PromptInput`, `PromptInputTextarea`, `PromptInputAttachments`, `PromptInputToolbar`, `PromptInputAttachButton`, `PromptInputToggle`, `PromptInputSelect`, `PromptInputSubmit`, `usePromptInput`
 
 ---
 
@@ -471,6 +472,7 @@ createGlobalShortcut({
 - Container: https://nikala.dev/docs/components/container
 - Pager: https://nikala.dev/docs/components/pager
 - Node Editor: https://nikala.dev/docs/components/node-editor
+- Prompt Input: https://nikala.dev/docs/components/prompt-input
 
 ### All Reactive Hooks & Primitives (50 Hooks)
 - createActiveElement: https://nikala.dev/docs/hooks/create-active-element

@@ -71,4 +71,13 @@ export const BLOCKS_LIST: BlockItem[] = [
     dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
     registryDependencies: ["badge", "button", "empty", "field", "icon-button", "input", "node-editor"],
   },
+  {
+    id: "chat-01",
+    name: "chat-01",
+    title: "Chat 01 — Assistant Conversation",
+    description: "A chat interface with a prompt input, attachments, slash commands, model choice, and a simulated streamed response.",
+    category: "application",
+    dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
+    registryDependencies: ["badge", "bubble", "button", "empty", "icon-button", "message", "prompt-input", "spinner"],
+  },
 ];

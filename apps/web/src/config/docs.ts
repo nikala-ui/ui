@@ -391,6 +391,7 @@ export const COMPONENTS_LIST: DocComponentItem[] = [
   { name: "tooltip", title: "Tooltip", description: "Contextual hover information popup badge", href: "/docs/components/tooltip" },
   { name: "popover", title: "Popover", description: "Displays rich content in a portal layer triggered by a button", href: "/docs/components/popover" },
   { name: "pin-input", title: "Pin Input", description: "4 or 6-digit SMS/2FA verification PIN code input slots", href: "/docs/components/pin-input" },
+  { name: "prompt-input", title: "Prompt Input", description: "A message field for chat interfaces with attachments, slash commands, and toggles", href: "/docs/components/prompt-input" },
   { name: "progress", title: "Progress", description: "Displays an indicator showing completion progress of a task or media", href: "/docs/components/progress" },
   { name: "collapsible", title: "Collapsible", description: "An interactive component that expands and collapses content panels with height transitions", href: "/docs/components/collapsible" },
   { name: "aspect-ratio", title: "Aspect Ratio", description: "Displays content within a specific aspect ratio using CSS aspect-ratio while preventing layout shifts", href: "/docs/components/aspect-ratio" },
@@ -453,6 +454,7 @@ export const COMPONENT_SECTIONS: NavSection[] = [
       { title: "Label", href: "/docs/components/label" },
       { title: "Number Input", href: "/docs/components/number-input", addedAt: "2026-08-08" },
       { title: "Pin Input", href: "/docs/components/pin-input" },
+      { title: "Prompt Input", href: "/docs/components/prompt-input", addedAt: "2026-12-22" },
       { title: "Radio Group", href: "/docs/components/radio-group" },
       { title: "Rating", href: "/docs/components/rating", addedAt: "2026-08-30" },
       { title: "Rich Text Editor", href: "/docs/components/rich-text-editor", addedAt: "2026-09-01" },
@@ -637,6 +639,7 @@ export const BLOCK_SECTIONS: NavSection[] = [
   {
     title: "Application",
     items: [
+      { title: "Chat 01", href: "/blocks/chat-01", addedAt: "2026-12-22" },
       { title: "Workflow 01", href: "/blocks/workflow-01", addedAt: "2026-12-22" },
     ],
   },
