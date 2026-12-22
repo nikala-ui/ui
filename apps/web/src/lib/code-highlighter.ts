@@ -4,6 +4,13 @@ import { createHighlighter, type Highlighter } from "shiki";
 let highlighterPromise: Promise<Highlighter> | null = null;
 
 /**
+ * Escapes source code for use as HTML, so JSX tags stay visible without highlighting.
+ */
+export function escapeHtml(code: string): string {
+  return code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/**
  * Singleton Shiki highlighter instance with light & dark themes and core languages.
  */
 export async function getHighlighter(): Promise<Highlighter> {
@@ -21,6 +28,10 @@ export async function getHighlighter(): Promise<Highlighter> {
         "html",
         "rust",
       ],
+    });
+    // Let the next call retry instead of keeping a failed load for the whole session
+    highlighterPromise.catch(() => {
+      highlighterPromise = null;
     });
   }
   return highlighterPromise;
@@ -137,6 +148,6 @@ export async function highlightCode(code: string, lang = "tsx"): Promise<string>
     });
   } catch (e) {
     console.warn(`Shiki failed to highlight code for language "${lang}":`, e);
-    return code;
+    return `<pre><code>${escapeHtml(code)}</code></pre>`;
   }
 }

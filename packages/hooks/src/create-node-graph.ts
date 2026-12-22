@@ -1,0 +1,628 @@
+import { batch, createSignal, untrack, type Accessor } from "solid-js";
+import { createStore, reconcile, unwrap } from "solid-js/store";
+import { createUndoRedo } from "./create-undo-redo";
+
+export interface NodePosition {
+  x: number;
+  y: number;
+}
+
+export interface NodeSize {
+  width: number;
+  height: number;
+}
+
+export interface GraphNode<T = Record<string, unknown>> {
+  id: string;
+  /** Free-form node kind, e.g. "trigger" or "http" */
+  type?: string;
+  /** Top-left corner in canvas coordinates */
+  position: NodePosition;
+  data: T;
+  /** Size of a resizable node such as a note. Other nodes take the size of their content. */
+  size?: NodeSize;
+  /** Marks a node that should be skipped when the graph runs */
+  disabled?: boolean;
+}
+
+export interface GraphConnection {
+  source: string;
+  /** Output handle ID, for nodes with more than one output */
+  sourceHandle?: string;
+  target: string;
+  /** Input handle ID, for nodes with more than one input */
+  targetHandle?: string;
+}
+
+export interface GraphEdge extends GraphConnection {
+  id: string;
+}
+
+/** Connection to a node that is being added. The missing end is the new node. */
+export type NewNodeConnection = Omit<GraphConnection, "target"> | Omit<GraphConnection, "source">;
+
+export interface NodeGraphValue<T = Record<string, unknown>> {
+  nodes: GraphNode<T>[];
+  edges: GraphEdge[];
+}
+
+export interface NodeGraphChangeOptions {
+  /** Apply the change without a history entry. Call `commit()` once the interaction ends. */
+  transient?: boolean;
+}
+
+export interface NodeGraphLayoutOptions {
+  /** Nodes to arrange. Defaults to all nodes. */
+  ids?: string[];
+  /** Size of a node. Defaults to 208 by 64 pixels. */
+  getSize?: (id: string) => NodeSize | undefined;
+  /** Horizontal space between columns. Defaults to 80. */
+  columnGap?: number;
+  /** Vertical space between nodes. Defaults to 40. */
+  rowGap?: number;
+}
+
+export interface CreateNodeGraphOptions<T> {
+  /** Initial nodes */
+  nodes?: GraphNode<T>[];
+  /** Initial edges */
+  edges?: GraphEdge[];
+  /** Maximum number of undo steps. Defaults to 50. */
+  maxHistory?: number;
+  /** Extra connection rule. Self-connections and duplicates are always rejected. */
+  isValidConnection?: (connection: GraphConnection, graph: NodeGraphValue<T>) => boolean;
+  /** Called with a plain copy of the graph after every committed change, undo, and redo */
+  onChange?: (graph: NodeGraphValue<T>) => void;
+}
+
+export interface CreateNodeGraphReturn<T> {
+  nodes: Accessor<GraphNode<T>[]>;
+  edges: Accessor<GraphEdge[]>;
+  /** Find a node by ID */
+  getNode: (id: string) => GraphNode<T> | undefined;
+  /**
+   * Add a node and return its ID. An ID is generated when omitted. Pass a connection to
+   * link the new node in the same undo step; an invalid connection is skipped.
+   */
+  addNode: (
+    node: Omit<GraphNode<T>, "id"> & { id?: string },
+    connection?: NewNodeConnection
+  ) => string;
+  /** Merge a partial update into a node's data */
+  updateNodeData: (id: string, patch: Partial<T>, options?: NodeGraphChangeOptions) => void;
+  /** Set node positions, keyed by node ID */
+  moveNodes: (positions: Record<string, NodePosition>, options?: NodeGraphChangeOptions) => void;
+  /** Set the size of a resizable node */
+  resizeNode: (id: string, size: NodeSize, options?: NodeGraphChangeOptions) => void;
+  /** Copy nodes and the edges between them, select the copies, and return their IDs */
+  duplicateNodes: (ids: string[]) => string[];
+  /** Plain copy of nodes and the edges between them */
+  copyNodes: (ids: string[]) => NodeGraphValue<T>;
+  /**
+   * Add copied nodes with new IDs, select them, and return their IDs. The position sets their
+   * top-left corner; without it they are placed next to the originals.
+   */
+  pasteNodes: (value: NodeGraphValue<T>, position?: NodePosition) => string[];
+  /** Turn nodes on or off without removing them */
+  setNodesDisabled: (ids: string[], disabled: boolean) => void;
+  /** Arrange nodes in columns that follow the direction of their edges */
+  layout: (options?: NodeGraphLayoutOptions) => void;
+  /** Remove nodes together with their edges */
+  removeNodes: (ids: string[]) => void;
+  /**
+   * Place a new node on an edge. The edge then ends at the new node, and a second edge leads
+   * on to the previous target. Returns the node ID, or null when the edge does not exist or
+   * one of the connections is not valid.
+   */
+  insertNode: (
+    edgeId: string,
+    node: Omit<GraphNode<T>, "id"> & { id?: string },
+    handles?: { input?: string; output?: string }
+  ) => string | null;
+  /** Remove all edges of the given nodes */
+  disconnectNodes: (ids: string[]) => void;
+  /**
+   * Whether a connection would be accepted by `connect`, or by `reconnect` when the ID of the
+   * edge being replaced is given
+   */
+  canConnect: (connection: GraphConnection, replacedEdgeId?: string) => boolean;
+  /** Move an existing edge to other nodes or handles. Returns false when it is not valid. */
+  reconnect: (edgeId: string, connection: GraphConnection) => boolean;
+  /** Add an edge. Returns its ID, or null when the connection is not valid. */
+  connect: (connection: GraphConnection) => string | null;
+  removeEdges: (ids: string[]) => void;
+  /** Save pending transient changes as one undo step */
+  commit: () => void;
+  /** Discard pending transient changes */
+  rollback: () => void;
+  undo: () => void;
+  redo: () => void;
+  canUndo: Accessor<boolean>;
+  canRedo: Accessor<boolean>;
+  selectedNodeIds: Accessor<string[]>;
+  selectedEdgeIds: Accessor<string[]>;
+  isNodeSelected: (id: string) => boolean;
+  isEdgeSelected: (id: string) => boolean;
+  /** Replace the selection */
+  select: (selection: { nodes?: string[]; edges?: string[] }) => void;
+  /** Add a node to the selection, or remove it when already selected */
+  toggleNodeSelection: (id: string) => void;
+  selectAll: () => void;
+  clearSelection: () => void;
+  /** Remove all selected nodes and edges as one undo step */
+  removeSelected: () => void;
+  /** Plain copy of the graph, ready for JSON.stringify */
+  toJSON: () => NodeGraphValue<T>;
+  /** Replace the graph and clear history and selection */
+  load: (graph: NodeGraphValue<T>) => void;
+}
+
+const PASTE_OFFSET = 32;
+
+/** Copies plain objects and arrays, so store updates never leak into history snapshots. */
+function clonePlain<V>(value: V): V {
+  if (Array.isArray(value)) return value.map(clonePlain) as V;
+  if (value !== null && typeof value === "object") {
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype === Object.prototype || prototype === null) {
+      return Object.fromEntries(
+        Object.entries(value).map(([key, entry]) => [key, clonePlain(entry)])
+      ) as V;
+    }
+  }
+  return value;
+}
+
+function createUniqueId(prefix: string, items: { id: string }[]): string {
+  const used = new Set(items.map((item) => item.id));
+  let index = items.length + 1;
+  while (used.has(`${prefix}-${index}`)) index++;
+  return `${prefix}-${index}`;
+}
+
+/** Places every node one column after its furthest predecessor, one connected group at a time. */
+function getLayeredPositions<T>(
+  nodes: GraphNode<T>[],
+  allEdges: GraphEdge[],
+  options: NodeGraphLayoutOptions
+): Record<string, NodePosition> {
+  const { columnGap = 80, rowGap = 40 } = options;
+  const getSize = (id: string) => options.getSize?.(id) ?? { width: 208, height: 64 };
+  const positions: Record<string, NodePosition> = {};
+  if (nodes.length === 0) return positions;
+
+  const ids = new Set(nodes.map((node) => node.id));
+  const edges = allEdges.filter((edge) => ids.has(edge.source) && ids.has(edge.target));
+  const outgoing = (id: string) => edges.filter((edge) => edge.source === id);
+
+  /* Edges that close a loop are ignored, otherwise the columns would never settle. */
+  const loops = new Set<GraphEdge>();
+  const state = new Map<string, "open" | "done">();
+  const order: string[] = [];
+  const visit = (id: string) => {
+    state.set(id, "open");
+    for (const edge of outgoing(id)) {
+      if (state.get(edge.target) === "open") loops.add(edge);
+      else if (!state.has(edge.target)) visit(edge.target);
+    }
+    state.set(id, "done");
+    order.unshift(id);
+  };
+  const hasIncoming = new Set(edges.map((edge) => edge.target));
+  const byStart = [...nodes].sort(
+    (a, b) => Number(hasIncoming.has(a.id)) - Number(hasIncoming.has(b.id))
+  );
+  for (const node of byStart) if (!state.has(node.id)) visit(node.id);
+
+  const columnOf = new Map(order.map((id) => [id, 0]));
+  for (const id of order) {
+    for (const edge of outgoing(id)) {
+      if (loops.has(edge)) continue;
+      columnOf.set(edge.target, Math.max(columnOf.get(edge.target)!, columnOf.get(id)! + 1));
+    }
+  }
+
+  const left = Math.min(...nodes.map((node) => node.position.x));
+  let top = Math.min(...nodes.map((node) => node.position.y));
+  const placed = new Set<string>();
+
+  for (const node of nodes) {
+    if (placed.has(node.id)) continue;
+    const group = new Set([node.id]);
+    for (const id of group) {
+      for (const edge of edges) {
+        if (edge.source === id) group.add(edge.target);
+        if (edge.target === id) group.add(edge.source);
+      }
+    }
+
+    const columns: string[][] = [];
+    for (const { id } of nodes) {
+      if (group.has(id)) (columns[columnOf.get(id)!] ??= []).push(id);
+    }
+    const filled = columns.filter(Boolean);
+
+    /* Sorting by the position of the predecessors keeps edges from crossing. */
+    const rank = new Map<string, number>();
+    for (const column of filled) {
+      const weight = new Map(
+        column.map((id, index) => {
+          const ranks = edges.flatMap((edge, edgeIndex) =>
+            edge.target === id && rank.has(edge.source)
+              ? [rank.get(edge.source)! + edgeIndex / (edges.length + 1)]
+              : []
+          );
+          const sum = ranks.reduce((total, value) => total + value, 0);
+          return [id, ranks.length > 0 ? sum / ranks.length : index];
+        })
+      );
+      column.sort((a, b) => weight.get(a)! - weight.get(b)!);
+      column.forEach((id, index) => rank.set(id, index));
+    }
+
+    const getHeight = (column: string[]) =>
+      column.reduce((total, id) => total + getSize(id).height + rowGap, -rowGap);
+    const groupHeight = Math.max(...filled.map(getHeight));
+    let x = left;
+    for (const column of filled) {
+      let y = top + (groupHeight - getHeight(column)) / 2;
+      for (const id of column) {
+        positions[id] = { x: Math.round(x), y: Math.round(y) };
+        placed.add(id);
+        y += getSize(id).height + rowGap;
+      }
+      x += Math.max(...column.map((id) => getSize(id).width)) + columnGap;
+    }
+    top += groupHeight + rowGap * 2;
+  }
+  return positions;
+}
+
+/**
+ * SolidJS reactive primitive for the state of a node-based editor: nodes, edges,
+ * selection, connection rules, undo/redo, and JSON serialization.
+ */
+export function createNodeGraph<T = Record<string, unknown>>(
+  options: CreateNodeGraphOptions<T> = {}
+): CreateNodeGraphReturn<T> {
+  const initial: NodeGraphValue<T> = clonePlain({
+    nodes: options.nodes ?? [],
+    edges: options.edges ?? [],
+  });
+
+  const history = createUndoRedo<NodeGraphValue<T>>(initial, {
+    maxHistory: options.maxHistory,
+  });
+  const [store, setStore] = createStore<NodeGraphValue<T>>(clonePlain(initial));
+  const [selectedNodeIds, setSelectedNodeIds] = createSignal<string[]>([]);
+  const [selectedEdgeIds, setSelectedEdgeIds] = createSignal<string[]>([]);
+  const [isDirty, setIsDirty] = createSignal(false);
+
+  const snapshot = (): NodeGraphValue<T> => clonePlain(unwrap(store));
+  const transact = <R>(fn: () => R): R => untrack(() => batch(fn));
+
+  /** Reconciles by ID, so unchanged nodes keep their identity and DOM. */
+  const render = (graph: NodeGraphValue<T>) => {
+    const next = clonePlain(graph);
+    setStore("nodes", reconcile(next.nodes, { key: "id" }));
+    setStore("edges", reconcile(next.edges, { key: "id" }));
+    setIsDirty(false);
+
+    const nodeIds = new Set(next.nodes.map((node) => node.id));
+    const edgeIds = new Set(next.edges.map((edge) => edge.id));
+    if (selectedNodeIds().some((id) => !nodeIds.has(id))) {
+      setSelectedNodeIds((ids) => ids.filter((id) => nodeIds.has(id)));
+    }
+    if (selectedEdgeIds().some((id) => !edgeIds.has(id))) {
+      setSelectedEdgeIds((ids) => ids.filter((id) => edgeIds.has(id)));
+    }
+  };
+
+  const notify = () => options.onChange?.(snapshot());
+
+  const apply = (graph: NodeGraphValue<T>) => {
+    transact(() => {
+      history.set(graph);
+      render(graph);
+    });
+    notify();
+  };
+
+  const commit = () => {
+    if (untrack(isDirty)) apply(snapshot());
+  };
+
+  const rollback = () => {
+    if (untrack(isDirty)) transact(() => render(history.state()));
+  };
+
+  const finishChange = (changeOptions?: NodeGraphChangeOptions) => {
+    setIsDirty(true);
+    if (!changeOptions?.transient) commit();
+  };
+
+  const createEdge = (connection: GraphConnection, edges: GraphEdge[]): GraphEdge => {
+    const { source, sourceHandle, target, targetHandle } = connection;
+    const edge: GraphEdge = { id: createUniqueId("edge", edges), source, target };
+    if (sourceHandle !== undefined) edge.sourceHandle = sourceHandle;
+    if (targetHandle !== undefined) edge.targetHandle = targetHandle;
+    return edge;
+  };
+
+  const isConnectionAllowed = (
+    connection: GraphConnection,
+    graph: NodeGraphValue<T>
+  ): boolean => {
+    const { source, target, sourceHandle, targetHandle } = connection;
+    if (source === target) return false;
+    if (!graph.nodes.some((node) => node.id === source)) return false;
+    if (!graph.nodes.some((node) => node.id === target)) return false;
+
+    const isDuplicate = graph.edges.some(
+      (edge) =>
+        edge.source === source &&
+        edge.target === target &&
+        edge.sourceHandle === sourceHandle &&
+        edge.targetHandle === targetHandle
+    );
+    if (isDuplicate) return false;
+    return options.isValidConnection?.({ source, sourceHandle, target, targetHandle }, clonePlain(graph)) ?? true;
+  };
+
+  const addNode: CreateNodeGraphReturn<T>["addNode"] = (node, connection) => {
+    const graph = snapshot();
+    const id = node.id ?? createUniqueId("node", graph.nodes);
+    if (graph.nodes.some((existing) => existing.id === id)) {
+      throw new Error(`A node with the ID "${id}" already exists.`);
+    }
+    const next = {
+      nodes: [...graph.nodes, clonePlain({ ...node, id }) as GraphNode<T>],
+      edges: graph.edges,
+    };
+    if (connection) {
+      const edge = createEdge({ source: id, target: id, ...connection }, graph.edges);
+      if (isConnectionAllowed(edge, next)) next.edges = [...graph.edges, edge];
+    }
+    apply(next);
+    return id;
+  };
+
+  const copyNodes = (ids: string[]): NodeGraphValue<T> => {
+    const graph = snapshot();
+    return {
+      nodes: graph.nodes.filter((node) => ids.includes(node.id)),
+      edges: graph.edges.filter((edge) => ids.includes(edge.source) && ids.includes(edge.target)),
+    };
+  };
+
+  const pasteNodes = (value: NodeGraphValue<T>, position?: NodePosition): string[] => {
+    if (value.nodes.length === 0) return [];
+    const graph = snapshot();
+    const nodes = [...graph.nodes];
+    const edges = [...graph.edges];
+    const newIds = new Map<string, string>();
+    const left = Math.min(...value.nodes.map((node) => node.position.x));
+    const top = Math.min(...value.nodes.map((node) => node.position.y));
+    const dx = position ? position.x - left : PASTE_OFFSET;
+    const dy = position ? position.y - top : PASTE_OFFSET;
+
+    for (const node of value.nodes) {
+      const id = createUniqueId("node", nodes);
+      newIds.set(node.id, id);
+      nodes.push({
+        ...clonePlain(node),
+        id,
+        position: { x: node.position.x + dx, y: node.position.y + dy },
+      });
+    }
+    for (const edge of value.edges) {
+      const source = newIds.get(edge.source);
+      const target = newIds.get(edge.target);
+      if (source && target) edges.push(createEdge({ ...edge, source, target }, edges));
+    }
+
+    const pastedIds = [...newIds.values()];
+    batch(() => {
+      apply({ nodes, edges });
+      select({ nodes: pastedIds });
+    });
+    return pastedIds;
+  };
+
+  const setNodesDisabled = (ids: string[], disabled: boolean) => {
+    const graph = snapshot();
+    const isChanged = (node: GraphNode<T>) =>
+      ids.includes(node.id) && Boolean(node.disabled) !== disabled;
+    if (!graph.nodes.some(isChanged)) return;
+
+    const nodes = graph.nodes.map((node) => {
+      if (!isChanged(node)) return node;
+      const { disabled: _, ...rest } = node;
+      return disabled ? { ...rest, disabled } : rest;
+    });
+    apply({ ...graph, nodes });
+  };
+
+  const layout = (layoutOptions: NodeGraphLayoutOptions = {}) => {
+    const graph = snapshot();
+    const nodes = graph.nodes.filter((node) => layoutOptions.ids?.includes(node.id) ?? true);
+    moveNodes(getLayeredPositions(nodes, graph.edges, layoutOptions));
+  };
+
+  const updateNodeData: CreateNodeGraphReturn<T>["updateNodeData"] = (id, patch, changeOptions) => {
+    const index = unwrap(store).nodes.findIndex((node) => node.id === id);
+    if (index === -1) return;
+    const data = clonePlain({ ...unwrap(store).nodes[index].data, ...patch }) as T;
+    setStore("nodes", index, "data" as never, reconcile(data) as never);
+    finishChange(changeOptions);
+  };
+
+  const moveNodes: CreateNodeGraphReturn<T>["moveNodes"] = (positions, changeOptions) => {
+    let moved = false;
+    batch(() => {
+      unwrap(store).nodes.forEach((node, index) => {
+        const next = positions[node.id];
+        if (!next || (next.x === node.position.x && next.y === node.position.y)) return;
+        moved = true;
+        setStore("nodes", index, "position", { x: next.x, y: next.y });
+      });
+    });
+    if (moved) finishChange(changeOptions);
+  };
+
+  const resizeNode: CreateNodeGraphReturn<T>["resizeNode"] = (id, size, changeOptions) => {
+    const index = unwrap(store).nodes.findIndex((node) => node.id === id);
+    if (index === -1) return;
+    const current = unwrap(store).nodes[index].size;
+    if (current?.width === size.width && current.height === size.height) return;
+    setStore("nodes", index, "size", { width: size.width, height: size.height });
+    finishChange(changeOptions);
+  };
+
+  const remove = (nodeIds: string[], edgeIds: string[]) => {
+    const removedNodes = new Set(nodeIds);
+    const removedEdges = new Set(edgeIds);
+    const graph = snapshot();
+    const nodes = graph.nodes.filter((node) => !removedNodes.has(node.id));
+    const edges = graph.edges.filter(
+      (edge) =>
+        !removedEdges.has(edge.id) &&
+        !removedNodes.has(edge.source) &&
+        !removedNodes.has(edge.target)
+    );
+    if (nodes.length === graph.nodes.length && edges.length === graph.edges.length) return;
+    apply({ nodes, edges });
+  };
+
+  const canConnect = (connection: GraphConnection, replacedEdgeId?: string) =>
+    isConnectionAllowed(connection, {
+      nodes: store.nodes,
+      edges: store.edges.filter((edge) => edge.id !== replacedEdgeId),
+    });
+
+  const reconnect = (edgeId: string, connection: GraphConnection): boolean => {
+    const graph = snapshot();
+    const index = graph.edges.findIndex((edge) => edge.id === edgeId);
+    if (index === -1 || !untrack(() => canConnect(connection, edgeId))) return false;
+
+    const next = { ...createEdge(connection, graph.edges), id: edgeId };
+    const { source, sourceHandle, target, targetHandle } = graph.edges[index];
+    const isUnchanged =
+      next.source === source &&
+      next.sourceHandle === sourceHandle &&
+      next.target === target &&
+      next.targetHandle === targetHandle;
+    if (isUnchanged) return true;
+
+    apply({ ...graph, edges: graph.edges.map((edge) => (edge.id === edgeId ? next : edge)) });
+    return true;
+  };
+
+  const insertNode: CreateNodeGraphReturn<T>["insertNode"] = (edgeId, node, handles) => {
+    const graph = snapshot();
+    const edge = graph.edges.find((item) => item.id === edgeId);
+    if (!edge) return null;
+
+    const id = node.id ?? createUniqueId("node", graph.nodes);
+    if (graph.nodes.some((existing) => existing.id === id)) return null;
+    const nodes = [...graph.nodes, clonePlain({ ...node, id }) as GraphNode<T>];
+    const others = graph.edges.filter((item) => item.id !== edgeId);
+    const { source, sourceHandle, target, targetHandle } = edge;
+
+    const incoming = {
+      ...createEdge({ source, sourceHandle, target: id, targetHandle: handles?.input }, others),
+      id: edgeId,
+    };
+    if (!isConnectionAllowed(incoming, { nodes, edges: others })) return null;
+    const edges = [...others, incoming];
+    const outgoing = createEdge(
+      { source: id, sourceHandle: handles?.output, target, targetHandle },
+      edges
+    );
+    if (!isConnectionAllowed(outgoing, { nodes, edges })) return null;
+
+    apply({ nodes, edges: [...edges, outgoing] });
+    return id;
+  };
+
+  const connect = (connection: GraphConnection): string | null => {
+    if (!untrack(() => canConnect(connection))) return null;
+    const graph = snapshot();
+    const edge = createEdge(connection, graph.edges);
+    apply({ ...graph, edges: [...graph.edges, edge] });
+    return edge.id;
+  };
+
+  const travel = (step: () => void, isAvailable: Accessor<boolean>) => {
+    commit();
+    if (!untrack(isAvailable)) return;
+    transact(() => {
+      step();
+      render(history.state());
+    });
+    notify();
+  };
+
+  const select: CreateNodeGraphReturn<T>["select"] = (selection) => {
+    batch(() => {
+      setSelectedNodeIds(selection.nodes ?? []);
+      setSelectedEdgeIds(selection.edges ?? []);
+    });
+  };
+
+  return {
+    nodes: () => store.nodes,
+    edges: () => store.edges,
+    getNode: (id) => store.nodes.find((node) => node.id === id),
+    addNode,
+    updateNodeData,
+    moveNodes,
+    resizeNode,
+    duplicateNodes: (ids) => pasteNodes(copyNodes(ids)),
+    copyNodes,
+    pasteNodes,
+    setNodesDisabled,
+    layout,
+    insertNode,
+    disconnectNodes: (ids) =>
+      remove(
+        [],
+        unwrap(store)
+          .edges.filter((edge) => ids.includes(edge.source) || ids.includes(edge.target))
+          .map((edge) => edge.id)
+      ),
+    removeNodes: (ids) => remove(ids, []),
+    canConnect,
+    reconnect,
+    connect,
+    removeEdges: (ids) => remove([], ids),
+    commit,
+    rollback,
+    undo: () => travel(history.undo, history.canUndo),
+    redo: () => travel(history.redo, history.canRedo),
+    canUndo: () => isDirty() || history.canUndo(),
+    canRedo: () => !isDirty() && history.canRedo(),
+    selectedNodeIds,
+    selectedEdgeIds,
+    isNodeSelected: (id) => selectedNodeIds().includes(id),
+    isEdgeSelected: (id) => selectedEdgeIds().includes(id),
+    select,
+    toggleNodeSelection: (id) =>
+      setSelectedNodeIds((ids) =>
+        ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]
+      ),
+    selectAll: () => select({ nodes: unwrap(store).nodes.map((node) => node.id) }),
+    clearSelection: () => select({}),
+    removeSelected: () => remove(untrack(selectedNodeIds), untrack(selectedEdgeIds)),
+    toJSON: snapshot,
+    load: (graph) => {
+      const next = clonePlain({ nodes: graph.nodes, edges: graph.edges });
+      transact(() => {
+        history.reset(next);
+        render(next);
+        select({});
+      });
+      notify();
+    },
+  };
+}

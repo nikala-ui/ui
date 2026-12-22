@@ -1,6 +1,7 @@
 // src/components/ui/textarea.tsx
 import {
   createSignal,
+  onMount,
   splitProps,
   Show,
   type Component,
@@ -29,6 +30,7 @@ export const Textarea: Component<TextareaProps> = (props) => {
     "value",
     "defaultValue",
     "onInput",
+    "ref",
     "class",
   ]);
 
@@ -46,6 +48,14 @@ export const Textarea: Component<TextareaProps> = (props) => {
     }
   };
 
+  const value = () => (local.value !== undefined ? String(local.value) : currentValue());
+
+  /* Browsers ignore the value attribute of a server-rendered textarea, so it starts out empty. */
+  let textareaRef!: HTMLTextAreaElement;
+  onMount(() => {
+    if (!textareaRef.value) textareaRef.value = value();
+  });
+
   const count = () => currentValue().length;
   const isAtLimit = () =>
     local.maxLength !== undefined && count() >= local.maxLength;
@@ -53,7 +63,11 @@ export const Textarea: Component<TextareaProps> = (props) => {
   return (
     <div class="relative flex flex-col w-full">
       <textarea
-        value={local.value !== undefined ? String(local.value) : currentValue()}
+        ref={(element) => {
+          textareaRef = element;
+          if (typeof local.ref === "function") local.ref(element);
+        }}
+        value={value()}
         maxLength={local.maxLength}
         onInput={handleInput}
         class={cn(
