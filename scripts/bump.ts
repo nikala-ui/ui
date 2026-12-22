@@ -92,6 +92,14 @@ replaceInFile(
   `v${version}`
 );
 
+for (const file of [
+  "apps/docs/src/components/sections/hero/hero-badge.tsx",
+  "apps/web/src/components/playground/stages/footer.tsx",
+  "apps/web/src/routes/docs/components/footer.tsx",
+]) {
+  replaceInFile(file, /v\d+\.\d+\.\d+/g, `v${version}`);
+}
+
 // 6. Update Web Intro docs page
 replaceInFile(
   "apps/web/src/routes/docs/index.tsx",

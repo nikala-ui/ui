@@ -66,7 +66,11 @@ jobs:
 
       - name: Publish @nikala-ui/core Nightly Package
         if: steps.check-commits.outputs.should_publish == 'true'
-        run: cd packages/core && npm publish --tag nightly --access public --provenance
+        run: |
+          cd packages/core
+          # npm does not resolve the workspace protocol
+          npm pkg set "dependencies.@nikala-ui/hooks=$(node -p "require('./package.json').version")"
+          npm publish --tag nightly --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 

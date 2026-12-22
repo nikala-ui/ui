@@ -55,7 +55,7 @@ const defaultCode = `<Footer variant="default" maxWidth="2xl">
           </div>
           <span>Nikala UI</span>
           <Badge variant="outline" class="text-[10px] px-1.5 py-0 border-primary/30 text-primary">
-            v0.11.0
+            v0.13.0
           </Badge>
         </div>
         <p class="text-xs text-muted-foreground max-w-sm leading-relaxed">
@@ -281,7 +281,7 @@ export default function FooterDocPage() {
                       </div>
                       <span>Nikala UI</span>
                       <Badge variant="outline" class="text-[10px] px-1.5 py-0 border-primary/30 text-primary">
-                        v0.11.0
+                        v0.13.0
                       </Badge>
                     </div>
                     <p class="text-xs text-muted-foreground max-w-sm leading-relaxed">

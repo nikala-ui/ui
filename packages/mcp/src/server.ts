@@ -16,7 +16,7 @@ export interface NikalaMcpServerOptions {
 export function createNikalaMcpServer(options: NikalaMcpServerOptions = {}) {
   const server = new McpServer({
     name: "nikala-ui-mcp",
-    version: "0.12.2",
+    version: "0.13.0",
   });
 
   /* --- Register Tools via high-level API --- */

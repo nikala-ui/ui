@@ -3,7 +3,7 @@
 > Nikala UI is a copy-paste component system and reactive primitives suite for SolidJS built natively for Tailwind CSS v4. Honoring Georgian painter Niko Pirosmani (Nikala).
 
 - Official Website: https://nikala.dev
-- Current Version: v0.12.2
+- Current Version: v0.13.0
 - GitHub Repository: https://github.com/nikala-ui/ui
 - Documentation Portal: https://nikala.dev/docs
 - Desktop & Tauri Suite: https://nikala.dev/docs/desktop

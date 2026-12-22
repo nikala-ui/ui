@@ -1,6 +1,6 @@
 {
   "name": "@nikala-ui/mcp",
-  "version": "0.12.2",
+  "version": "0.13.0",
   "description": "Model Context Protocol (MCP) server for Nikala UI components, hooks, and guidelines",
   "type": "module",
   "main": "./dist/index.js",
