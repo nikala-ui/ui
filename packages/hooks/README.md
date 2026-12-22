@@ -41,6 +41,7 @@ The package currently exports the following source modules:
 - `createDisclosure`
 - `createPrevious`
 - `createUndoRedo`
+- `createNodeGraph`
 - `createPagination`
 - `createForm`
 - `createInputMask`
@@ -58,6 +59,7 @@ The package currently exports the following source modules:
 - `createActiveElement`
 - `createWindowSize`
 - `createMousePosition`
+- `createPanZoom`
 - `createMediaQuery`
 - `createResizeObserver`
 - `createIntersectionObserver`

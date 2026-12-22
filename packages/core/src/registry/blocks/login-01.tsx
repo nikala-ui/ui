@@ -1,13 +1,13 @@
 import { createSignal, Show, type Component } from "solid-js";
-import { createForm } from "@nikala-ui/hooks";
-import { Form } from "../components/ui/form";
-import { Field, FieldLabel } from "../components/ui/field";
-import { FormMessage } from "../components/ui/form-message";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { Checkbox } from "../components/ui/checkbox";
-import { Label } from "../components/ui/label";
-import { Separator } from "../components/ui/separator";
+import { createForm } from "@/hooks/create-form";
+import { Form } from "@/components/ui/form";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { FormMessage } from "@/components/ui/form-message";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import { Eye, EyeOff, Sparkles, ArrowRight } from "lucide-solid";
 
 export const Login01: Component = () => {

@@ -15,6 +15,7 @@ import {
   CreditCard,
   BarChart3,
   MessagesSquare,
+  Workflow,
 } from "lucide-solid";
 
 interface BlockCategoryCard {
@@ -48,6 +49,16 @@ const CATEGORIES: BlockCategoryCard[] = [
     icon: LayoutTemplate,
     isAvailable: true,
     featured: "Hero 01",
+  },
+  {
+    id: "application",
+    title: "Application",
+    description: "Node-based workflow builders with a canvas, settings panel, and run status.",
+    href: "/blocks/workflow-01",
+    count: 1,
+    icon: Workflow,
+    isAvailable: true,
+    featured: "Workflow 01",
   },
   {
     id: "pricing",

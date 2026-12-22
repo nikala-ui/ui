@@ -14,7 +14,7 @@ order: 4
 
 ## Configuration & Setup
 
-Nikala MCP supports both local Stdio execution and remote HTTP/SSE transports.
+Nikala MCP supports both local Stdio execution and remote Streamable HTTP transports.
 
 ### Stdio Transport
 
@@ -35,13 +35,14 @@ Use Stdio with Cursor, Antigravity, Claude Desktop, and other local MCP clients.
 }
 ```
 
-### Remote SSE Transport
+### Remote HTTP Transport
 
-For web-based AI tools or assistants supporting remote Server-Sent Events connections:
+The remote endpoint is read-only: it can list, search, and return source code. Tools that access your project files (`install_component`, `install_hook`, `validate_project`, `inspect_workspace`, `generate_ai_rules`, `diff_component`) require the local Stdio server.
+
+For web-based AI tools or assistants supporting remote MCP servers over Streamable HTTP:
 
 ```text
-Remote SSE endpoint: https://nikala.dev/api/mcp/sse
-Messages endpoint:   https://nikala.dev/api/mcp/messages
+https://nikala.dev/api/mcp
 ```
 
 ## MCP Tools Reference

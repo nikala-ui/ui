@@ -61,7 +61,7 @@ export const MCP_TOOLS: Tool[] = [
         },
         target_dir: {
           type: "string",
-          description: "Target directory path relative to project root (defaults to 'src/components/ui')",
+          description: "Target directory path relative to project root (defaults to 'src/components/ui', or 'src/components/blocks' for blocks)",
         },
       },
       required: ["name"],
@@ -178,3 +178,13 @@ export const MCP_TOOLS: Tool[] = [
     },
   },
 ];
+
+/** Tools that touch the local filesystem and are only available over stdio. */
+export const WORKSPACE_TOOLS: ReadonlySet<string> = new Set([
+  "install_component",
+  "install_hook",
+  "validate_project",
+  "inspect_workspace",
+  "generate_ai_rules",
+  "diff_component",
+]);

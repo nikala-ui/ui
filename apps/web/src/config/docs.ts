@@ -1,7 +1,7 @@
 // src/config/docs.ts
 import type { Component } from "solid-js";
 import { BookOpen, Terminal, Palette, Bot } from "lucide-solid";
-import { DocComponentItem, DocHookItem, DocGuideItem, NavSection } from "@/types";
+import { DocComponentItem, DocHookItem, DocGuideItem, NavItem, NavSection } from "@/types";
 
 /* --- Documentation Guides List --- */
 export const DOCUMENTATION_LIST: DocGuideItem[] = [
@@ -218,6 +218,18 @@ export const HOOKS_LIST: DocHookItem[] = [
     href: "/docs/hooks/create-undo-redo",
   },
   {
+    name: "create-pan-zoom",
+    title: "createPanZoom",
+    description: "SolidJS reactive primitive for infinite canvas pan and zoom with trackpad gestures and spacebar navigation",
+    href: "/docs/hooks/create-pan-zoom",
+  },
+  {
+    name: "create-node-graph",
+    title: "createNodeGraph",
+    description: "SolidJS reactive primitive for node editor state with selection, connection rules, undo/redo, and JSON serialization",
+    href: "/docs/hooks/create-node-graph",
+  },
+  {
     name: "create-fetch",
     title: "createFetch",
     description: "SolidJS reactive primitive for HTTP REST API fetching, request loading states, error handling, and refetching",
@@ -385,6 +397,7 @@ export const COMPONENTS_LIST: DocComponentItem[] = [
   { name: "toggle", title: "Toggle", description: "A two-state interactive button component built on Kobalte primitives", href: "/docs/components/toggle" },
   { name: "number-input", title: "Number Input", description: "A numeric stepper input component supporting min, max, step, and keyboard navigation", href: "/docs/components/number-input" },
   { name: "context-menu", title: "Context Menu", description: "Displays a contextual popup menu triggered by right-clicking or tapping target areas", href: "/docs/components/context-menu" },
+  { name: "node-editor", title: "Node Editor", description: "A pan and zoom canvas for building workflows with draggable nodes and connections", href: "/docs/components/node-editor" },
   { name: "resizable", title: "Resizable", description: "Accessible resizable panel layout component supporting drag-to-resize handles", href: "/docs/components/resizable" },
   { name: "scroll-area", title: "Scroll Area", description: "Augments native scroll functionality with custom styled scrollbars", href: "/docs/components/scroll-area" },
   { name: "table", title: "Table", description: "A responsive and accessible data table component with headers, rows, and footer summaries", href: "/docs/components/table" },
@@ -468,6 +481,7 @@ export const COMPONENT_SECTIONS: NavSection[] = [
       { title: "Marker", href: "/docs/components/marker", addedAt: "2026-08-30" },
       { title: "Marquee", href: "/docs/components/marquee", addedAt: "2026-08-30" },
       { title: "Message", href: "/docs/components/message", addedAt: "2026-08-30" },
+      { title: "Node Editor", href: "/docs/components/node-editor", addedAt: "2026-12-22" },
       { title: "Progress", href: "/docs/components/progress" },
       { title: "Resizable", href: "/docs/components/resizable", addedAt: "2026-08-08" },
       { title: "Review Card", href: "/docs/components/review-card", addedAt: "2026-08-30" },
@@ -542,6 +556,7 @@ export const HOOK_SECTIONS: NavSection[] = [
       { title: "createControllableSignal", href: "/docs/hooks/create-controllable-signal" },
       { title: "createDisclosure", href: "/docs/hooks/create-disclosure" },
       { title: "createForm", href: "/docs/hooks/create-form" },
+      { title: "createNodeGraph", href: "/docs/hooks/create-node-graph", addedAt: "2026-12-22" },
       { title: "createPagination", href: "/docs/hooks/create-pagination", addedAt: "2026-08-30" },
       { title: "createPrevious", href: "/docs/hooks/create-previous" },
       { title: "createUndoRedo", href: "/docs/hooks/create-undo-redo" },
@@ -563,6 +578,7 @@ export const HOOK_SECTIONS: NavSection[] = [
       { title: "createLockScroll", href: "/docs/hooks/create-lock-scroll" },
       { title: "createLongPress", href: "/docs/hooks/create-long-press" },
       { title: "createMousePosition", href: "/docs/hooks/create-mouse-position" },
+      { title: "createPanZoom", href: "/docs/hooks/create-pan-zoom", addedAt: "2026-12-22" },
       { title: "createScrollIntoView", href: "/docs/hooks/create-scroll-into-view" },
       { title: "createTiptapEditor", href: "/docs/hooks/create-tiptap-editor", addedAt: "2026-09-01" },
     ],
@@ -618,6 +634,12 @@ export const BLOCK_SECTIONS: NavSection[] = [
       { title: "Hero 01", href: "/blocks/hero-01", addedAt: "2026-08-30" },
     ],
   },
+  {
+    title: "Application",
+    items: [
+      { title: "Workflow 01", href: "/blocks/workflow-01", addedAt: "2026-12-22" },
+    ],
+  },
 ];
 
 export const BLOCKS_SIDEBAR_NAVIGATION: NavSection[] = [
@@ -670,4 +692,21 @@ export const HOOKS_SIDEBAR_NAVIGATION: NavSection[] = [
 
 export const DOCS_SIDEBAR_NAVIGATION: NavSection[] = COMPONENTS_SIDEBAR_NAVIGATION;
 
+/**
+ * Finds the pages before and after a component, hook, or desktop page in sidebar order.
+ * Returns undefined for pages outside of these sections.
+ */
+export function getAdjacentPages(pathname: string): { prev?: NavItem; next?: NavItem } | undefined {
+  const path = pathname.replace(/\/+$/, "");
+  const navigation = path.startsWith("/docs/components/")
+    ? COMPONENTS_SIDEBAR_NAVIGATION
+    : path.startsWith("/docs/hooks/")
+      ? HOOKS_SIDEBAR_NAVIGATION
+      : path.startsWith("/docs/desktop")
+        ? DESKTOP_SIDEBAR_NAVIGATION
+        : [];
 
+  const pages = navigation.flatMap((section) => section.items);
+  const index = pages.findIndex((page) => page.href === path);
+  return index === -1 ? undefined : { prev: pages[index - 1], next: pages[index + 1] };
+}

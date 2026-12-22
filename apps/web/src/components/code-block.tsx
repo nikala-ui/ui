@@ -9,7 +9,7 @@ import {
 } from "solid-js";
 import { Check, Copy } from "lucide-solid";
 import { createClipboard } from "@nikala-ui/hooks";
-import { highlightCode, highlightCliCommand } from "@/lib/code-highlighter";
+import { escapeHtml, highlightCode, highlightCliCommand } from "@/lib/code-highlighter";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { usePackageManager, transformCommandForPm, type PackageManager } from "@/hooks/use-package-manager";
@@ -76,7 +76,7 @@ export const CodeBlock: Component<CodeBlockProps> = (props) => {
     if (isBashCli()) {
       return highlightCliCommand(codeStr);
     }
-    return asyncHighlighted() || codeStr;
+    return asyncHighlighted() || `<pre><code>${escapeHtml(codeStr)}</code></pre>`;
   });
 
   const handleCopy = () => {

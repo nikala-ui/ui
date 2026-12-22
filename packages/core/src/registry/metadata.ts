@@ -3,6 +3,8 @@ export interface ComponentMeta {
   description: string;
   dependencies?: string[];
   registryDependencies?: string[];
+  /** Source filename when it differs from the registry name. */
+  sourceFile?: string;
 }
 
 /**
@@ -478,6 +480,29 @@ export const COMPONENT_METADATA: Record<string, ComponentMeta> = {
     dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
     registryDependencies: ["tabs", "button", "tooltip", "code-block", "create-clipboard"],
   },
+  "node-editor": {
+    title: "Node Editor",
+    description: "A pan and zoom canvas for building workflows with draggable nodes, connections, a minimap, and undo/redo.",
+    dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
+    registryDependencies: [
+      "button",
+      "button-group",
+      "command",
+      "context-menu",
+      "dropdown-menu",
+      "icon-button",
+      "input",
+      "popover",
+      "status",
+      "textarea",
+      "tooltip",
+      "create-clipboard",
+      "create-hover",
+      "create-node-graph",
+      "create-pan-zoom",
+      "create-resize-observer",
+    ],
+  },
   "table-of-contents": {
     title: "Table of Contents",
     description: "An accessible heading navigation tree with ScrollSpy tracking and smooth scrolling, composed of ScrollArea and List.",
@@ -601,6 +626,8 @@ export const HOOK_METADATA: Record<string, ComponentMeta> = {
   "create-audio": {
     title: "createAudio & createVideo",
     description: "SolidJS reactive primitives for controlling HTML audio and video playback, duration, volume, and seeking",
+    sourceFile: "create-audio-video.ts",
+    registryDependencies: ["create-controllable-signal"],
   },
   "create-orientation": {
     title: "createOrientation",
@@ -669,10 +696,12 @@ export const HOOK_METADATA: Record<string, ComponentMeta> = {
   "create-global-shortcut": {
     title: "createGlobalShortcut",
     description: "SolidJS reactive primitive for registering OS-level global keyboard shortcuts via Tauri v2 plugin",
+    registryDependencies: ["create-tauri-window"],
   },
   "create-app-updater": {
     title: "createAppUpdater",
     description: "SolidJS reactive primitive for controlling and observing Tauri v2 application updates",
+    registryDependencies: ["create-tauri-window"],
   },
   "create-document-tabs": {
     title: "createDocumentTabs",
@@ -703,6 +732,15 @@ export const HOOK_METADATA: Record<string, ComponentMeta> = {
       "tiptap-markdown",
     ],
   },
+  "create-pan-zoom": {
+    title: "createPanZoom",
+    description: "SolidJS reactive primitive for infinite canvas pan and zoom with trackpad gestures and spacebar navigation support.",
+  },
+  "create-node-graph": {
+    title: "createNodeGraph",
+    description: "SolidJS reactive primitive for node editor state: nodes, edges, selection, connection rules, undo/redo, and JSON serialization",
+    registryDependencies: ["create-undo-redo"],
+  },
 };
 
 /**
@@ -719,13 +757,19 @@ export const BLOCK_METADATA: Record<string, ComponentMeta> = {
     title: "Login 01 — Split Screen with Social Auth & Testimonial",
     description: "A modern split-screen authentication page block with OAuth providers, email sign-in form, and brand testimonial visual.",
     dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
-    registryDependencies: ["button", "input", "label", "checkbox", "separator", "form", "field", "form-message"],
+    registryDependencies: ["button", "input", "label", "checkbox", "separator", "form", "field", "form-message", "create-form"],
   },
   "register-01": {
     title: "Register 01 — Sign-Up Card with Password Strength",
     description: "A comprehensive sign-up card featuring social logins, live password strength meter with validation checklist, and terms agreement.",
     dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
-    registryDependencies: ["card", "input", "label", "button", "checkbox", "progress", "badge", "separator", "form", "field", "form-message"],
+    registryDependencies: ["card", "input", "label", "button", "checkbox", "progress", "badge", "separator", "form", "field", "form-message", "create-form"],
+  },
+  "workflow-01": {
+    title: "Workflow 01 — Node-Based Automation Builder",
+    description: "A workflow builder with a node canvas, settings panel, branching, and a simulated run.",
+    dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
+    registryDependencies: ["badge", "button", "empty", "field", "icon-button", "input", "node-editor", "create-clipboard", "create-node-graph"],
   },
   "otp-verification-01": {
     title: "OTP Verification 01 — Two-Factor Security Code",
@@ -737,6 +781,6 @@ export const BLOCK_METADATA: Record<string, ComponentMeta> = {
     title: "Forgot Password 01 — Account Recovery Flow",
     description: "A sleek password recovery block with email instructions submission and success confirmation states.",
     dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
-    registryDependencies: ["card", "input", "label", "button", "alert", "form", "field", "form-message"],
+    registryDependencies: ["card", "input", "label", "button", "alert", "form", "field", "form-message", "create-form"],
   },
 };

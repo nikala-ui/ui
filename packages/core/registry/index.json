@@ -548,6 +548,35 @@
     ]
   },
   {
+    "name": "node-editor",
+    "title": "Node Editor",
+    "description": "A pan and zoom canvas for building workflows with draggable nodes, connections, a minimap, and undo/redo.",
+    "type": "registry:ui",
+    "dependencies": [
+      "clsx",
+      "tailwind-merge",
+      "lucide-solid"
+    ],
+    "registryDependencies": [
+      "button",
+      "button-group",
+      "command",
+      "context-menu",
+      "dropdown-menu",
+      "icon-button",
+      "input",
+      "popover",
+      "status",
+      "textarea",
+      "tooltip",
+      "create-clipboard",
+      "create-hover",
+      "create-node-graph",
+      "create-pan-zoom",
+      "create-resize-observer"
+    ]
+  },
+  {
     "name": "number-input",
     "title": "Number Input",
     "description": "A numeric stepper input component supporting min, max, step, negative values, and long-press auto-repeat, built on Kobalte primitives.",
@@ -1097,7 +1126,8 @@
       "alert",
       "form",
       "field",
-      "form-message"
+      "form-message",
+      "create-form"
     ]
   },
   {
@@ -1133,7 +1163,8 @@
       "separator",
       "form",
       "field",
-      "form-message"
+      "form-message",
+      "create-form"
     ]
   },
   {
@@ -1176,7 +1207,30 @@
       "separator",
       "form",
       "field",
-      "form-message"
+      "form-message",
+      "create-form"
+    ]
+  },
+  {
+    "name": "workflow-01",
+    "title": "Workflow 01 — Node-Based Automation Builder",
+    "description": "A workflow builder with a node canvas, settings panel, branching, and a simulated run.",
+    "type": "registry:block",
+    "dependencies": [
+      "clsx",
+      "tailwind-merge",
+      "lucide-solid"
+    ],
+    "registryDependencies": [
+      "badge",
+      "button",
+      "empty",
+      "field",
+      "icon-button",
+      "input",
+      "node-editor",
+      "create-clipboard",
+      "create-node-graph"
     ]
   },
   {
@@ -1345,7 +1399,10 @@
     "name": "create-audio",
     "title": "createAudio & createVideo",
     "description": "SolidJS reactive primitives for controlling HTML audio and video playback, duration, volume, and seeking",
-    "type": "registry:hook"
+    "type": "registry:hook",
+    "registryDependencies": [
+      "create-controllable-signal"
+    ]
   },
   {
     "name": "create-orientation",
@@ -1447,13 +1504,19 @@
     "name": "create-global-shortcut",
     "title": "createGlobalShortcut",
     "description": "SolidJS reactive primitive for registering OS-level global keyboard shortcuts via Tauri v2 plugin",
-    "type": "registry:hook"
+    "type": "registry:hook",
+    "registryDependencies": [
+      "create-tauri-window"
+    ]
   },
   {
     "name": "create-app-updater",
     "title": "createAppUpdater",
     "description": "SolidJS reactive primitive for controlling and observing Tauri v2 application updates",
-    "type": "registry:hook"
+    "type": "registry:hook",
+    "registryDependencies": [
+      "create-tauri-window"
+    ]
   },
   {
     "name": "create-document-tabs",
@@ -1486,6 +1549,21 @@
       "@tiptap/extension-superscript",
       "@tiptap/extension-typography",
       "tiptap-markdown"
+    ]
+  },
+  {
+    "name": "create-pan-zoom",
+    "title": "createPanZoom",
+    "description": "SolidJS reactive primitive for infinite canvas pan and zoom with trackpad gestures and spacebar navigation support.",
+    "type": "registry:hook"
+  },
+  {
+    "name": "create-node-graph",
+    "title": "createNodeGraph",
+    "description": "SolidJS reactive primitive for node editor state: nodes, edges, selection, connection rules, undo/redo, and JSON serialization",
+    "type": "registry:hook",
+    "registryDependencies": [
+      "create-undo-redo"
     ]
   }
 ]

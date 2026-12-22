@@ -3,6 +3,9 @@
   "title": "createGlobalShortcut",
   "description": "SolidJS reactive primitive for registering OS-level global keyboard shortcuts via Tauri v2 plugin",
   "type": "registry:hook",
+  "registryDependencies": [
+    "create-tauri-window"
+  ],
   "files": [
     {
       "path": "hooks/create-global-shortcut.ts",

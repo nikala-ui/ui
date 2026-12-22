@@ -12,7 +12,7 @@
 - **Zero Hardcoding**: Dynamically resolves metadata, code manifests, and dependencies directly from official Nikala UI registry manifests.
 - **Dual Transport Support**:
   - **Stdio Transport**: Local CLI binary for IDE integration (`npx @nikala-ui/mcp`).
-  - **SSE Transport**: Remote HTTP/SSE server endpoint hosted on `nikala.dev/api/mcp/sse`.
+  - **HTTP Transport**: Remote Streamable HTTP endpoint hosted on `nikala.dev/api/mcp`.
 - **Engineering Rule Resources**: Exposes SolidJS fine-grained reactivity rules (`splitProps`, `children()` memoization) and Tailwind CSS v4 design token constraints directly to AI models.
 
 ---
@@ -34,12 +34,13 @@ Add `@nikala-ui/mcp` to your MCP configuration file (e.g. `mcp.json` or Claude D
 }
 ```
 
-### 2. Remote SSE Transport (HTTP)
+### 2. Remote HTTP Transport
 
-If your AI assistant supports SSE / Remote MCP endpoints:
+If your AI assistant supports remote MCP servers over Streamable HTTP:
 
-- **SSE Endpoint URL**: `https://nikala.dev/api/mcp/sse`
-- **Messages Endpoint URL**: `https://nikala.dev/api/mcp/messages`
+- **Endpoint URL**: `https://nikala.dev/api/mcp`
+
+The remote endpoint is read-only: it can list, search, and return source code. Tools that access your project files (`install_component`, `install_hook`, `validate_project`, `inspect_workspace`, `generate_ai_rules`, `diff_component`) require the local Stdio server.
 
 ---
 

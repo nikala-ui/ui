@@ -1,4 +1,4 @@
-import { fetchRegistryIndex, fetchRegistryItem } from "../registry/index.js";
+import { fetchRegistryIndex, fetchRegistryItem, type RegistryFile } from "../registry/index.js";
 import fs from "fs-extra";
 import path from "node:path";
 import os from "node:os";
@@ -65,6 +65,38 @@ async function resolveWorkspaceRoot(customWorkspaceDir?: string): Promise<string
   }
 
   return cwd;
+}
+
+/**
+ * Resolves an install directory and rejects paths outside the workspace root.
+ */
+function resolveTargetDir(workspaceRoot: string, targetDir: string): string {
+  const resolved = path.resolve(workspaceRoot, targetDir);
+  const relative = path.relative(workspaceRoot, resolved);
+  if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+    throw new Error(`target_dir '${targetDir}' must be inside the workspace root.`);
+  }
+  return resolved;
+}
+
+const DEFAULT_DIRS: Record<string, string> = {
+  ui: "src/components/ui",
+  blocks: "src/components/blocks",
+  hooks: "src/hooks",
+};
+
+/**
+ * Maps a registry file (e.g. "ui/button.tsx") to its path in the workspace.
+ * `targetDirs` overrides the default directory per top-level registry folder.
+ */
+function resolveRegistryFilePath(
+  workspaceRoot: string,
+  file: RegistryFile,
+  targetDirs: Record<string, string> = {}
+): string {
+  const [folder, ...rest] = file.path.split("/");
+  const baseDir = targetDirs[folder] ?? DEFAULT_DIRS[folder] ?? path.join("src", folder);
+  return resolveTargetDir(resolveTargetDir(workspaceRoot, baseDir), rest.join("/"));
 }
 
 const cursorRuleContent = `---
@@ -236,15 +268,15 @@ export async function handleToolCall(name: string, args: Record<string, unknown>
     }
 
     const workspaceRoot = await resolveWorkspaceRoot(args?.workspace_dir as string | undefined);
-    const targetDirRelative = String(args?.target_dir || "src/components/ui");
-    const targetDir = path.resolve(workspaceRoot, targetDirRelative);
-
-    await fs.ensureDir(targetDir);
+    const targetDir = args?.target_dir
+      ? resolveTargetDir(workspaceRoot, String(args.target_dir))
+      : undefined;
+    const targetDirs = targetDir ? { ui: targetDir, blocks: targetDir } : undefined;
 
     const writtenFiles: string[] = [];
     for (const file of item.files) {
-      const fileName = path.basename(file.path);
-      const filePath = path.join(targetDir, fileName);
+      const filePath = resolveRegistryFilePath(workspaceRoot, file, targetDirs);
+      await fs.ensureDir(path.dirname(filePath));
       await fs.writeFile(filePath, file.content, "utf-8");
       writtenFiles.push(filePath);
     }
@@ -282,15 +314,15 @@ export async function handleToolCall(name: string, args: Record<string, unknown>
     }
 
     const workspaceRoot = await resolveWorkspaceRoot(args?.workspace_dir as string | undefined);
-    const targetDirRelative = String(args?.target_dir || "src/hooks");
-    const targetDir = path.resolve(workspaceRoot, targetDirRelative);
-
-    await fs.ensureDir(targetDir);
+    const targetDir = args?.target_dir
+      ? resolveTargetDir(workspaceRoot, String(args.target_dir))
+      : undefined;
+    const targetDirs = targetDir ? { hooks: targetDir } : undefined;
 
     const writtenFiles: string[] = [];
     for (const file of item.files) {
-      const fileName = path.basename(file.path);
-      const filePath = path.join(targetDir, fileName);
+      const filePath = resolveRegistryFilePath(workspaceRoot, file, targetDirs);
+      await fs.ensureDir(path.dirname(filePath));
       await fs.writeFile(filePath, file.content, "utf-8");
       writtenFiles.push(filePath);
     }
@@ -543,9 +575,15 @@ export async function handleToolCall(name: string, args: Record<string, unknown>
 
     const workspaceRoot = await resolveWorkspaceRoot(args?.workspace_dir as string | undefined);
     const isHook = item.type === "registry:hook";
-    const localFilePath = isHook
-      ? path.join(workspaceRoot, "src", "hooks", `${componentName}.ts`)
-      : path.join(workspaceRoot, "src", "components", "ui", `${componentName}.tsx`);
+    const remoteFile =
+      item.files.find((file) => path.parse(file.path).name === componentName) ?? item.files[0];
+    if (!remoteFile) {
+      return {
+        isError: true,
+        content: [{ type: "text", text: `Registry item '${componentName}' has no source files.` }],
+      };
+    }
+    const localFilePath = resolveRegistryFilePath(workspaceRoot, remoteFile);
 
     if (!(await fs.pathExists(localFilePath))) {
       return {
@@ -568,10 +606,7 @@ export async function handleToolCall(name: string, args: Record<string, unknown>
     }
 
     const localContent = await fs.readFile(localFilePath, "utf-8");
-    const remoteFile = item.files[0];
-    const remoteContent = remoteFile ? remoteFile.content : "";
-
-    const diffResult = computeDiff(localContent, remoteContent);
+    const diffResult = computeDiff(localContent, remoteFile.content);
 
     return {
       content: [

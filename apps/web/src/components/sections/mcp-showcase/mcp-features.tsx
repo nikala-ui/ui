@@ -36,9 +36,9 @@ export function McpFeatures() {
             <Cpu class="size-4" />
           </div>
           <div>
-            <h4 class="text-sm font-bold text-foreground">Stdio & Remote SSE Streaming</h4>
+            <h4 class="text-sm font-bold text-foreground">Stdio & Remote HTTP</h4>
             <p class="text-xs text-muted-foreground">
-              Run locally via <code class="font-mono text-primary text-[11px]">npx @nikala-ui/mcp</code> or connect remotely to <code class="font-mono text-primary text-[11px]">nikala.dev/api/mcp/sse</code>.
+              Run locally via <code class="font-mono text-primary text-[11px]">npx @nikala-ui/mcp</code> or connect remotely to <code class="font-mono text-primary text-[11px]">nikala.dev/api/mcp</code>.
             </p>
           </div>
         </div>
