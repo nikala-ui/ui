@@ -3,7 +3,7 @@ import path from "node:path";
 import prompts from "prompts";
 import pc from "picocolors";
 import { readConfig } from "../utils/file.js";
-import { installDependencies } from "../utils/pkg.js";
+import { getPackageName, installDependencies } from "../utils/pkg.js";
 import {
   getRegistryIndex,
   getRegistryItem,
@@ -119,7 +119,7 @@ export async function add(components: string[] = [], options: AddOptions = {}) {
       };
 
       const missingDeps = Array.from(requiredNpmDeps).filter(
-        (dep) => !installedDeps[dep]
+        (dep) => !installedDeps[getPackageName(dep)]
       );
 
       if (missingDeps.length > 0) {

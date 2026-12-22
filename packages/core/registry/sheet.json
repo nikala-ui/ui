@@ -7,7 +7,7 @@
     "clsx",
     "tailwind-merge",
     "class-variance-authority",
-    "@kobalte/core"
+    "@kobalte/core@^0.13.12"
   ],
   "registryDependencies": [
     "scroll-area"

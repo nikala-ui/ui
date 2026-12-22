@@ -121,18 +121,18 @@ export const COMPONENT_METADATA: Record<string, ComponentMeta> = {
   "radio-group": {
     title: "Radio Group",
     description: "A set of checkable buttons built on Kobalte primitives where only one button can be checked at a time.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12"],
   },
   select: {
     title: "Select",
     description: "Displays a list of options for the user to pick from, built on Kobalte primitives.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12"],
     registryDependencies: ["scroll-area", "create-click-outside"],
   },
   combobox: {
     title: "Combobox",
     description: "Searchable autocomplete dropdown with single/multi-selection tags, avatars, group headers, and customizable clear controls.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12"],
     registryDependencies: ["scroll-area"],
   },
   tabs: {
@@ -144,7 +144,7 @@ export const COMPONENT_METADATA: Record<string, ComponentMeta> = {
   accordion: {
     title: "Accordion",
     description: "A vertically stacked set of interactive headings built on Kobalte primitives.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12"],
   },
   breadcrumb: {
     title: "Breadcrumb",
@@ -159,25 +159,25 @@ export const COMPONENT_METADATA: Record<string, ComponentMeta> = {
   dialog: {
     title: "Dialog",
     description: "A modal window overlaying the main content, built on Kobalte primitives with blur and outside-click options.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12"],
     registryDependencies: ["scroll-area"],
   },
   sheet: {
     title: "Sheet / Drawer",
     description: "Extends the dialog component to display content that slides in from screen edges.",
-    dependencies: ["clsx", "tailwind-merge", "class-variance-authority", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "class-variance-authority", "@kobalte/core@^0.13.12"],
     registryDependencies: ["scroll-area"],
   },
   "dropdown-menu": {
     title: "Dropdown Menu",
     description: "Displays a menu to the user—such as a set of actions or functions—triggered by a button or avatar.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12"],
     registryDependencies: ["scroll-area", "create-click-outside"],
   },
   "theme-manager": {
     title: "Theme Manager",
     description: "Zero-dependency ThemeProvider and ThemeToggle component for switching light, dark, and system themes.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core", "lucide-solid"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12", "lucide-solid"],
     registryDependencies: ["button", "dropdown-menu", "create-color-mode"],
   },
   banner: {
@@ -188,7 +188,7 @@ export const COMPONENT_METADATA: Record<string, ComponentMeta> = {
   list: {
     title: "List / List Item",
     description: "Compound list components supporting icons, avatars, titles, subtitles, hotkey badges, chevron indicators, and interactive links.",
-    dependencies: ["clsx", "tailwind-merge", "class-variance-authority", "lucide-solid", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "class-variance-authority", "lucide-solid", "@kobalte/core@^0.13.12"],
   },
   kbd: {
     title: "Kbd (Keyboard Key)",
@@ -209,40 +209,40 @@ export const COMPONENT_METADATA: Record<string, ComponentMeta> = {
       "tailwind-merge",
       "class-variance-authority",
       "lucide-solid",
-      "@kobalte/core",
+      "@kobalte/core@^0.13.12",
     ],
     registryDependencies: ["kbd", "input-group", "list", "scroll-area", "create-keybindings"],
   },
   toast: {
     title: "Toast / Sonner",
     description: "A succinct message displayed temporarily in a toast region, built on Kobalte primitives.",
-    dependencies: ["clsx", "tailwind-merge", "class-variance-authority", "lucide-solid", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "class-variance-authority", "lucide-solid", "@kobalte/core@^0.13.12"],
   },
   tooltip: {
     title: "Tooltip",
     description: "A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it, built on Kobalte primitives.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12"],
   },
   popover: {
     title: "Popover",
     description: "Displays rich content in a portal layer triggered by a button, built on Kobalte primitives.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core", "lucide-solid"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12", "lucide-solid"],
     registryDependencies: ["create-click-outside"],
   },
   progress: {
     title: "Progress",
     description: "Displays an indicator showing the completion progress of a task or media playback, built on Kobalte primitives.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12"],
   },
   slider: {
     title: "Slider",
     description: "Numeric range selection slider supporting single/dual thumbs, custom steps, vertical orientation, and formatted value labels, built on Kobalte primitives.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12"],
   },
   collapsible: {
     title: "Collapsible",
     description: "An interactive component that expands and collapses content panels with smooth height animations, built on Kobalte primitives.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12"],
   },
   "aspect-ratio": {
     title: "Aspect Ratio",
@@ -252,18 +252,18 @@ export const COMPONENT_METADATA: Record<string, ComponentMeta> = {
   toggle: {
     title: "Toggle",
     description: "A two-state interactive button component built on Kobalte primitives.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12"],
   },
   "number-input": {
     title: "Number Input",
     description: "A numeric stepper input component supporting min, max, step, negative values, and long-press auto-repeat, built on Kobalte primitives.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core", "lucide-solid"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12", "lucide-solid"],
     registryDependencies: ["input", "button", "create-long-press"],
   },
   "context-menu": {
     title: "Context Menu",
     description: "Displays a contextual popup menu triggered by right-clicking target areas, built on Kobalte primitives.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12"],
     registryDependencies: ["separator", "kbd", "create-click-outside", "scroll-area"],
   },
   resizable: {
@@ -286,7 +286,7 @@ export const COMPONENT_METADATA: Record<string, ComponentMeta> = {
   "hover-card": {
     title: "Hover Card",
     description: "Profile and link preview popover triggered on hover, built on Kobalte primitives.",
-    dependencies: ["clsx", "tailwind-merge", "@kobalte/core"],
+    dependencies: ["clsx", "tailwind-merge", "@kobalte/core@^0.13.12"],
   },
   table: {
     title: "Table",

@@ -7,7 +7,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ]
   },
   {
@@ -203,7 +203,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ]
   },
   {
@@ -214,7 +214,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ],
     "registryDependencies": [
       "scroll-area"
@@ -230,7 +230,7 @@
       "tailwind-merge",
       "class-variance-authority",
       "lucide-solid",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ],
     "registryDependencies": [
       "kbd",
@@ -277,7 +277,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ],
     "registryDependencies": [
       "separator",
@@ -294,7 +294,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ],
     "registryDependencies": [
       "scroll-area"
@@ -308,7 +308,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ],
     "registryDependencies": [
       "scroll-area",
@@ -405,7 +405,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ]
   },
   {
@@ -477,7 +477,7 @@
       "tailwind-merge",
       "class-variance-authority",
       "lucide-solid",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ]
   },
   {
@@ -584,7 +584,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core",
+      "@kobalte/core@^0.13.12",
       "lucide-solid"
     ],
     "registryDependencies": [
@@ -657,7 +657,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core",
+      "@kobalte/core@^0.13.12",
       "lucide-solid"
     ],
     "registryDependencies": [
@@ -672,7 +672,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ]
   },
   {
@@ -707,7 +707,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ]
   },
   {
@@ -821,7 +821,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ],
     "registryDependencies": [
       "scroll-area",
@@ -847,7 +847,7 @@
       "clsx",
       "tailwind-merge",
       "class-variance-authority",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ],
     "registryDependencies": [
       "scroll-area"
@@ -888,7 +888,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ]
   },
   {
@@ -1008,7 +1008,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core",
+      "@kobalte/core@^0.13.12",
       "lucide-solid"
     ],
     "registryDependencies": [
@@ -1074,7 +1074,7 @@
       "tailwind-merge",
       "class-variance-authority",
       "lucide-solid",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ]
   },
   {
@@ -1099,7 +1099,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ]
   },
   {
@@ -1110,7 +1110,7 @@
     "dependencies": [
       "clsx",
       "tailwind-merge",
-      "@kobalte/core"
+      "@kobalte/core@^0.13.12"
     ]
   },
   {

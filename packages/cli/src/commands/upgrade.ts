@@ -3,7 +3,7 @@ import path from "node:path";
 import prompts from "prompts";
 import pc from "picocolors";
 import { readConfig } from "../utils/file.js";
-import { installDependencies } from "../utils/pkg.js";
+import { getPackageName, installDependencies } from "../utils/pkg.js";
 import { getRegistryIndex, getRegistryItem } from "../utils/registry.js";
 import { writeComponentFiles } from "../utils/add/write-component-files.js";
 import { findInstalledPath, getProjectDirs } from "../utils/paths.js";
@@ -123,7 +123,7 @@ export async function upgradeCommand(targets: string[] = [], options: UpgradeOpt
       const installed = { ...userPkg.dependencies, ...userPkg.devDependencies };
 
       for (const dep of requiredNpmDeps) {
-        if (!installed[dep]) {
+        if (!installed[getPackageName(dep)]) {
           missingNpmDeps.push(dep);
         }
       }

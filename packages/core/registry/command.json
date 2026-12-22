@@ -8,7 +8,7 @@
     "tailwind-merge",
     "class-variance-authority",
     "lucide-solid",
-    "@kobalte/core"
+    "@kobalte/core@^0.13.12"
   ],
   "registryDependencies": [
     "kbd",

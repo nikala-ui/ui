@@ -44,4 +44,13 @@ describe("Registry manifests", () => {
       }
     }
   });
+
+  it("pin Kobalte, because newer major versions need SolidJS 2", () => {
+    for (const { name } of index) {
+      const kobalte = (readManifest(name).dependencies ?? []).filter((dep: string) =>
+        dep.startsWith("@kobalte/core")
+      );
+      for (const dep of kobalte) expect(dep, name).toBe("@kobalte/core@^0.13.12");
+    }
+  });
 });
