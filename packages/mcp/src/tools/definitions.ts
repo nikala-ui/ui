@@ -61,7 +61,7 @@ export const MCP_TOOLS: Tool[] = [
         },
         target_dir: {
           type: "string",
-          description: "Target directory path relative to project root (defaults to 'src/components/ui')",
+          description: "Target directory path relative to project root (defaults to 'src/components/ui', or 'src/components/blocks' for blocks)",
         },
       },
       required: ["name"],

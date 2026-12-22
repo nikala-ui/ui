@@ -56,4 +56,27 @@ describe("MCP tool input validation", () => {
     await handleToolCall("install_component", { name: "button", workspace_dir: workspace });
     expect(fs.existsSync(path.join(workspace, "src/components/ui/button.tsx"))).toBe(true);
   });
+
+  it("keeps registry folders separate when installing", async () => {
+    const files = [
+      "blocks/hero-01.tsx",
+      "providers/theme-provider.tsx",
+      "ui/rich-text-editor/index.ts",
+      "hooks/create-form.ts",
+    ].map((filePath) => ({ path: filePath, content: "export {};", type: "registry:ui" }));
+    fetchMock.mockImplementation(async (url: string) =>
+      Response.json(url.includes("/index.json") ? [] : { ...item, files })
+    );
+
+    await handleToolCall("install_component", { name: "mixed", workspace_dir: workspace });
+
+    for (const expected of [
+      "src/components/blocks/hero-01.tsx",
+      "src/providers/theme-provider.tsx",
+      "src/components/ui/rich-text-editor/index.ts",
+      "src/hooks/create-form.ts",
+    ]) {
+      expect(fs.existsSync(path.join(workspace, expected)), expected).toBe(true);
+    }
+  });
 });
