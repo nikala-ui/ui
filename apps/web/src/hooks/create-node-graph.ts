@@ -14,6 +14,8 @@ export interface GraphNode<T = Record<string, unknown>> {
   /** Top-left corner in canvas coordinates */
   position: NodePosition;
   data: T;
+  /** Marks a node that should be skipped when the graph runs */
+  disabled?: boolean;
 }
 
 export interface GraphConnection {
@@ -40,6 +42,17 @@ export interface NodeGraphValue<T = Record<string, unknown>> {
 export interface NodeGraphChangeOptions {
   /** Apply the change without a history entry. Call `commit()` once the interaction ends. */
   transient?: boolean;
+}
+
+export interface NodeGraphLayoutOptions {
+  /** Nodes to arrange. Defaults to all nodes. */
+  ids?: string[];
+  /** Size of a node. Defaults to 208 by 64 pixels. */
+  getSize?: (id: string) => { width: number; height: number } | undefined;
+  /** Horizontal space between columns. Defaults to 80. */
+  columnGap?: number;
+  /** Vertical space between nodes. Defaults to 40. */
+  rowGap?: number;
 }
 
 export interface CreateNodeGraphOptions<T> {
@@ -74,6 +87,17 @@ export interface CreateNodeGraphReturn<T> {
   moveNodes: (positions: Record<string, NodePosition>, options?: NodeGraphChangeOptions) => void;
   /** Copy nodes and the edges between them, select the copies, and return their IDs */
   duplicateNodes: (ids: string[]) => string[];
+  /** Plain copy of nodes and the edges between them */
+  copyNodes: (ids: string[]) => NodeGraphValue<T>;
+  /**
+   * Add copied nodes with new IDs, select them, and return their IDs. The position sets their
+   * top-left corner; without it they are placed next to the originals.
+   */
+  pasteNodes: (value: NodeGraphValue<T>, position?: NodePosition) => string[];
+  /** Turn nodes on or off without removing them */
+  setNodesDisabled: (ids: string[], disabled: boolean) => void;
+  /** Arrange nodes in columns that follow the direction of their edges */
+  layout: (options?: NodeGraphLayoutOptions) => void;
   /** Remove nodes together with their edges */
   removeNodes: (ids: string[]) => void;
   /**
@@ -124,7 +148,7 @@ export interface CreateNodeGraphReturn<T> {
   load: (graph: NodeGraphValue<T>) => void;
 }
 
-const DUPLICATE_OFFSET = 32;
+const PASTE_OFFSET = 32;
 
 /** Copies plain objects and arrays, so store updates never leak into history snapshots. */
 function clonePlain<V>(value: V): V {
@@ -145,6 +169,104 @@ function createUniqueId(prefix: string, items: { id: string }[]): string {
   let index = items.length + 1;
   while (used.has(`${prefix}-${index}`)) index++;
   return `${prefix}-${index}`;
+}
+
+/** Places every node one column after its furthest predecessor, one connected group at a time. */
+function getLayeredPositions<T>(
+  nodes: GraphNode<T>[],
+  allEdges: GraphEdge[],
+  options: NodeGraphLayoutOptions
+): Record<string, NodePosition> {
+  const { columnGap = 80, rowGap = 40 } = options;
+  const getSize = (id: string) => options.getSize?.(id) ?? { width: 208, height: 64 };
+  const positions: Record<string, NodePosition> = {};
+  if (nodes.length === 0) return positions;
+
+  const ids = new Set(nodes.map((node) => node.id));
+  const edges = allEdges.filter((edge) => ids.has(edge.source) && ids.has(edge.target));
+  const outgoing = (id: string) => edges.filter((edge) => edge.source === id);
+
+  /* Edges that close a loop are ignored, otherwise the columns would never settle. */
+  const loops = new Set<GraphEdge>();
+  const state = new Map<string, "open" | "done">();
+  const order: string[] = [];
+  const visit = (id: string) => {
+    state.set(id, "open");
+    for (const edge of outgoing(id)) {
+      if (state.get(edge.target) === "open") loops.add(edge);
+      else if (!state.has(edge.target)) visit(edge.target);
+    }
+    state.set(id, "done");
+    order.unshift(id);
+  };
+  const hasIncoming = new Set(edges.map((edge) => edge.target));
+  const byStart = [...nodes].sort(
+    (a, b) => Number(hasIncoming.has(a.id)) - Number(hasIncoming.has(b.id))
+  );
+  for (const node of byStart) if (!state.has(node.id)) visit(node.id);
+
+  const columnOf = new Map(order.map((id) => [id, 0]));
+  for (const id of order) {
+    for (const edge of outgoing(id)) {
+      if (loops.has(edge)) continue;
+      columnOf.set(edge.target, Math.max(columnOf.get(edge.target)!, columnOf.get(id)! + 1));
+    }
+  }
+
+  const left = Math.min(...nodes.map((node) => node.position.x));
+  let top = Math.min(...nodes.map((node) => node.position.y));
+  const placed = new Set<string>();
+
+  for (const node of nodes) {
+    if (placed.has(node.id)) continue;
+    const group = new Set([node.id]);
+    for (const id of group) {
+      for (const edge of edges) {
+        if (edge.source === id) group.add(edge.target);
+        if (edge.target === id) group.add(edge.source);
+      }
+    }
+
+    const columns: string[][] = [];
+    for (const { id } of nodes) {
+      if (group.has(id)) (columns[columnOf.get(id)!] ??= []).push(id);
+    }
+    const filled = columns.filter(Boolean);
+
+    /* Sorting by the position of the predecessors keeps edges from crossing. */
+    const rank = new Map<string, number>();
+    for (const column of filled) {
+      const weight = new Map(
+        column.map((id, index) => {
+          const ranks = edges.flatMap((edge, edgeIndex) =>
+            edge.target === id && rank.has(edge.source)
+              ? [rank.get(edge.source)! + edgeIndex / (edges.length + 1)]
+              : []
+          );
+          const sum = ranks.reduce((total, value) => total + value, 0);
+          return [id, ranks.length > 0 ? sum / ranks.length : index];
+        })
+      );
+      column.sort((a, b) => weight.get(a)! - weight.get(b)!);
+      column.forEach((id, index) => rank.set(id, index));
+    }
+
+    const getHeight = (column: string[]) =>
+      column.reduce((total, id) => total + getSize(id).height + rowGap, -rowGap);
+    const groupHeight = Math.max(...filled.map(getHeight));
+    let x = left;
+    for (const column of filled) {
+      let y = top + (groupHeight - getHeight(column)) / 2;
+      for (const id of column) {
+        positions[id] = { x: Math.round(x), y: Math.round(y) };
+        placed.add(id);
+        y += getSize(id).height + rowGap;
+      }
+      x += Math.max(...column.map((id) => getSize(id).width)) + columnGap;
+    }
+    top += groupHeight + rowGap * 2;
+  }
+  return positions;
 }
 
 /**
@@ -256,36 +378,66 @@ export function createNodeGraph<T = Record<string, unknown>>(
     return id;
   };
 
-  const duplicateNodes = (ids: string[]): string[] => {
+  const copyNodes = (ids: string[]): NodeGraphValue<T> => {
+    const graph = snapshot();
+    return {
+      nodes: graph.nodes.filter((node) => ids.includes(node.id)),
+      edges: graph.edges.filter((edge) => ids.includes(edge.source) && ids.includes(edge.target)),
+    };
+  };
+
+  const pasteNodes = (value: NodeGraphValue<T>, position?: NodePosition): string[] => {
+    if (value.nodes.length === 0) return [];
     const graph = snapshot();
     const nodes = [...graph.nodes];
     const edges = [...graph.edges];
-    const copies = new Map<string, string>();
+    const newIds = new Map<string, string>();
+    const left = Math.min(...value.nodes.map((node) => node.position.x));
+    const top = Math.min(...value.nodes.map((node) => node.position.y));
+    const dx = position ? position.x - left : PASTE_OFFSET;
+    const dy = position ? position.y - top : PASTE_OFFSET;
 
-    for (const node of graph.nodes) {
-      if (!ids.includes(node.id)) continue;
+    for (const node of value.nodes) {
       const id = createUniqueId("node", nodes);
-      const position = {
-        x: node.position.x + DUPLICATE_OFFSET,
-        y: node.position.y + DUPLICATE_OFFSET,
-      };
-      copies.set(node.id, id);
-      nodes.push({ ...node, id, position });
+      newIds.set(node.id, id);
+      nodes.push({
+        ...clonePlain(node),
+        id,
+        position: { x: node.position.x + dx, y: node.position.y + dy },
+      });
     }
-    if (copies.size === 0) return [];
-
-    for (const edge of graph.edges) {
-      const source = copies.get(edge.source);
-      const target = copies.get(edge.target);
-      if (source && target) edges.push({ ...edge, id: createUniqueId("edge", edges), source, target });
+    for (const edge of value.edges) {
+      const source = newIds.get(edge.source);
+      const target = newIds.get(edge.target);
+      if (source && target) edges.push(createEdge({ ...edge, source, target }, edges));
     }
 
-    const newIds = [...copies.values()];
+    const pastedIds = [...newIds.values()];
     batch(() => {
       apply({ nodes, edges });
-      select({ nodes: newIds });
+      select({ nodes: pastedIds });
     });
-    return newIds;
+    return pastedIds;
+  };
+
+  const setNodesDisabled = (ids: string[], disabled: boolean) => {
+    const graph = snapshot();
+    const isChanged = (node: GraphNode<T>) =>
+      ids.includes(node.id) && Boolean(node.disabled) !== disabled;
+    if (!graph.nodes.some(isChanged)) return;
+
+    const nodes = graph.nodes.map((node) => {
+      if (!isChanged(node)) return node;
+      const { disabled: _, ...rest } = node;
+      return disabled ? { ...rest, disabled } : rest;
+    });
+    apply({ ...graph, nodes });
+  };
+
+  const layout = (layoutOptions: NodeGraphLayoutOptions = {}) => {
+    const graph = snapshot();
+    const nodes = graph.nodes.filter((node) => layoutOptions.ids?.includes(node.id) ?? true);
+    moveNodes(getLayeredPositions(nodes, graph.edges, layoutOptions));
   };
 
   const updateNodeData: CreateNodeGraphReturn<T>["updateNodeData"] = (id, patch, changeOptions) => {
@@ -407,7 +559,11 @@ export function createNodeGraph<T = Record<string, unknown>>(
     addNode,
     updateNodeData,
     moveNodes,
-    duplicateNodes,
+    duplicateNodes: (ids) => pasteNodes(copyNodes(ids)),
+    copyNodes,
+    pasteNodes,
+    setNodesDisabled,
+    layout,
     insertNode,
     disconnectNodes: (ids) =>
       remove(

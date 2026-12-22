@@ -84,6 +84,58 @@ describe("createNodeGraph", () => {
     expect(graph.nodes()).toHaveLength(3);
   });
 
+  it("copies and pastes nodes between graphs", () => {
+    const copied = JSON.parse(JSON.stringify(setup().copyNodes(["a", "b"])));
+    const graph = setup();
+    const ids = graph.pasteNodes(copied, { x: 1000, y: 500 });
+    expect(graph.getNode(ids[0])?.position).toEqual({ x: 1000, y: 500 });
+    expect(graph.getNode(ids[1])?.position).toEqual({ x: 1200, y: 500 });
+    expect(graph.edges().at(-1)).toMatchObject({ source: ids[0], target: ids[1] });
+    expect(new Set(graph.nodes().map((node) => node.id)).size).toBe(5);
+  });
+
+  it("turns nodes off and on", () => {
+    const graph = setup();
+    graph.setNodesDisabled(["a", "b"], true);
+    expect(graph.getNode("a")?.disabled).toBe(true);
+    graph.undo();
+    expect(graph.getNode("a")?.disabled).toBeFalsy();
+    graph.redo();
+    graph.setNodesDisabled(["a", "b"], false);
+    expect(graph.toJSON()).toEqual(setup().toJSON());
+  });
+
+  it("arranges nodes in columns without overlaps, even with loops", () => {
+    const at = { x: 0, y: 0 };
+    const ids = ["end", "no", "yes", "check", "start", "alone"];
+    const graph = createNodeGraph({
+      nodes: ids.map((id) => ({ id, position: at, data: {} })),
+      edges: [
+        { id: "1", source: "start", target: "check" },
+        { id: "2", source: "check", sourceHandle: "true", target: "yes" },
+        { id: "3", source: "check", sourceHandle: "false", target: "no" },
+        { id: "4", source: "yes", target: "end" },
+        { id: "5", source: "no", target: "end" },
+        { id: "6", source: "end", target: "check" },
+      ],
+    });
+    graph.layout();
+    const { x, y } = {
+      x: (id: string) => graph.getNode(id)!.position.x,
+      y: (id: string) => graph.getNode(id)!.position.y,
+    };
+    expect(x("start")).toBeLessThan(x("check"));
+    expect(x("check")).toBeLessThan(x("yes"));
+    expect(x("yes")).toBe(x("no"));
+    expect(y("yes")).toBeLessThan(y("no"));
+    expect(x("no")).toBeLessThan(x("end"));
+
+    const places = ids.map((id) => `${x(id)},${y(id)}`);
+    expect(new Set(places).size).toBe(ids.length);
+    graph.undo();
+    expect(x("end")).toBe(0);
+  });
+
   it("removes attached edges with a node and restores both on undo", () => {
     const graph = setup();
     graph.select({ nodes: ["a"] });

@@ -13,6 +13,9 @@ const centerOf = async (locator: Locator) => {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
 
+/** All nodes except sticky notes */
+const NODES = "[data-node-id]:not(:has([data-node-note]))";
+
 test.describe("6. Node Editor", () => {
   let errors: string[];
 
@@ -68,7 +71,7 @@ test.describe("6. Node Editor", () => {
   test("should add, edit, and delete a node", async ({ page }) => {
     await page.getByRole("button", { name: "Add node" }).click();
     await page.getByRole("menuitem", { name: /Send Email/ }).click();
-    await expect(page.locator("[data-node-id]")).toHaveCount(6);
+    await expect(page.locator(NODES)).toHaveCount(6);
 
     const name = page.getByLabel("Name", { exact: true });
     await name.click();
@@ -78,7 +81,7 @@ test.describe("6. Node Editor", () => {
 
     await page.locator("[data-node-id][data-selected]").focus();
     await page.keyboard.press("Delete");
-    await expect(page.locator("[data-node-id]")).toHaveCount(5);
+    await expect(page.locator(NODES)).toHaveCount(5);
     await expect(page.getByText("No node selected")).toBeVisible();
   });
 
@@ -128,7 +131,7 @@ test.describe("6. Node Editor", () => {
     await page.mouse.click(point.x, point.y, { button: "right" });
     await page.getByRole("menuitem", { name: "Add node" }).click();
     await page.getByRole("menuitem", { name: "HTTP Request" }).click();
-    await expect(page.locator("[data-node-id]")).toHaveCount(6);
+    await expect(page.locator(NODES)).toHaveCount(6);
 
     const added = page.locator("[data-node-id][data-selected]");
     const box = (await added.boundingBox())!;
@@ -141,7 +144,7 @@ test.describe("6. Node Editor", () => {
   });
 
   test("should duplicate and delete nodes from the context menu", async ({ page }) => {
-    const nodes = page.locator("[data-node-id]");
+    const nodes = page.locator(NODES);
     await page.locator('[data-node-id="customer"]').click({ button: "right" });
     await page.getByRole("menuitem", { name: /Duplicate/ }).click();
     await expect(nodes).toHaveCount(6);
@@ -184,12 +187,12 @@ test.describe("6. Node Editor", () => {
     await page.keyboard.press("Enter");
 
     await expect(picker).toHaveCount(0);
-    await expect(page.locator("[data-node-id]")).toHaveCount(6);
+    await expect(page.locator(NODES)).toHaveCount(6);
     await expect(page.locator("[data-edge-id]")).toHaveCount(5);
     await expect(page.locator("[data-node-id][data-selected]")).toContainText("HTTP Request");
 
     await page.keyboard.press("Control+z");
-    await expect(page.locator("[data-node-id]")).toHaveCount(5);
+    await expect(page.locator(NODES)).toHaveCount(5);
     await expect(page.locator("[data-edge-id]")).toHaveCount(4);
   });
 
@@ -200,7 +203,7 @@ test.describe("6. Node Editor", () => {
     await expect(page.getByRole("textbox", { name: "Search nodes" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(page.locator("[data-node-id]")).toHaveCount(5);
+    await expect(page.locator(NODES)).toHaveCount(5);
     await expect(page.getByRole("application")).toBeFocused();
   });
 
@@ -226,7 +229,7 @@ test.describe("6. Node Editor", () => {
     await expect(page.getByRole("textbox", { name: "Search nodes" })).toBeFocused();
     await page.keyboard.type("email");
     await page.keyboard.press("Enter");
-    await expect(page.locator("[data-node-id]")).toHaveCount(6);
+    await expect(page.locator(NODES)).toHaveCount(6);
     await expect(page.locator("[data-edge-id]")).toHaveCount(5);
 
     const added = (await page.locator("[data-node-id][data-selected]").boundingBox())!;
@@ -234,7 +237,7 @@ test.describe("6. Node Editor", () => {
     expect(next.x).toBeGreaterThan(added.x + added.width);
 
     await page.keyboard.press("Control+z");
-    await expect(page.locator("[data-node-id]")).toHaveCount(5);
+    await expect(page.locator(NODES)).toHaveCount(5);
     await expect(page.locator("[data-edge-id]")).toHaveCount(4);
     expect((await centerOf(page.locator('[data-node-id="customer"] [data-handle-type="target"]'))).x).toBeCloseTo(to.x, 0);
   });
@@ -261,8 +264,82 @@ test.describe("6. Node Editor", () => {
     await node.click({ button: "right" });
     await page.getByRole("menuitem", { name: "Disconnect" }).click();
     await expect(page.locator("[data-edge-id]")).toHaveCount(2);
-    await expect(page.locator("[data-node-id]")).toHaveCount(5);
+    await expect(page.locator(NODES)).toHaveCount(5);
     await node.click({ button: "right" });
     await expect(page.getByRole("menuitem", { name: "Disconnect" })).toHaveAttribute("aria-disabled", "true");
+  });
+
+  test("should copy, paste, and cut nodes with the keyboard", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const node = page.locator('[data-node-id="customer"]');
+    const canvas = (await page.getByRole("application").boundingBox())!;
+    await node.click();
+    await page.keyboard.press("Control+c");
+    const point = { x: canvas.x + 300, y: canvas.y + canvas.height - 130 };
+    await page.mouse.move(point.x, point.y);
+    await page.keyboard.press("Control+v");
+    await expect(page.locator(NODES)).toHaveCount(6);
+    const pasted = (await page.locator("[data-node-id][data-selected]").boundingBox())!;
+    expect(Math.abs(pasted.x - point.x)).toBeLessThan(3);
+
+    await page.keyboard.press("Control+x");
+    await expect(page.locator(NODES)).toHaveCount(5);
+
+    await page.mouse.click(point.x, point.y, { button: "right" });
+    await page.getByRole("menuitem", { name: /Paste/ }).click();
+    await expect(page.locator(NODES)).toHaveCount(6);
+  });
+
+  test("should select nodes with a box", async ({ page }) => {
+    const first = (await page.locator('[data-node-id="notify"]').boundingBox())!;
+    const second = (await page.locator('[data-node-id="confirm"]').boundingBox())!;
+    const before = await centerOf(page.locator('[data-node-id="webhook"]'));
+    await page.keyboard.down("Shift");
+    await page.mouse.move(first.x - 15, first.y - 15);
+    await page.mouse.down();
+    await page.mouse.move(second.x + 40, second.y + 20, { steps: 6 });
+    await expect(page.locator("[data-selection-box]")).toBeVisible();
+    await page.mouse.up();
+    await page.keyboard.up("Shift");
+    await expect(page.locator("[data-selection-box]")).toHaveCount(0);
+    await expect(page.locator("[data-node-id][data-selected]")).toHaveCount(2);
+    expect((await centerOf(page.locator('[data-node-id="webhook"]'))).x).toBeCloseTo(before.x, 0);
+  });
+
+  test("should tidy up moved nodes", async ({ page }) => {
+    const node = page.locator('[data-node-id="customer"]');
+    const point = await centerOf(node);
+    await dragTo(page, node, { x: point.x + 30, y: point.y + 120 });
+    await page.getByRole("button", { name: "Tidy up" }).click();
+    const webhook = await centerOf(page.locator('[data-node-id="webhook"]'));
+    const customer = await centerOf(node);
+    expect(customer.y).toBeCloseTo(webhook.y, 0);
+    const yes = await centerOf(page.locator('[data-node-id="notify"]'));
+    const no = await centerOf(page.locator('[data-node-id="confirm"]'));
+    expect(yes.y).toBeLessThan(no.y);
+  });
+
+  test("should write in a note and undo it as one step", async ({ page }) => {
+    const note = page.getByRole("textbox", { name: "Note", exact: true });
+    await note.click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" Ask Nino.");
+    await expect(note).toHaveValue(/sales team\. Ask Nino\.$/);
+    await page.locator('[data-node-id="note"]').click({ position: { x: 60, y: 8 } });
+    await page.getByRole("button", { name: "blue note" }).click();
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(note).toHaveValue(/Ask Nino\.$/);
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(note).toHaveValue(/sales team\.$/);
+  });
+
+  test("should skip a disabled node when running", async ({ page }) => {
+    const node = page.locator('[data-node-id="customer"]');
+    await node.click();
+    await page.keyboard.press("d");
+    await expect(node).toHaveAttribute("data-disabled", "");
+    await page.getByRole("button", { name: "Run workflow" }).click();
+    await expect(page.locator('[data-node-id="notify"]')).toContainText("Succeeded", { timeout: 10_000 });
+    await expect(node).not.toContainText("Succeeded");
   });
 });

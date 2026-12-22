@@ -284,8 +284,8 @@ export function createPanZoom(
     const isMiddleClick = e.button === 1;
     const isSpaceLeftClick = isSpacePressed() && e.button === 0;
     const target = e.target as HTMLElement | null;
-    // Right click and Ctrl+click open context menus, so they must not start a pan
-    const isPrimaryClick = e.button === 0 && !e.ctrlKey;
+    // Right click and Ctrl+click open context menus, Shift+drag is left to selection tools
+    const isPrimaryClick = e.button === 0 && !e.ctrlKey && !e.shiftKey;
     const isCanvasBackground =
       isPrimaryClick && (target === containerEl() || target?.hasAttribute("data-pan-surface"));
 

@@ -194,6 +194,42 @@ export default function CreateNodeGraphDocPage() {
                 description: "Copy nodes and the connections between them, then select the copies.",
               },
               {
+                prop: "copyNodes / pasteNodes",
+                type: "(ids) => NodeGraphValue<T> / (value, position?) => string[]",
+                default: "-",
+                description: "Copy nodes with the connections between them and add them with new IDs.",
+              },
+              {
+                prop: "insertNode",
+                type: "(edgeId, node, handles?) => string | null",
+                default: "-",
+                description: "Place a new node on an existing connection.",
+              },
+              {
+                prop: "setNodesDisabled",
+                type: "(ids: string[], disabled: boolean) => void",
+                default: "-",
+                description: "Turn nodes on or off without removing them.",
+              },
+              {
+                prop: "layout",
+                type: "(options?: NodeGraphLayoutOptions) => void",
+                default: "-",
+                description: "Arrange nodes in columns that follow their connections.",
+              },
+              {
+                prop: "disconnectNodes",
+                type: "(ids: string[]) => void",
+                default: "-",
+                description: "Remove all connections of the given nodes.",
+              },
+              {
+                prop: "reconnect",
+                type: "(edgeId, connection) => boolean",
+                default: "-",
+                description: "Move an existing connection to other nodes or handles.",
+              },
+              {
                 prop: "removeNodes / removeEdges",
                 type: "(ids: string[]) => void",
                 default: "-",

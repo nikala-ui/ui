@@ -1,5 +1,5 @@
 import { For, Show, createSignal, onCleanup, type Component } from "solid-js";
-import { Clock, Globe, GitBranch, Mail, MousePointerClick, Play, Trash2, Webhook } from "lucide-solid";
+import { Clock, Globe, GitBranch, Mail, MousePointerClick, Play, StickyNote, Trash2, Webhook } from "lucide-solid";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyIcon, EmptyTitle } from "@/components/ui/empty";
@@ -13,6 +13,8 @@ import {
   NodeEditorControls,
   NodeEditorMinimap,
   NodeHandle,
+  NodeNote,
+  type NodeNoteColor,
   type NodeStatus,
   type NodeTemplate,
 } from "@/components/ui/node-editor";
@@ -23,6 +25,7 @@ interface WorkflowData {
   label: string;
   /** Settings shown in the side panel, keyed by field name */
   params: Record<string, string>;
+  color?: NodeNoteColor;
 }
 
 const NODE_TEMPLATES: NodeTemplate<WorkflowData>[] = [
@@ -63,6 +66,15 @@ const NODE_TEMPLATES: NodeTemplate<WorkflowData>[] = [
     description: "Sends a message",
     icon: Mail,
     data: { label: "Send Email", params: { To: "team@example.com", Subject: "New order" } },
+  },
+  {
+    type: "note",
+    label: "Note",
+    description: "Documents a part of the workflow",
+    icon: StickyNote,
+    data: { label: "", params: {} },
+    input: false,
+    output: false,
   },
 ];
 
@@ -107,6 +119,12 @@ export const Workflow01: Component = () => {
         position: { x: 860, y: 180 },
         data: { label: "Send receipt", params: { To: "customer", Subject: "Your receipt" } },
       },
+      {
+        id: "note",
+        type: "note",
+        position: { x: 0, y: -60 },
+        data: { label: "Large orders also go to the sales team.", params: {} },
+      },
     ],
     edges: [
       { id: "webhook-customer", source: "webhook", target: "customer" },
@@ -135,8 +153,10 @@ export const Workflow01: Component = () => {
     const runStep = () => {
       const current = step.filter((id) => !visited.has(id) && graph.getNode(id));
       if (current.length === 0) return setIsRunning(false);
+      /* Disabled nodes pass the flow on without running. */
+      const active = current.filter((id) => !graph.getNode(id)?.disabled);
       const mark = (status: NodeStatus) =>
-        setStatuses((all) => ({ ...all, ...Object.fromEntries(current.map((id) => [id, status])) }));
+        setStatuses((all) => ({ ...all, ...Object.fromEntries(active.map((id) => [id, status])) }));
 
       current.forEach((id) => visited.add(id));
       mark("running");
@@ -147,19 +167,32 @@ export const Workflow01: Component = () => {
           .filter((edge) => current.includes(edge.source) && edge.sourceHandle !== "false")
           .map((edge) => edge.target);
         runStep();
-      }, STEP_DURATION);
+      }, active.length > 0 ? STEP_DURATION : 0);
     };
     runStep();
   };
 
   const selectedNode = () => {
     const ids = graph.selectedNodeIds();
-    return ids.length === 1 ? graph.getNode(ids[0]) : undefined;
+    const node = ids.length === 1 ? graph.getNode(ids[0]) : undefined;
+    return node?.type === "note" ? undefined : node;
   };
 
   const renderNode = (node: GraphNode<WorkflowData>) => {
     const template = getTemplate(node.type);
     const Icon = template?.icon;
+
+    if (node.type === "note") {
+      return (
+        <NodeNote
+          value={node.data.label}
+          color={node.data.color}
+          onInput={(label) => graph.updateNodeData(node.id, { label }, { transient: true })}
+          onCommit={() => graph.commit()}
+          onColorChange={(color) => graph.updateNodeData(node.id, { color })}
+        />
+      );
+    }
 
     return (
       <NodeCard
@@ -184,7 +217,7 @@ export const Workflow01: Component = () => {
       <header class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div class="flex items-center gap-2">
           <h2 class="text-sm font-semibold">Order processing</h2>
-          <Badge variant="secondary">{graph.nodes().length} nodes</Badge>
+          <Badge variant="secondary">{graph.nodes().filter((node) => node.type !== "note").length} nodes</Badge>
         </div>
         <div class="flex items-center gap-2">
           <Button

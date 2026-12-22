@@ -19,7 +19,24 @@ import {
 } from "solid-js";
 import { createStore, produce } from "solid-js/store";
 import { Dynamic } from "solid-js/web";
-import { BoxSelect, Copy, Focus, Plus, Redo2, Trash2, Undo2, Unlink, X, ZoomIn, ZoomOut } from "lucide-solid";
+import {
+  BoxSelect,
+  ClipboardCopy,
+  ClipboardPaste,
+  Copy,
+  Focus,
+  Network,
+  Plus,
+  Power,
+  Redo2,
+  StickyNote,
+  Trash2,
+  Undo2,
+  Unlink,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-solid";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
@@ -49,6 +66,7 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { Status, type StatusProps } from "@/components/ui/status";
+import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type {
   CreateNodeGraphReturn,
@@ -56,8 +74,10 @@ import type {
   GraphEdge,
   GraphNode,
   NewNodeConnection,
+  NodeGraphValue,
   NodePosition,
 } from "@/hooks/create-node-graph";
+import { createClipboard } from "@/hooks/create-clipboard";
 import { createHover } from "@/hooks/create-hover";
 import { createPanZoom, type CreatePanZoomReturn } from "@/hooks/create-pan-zoom";
 import { createElementSize, createResizeObserver } from "@/hooks/create-resize-observer";
@@ -104,6 +124,30 @@ export interface NodeTemplate<T = Record<string, unknown>> {
   output?: string | false;
 }
 
+/** Clipboard format, so nodes can be pasted into another editor or tab. */
+function serializeNodes(value: NodeGraphValue<any>): string {
+  return JSON.stringify({ kind: "nikala-nodes", ...value });
+}
+
+function parseNodes(text: string): NodeGraphValue<any> | undefined {
+  try {
+    const value = JSON.parse(text);
+    const isValid =
+      value?.kind === "nikala-nodes" &&
+      Array.isArray(value.edges) &&
+      Array.isArray(value.nodes) &&
+      value.nodes.every(
+        (node: any) =>
+          typeof node?.id === "string" &&
+          Number.isFinite(node.position?.x) &&
+          Number.isFinite(node.position?.y)
+      );
+    return isValid ? { nodes: value.nodes, edges: value.edges } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 interface PickerRequest {
   /** Handle the new node gets connected to */
   from?: HandleRef;
@@ -140,6 +184,11 @@ interface NodeEditorContextValue {
   toCanvasPoint: (clientX: number, clientY: number) => NodePosition;
   nodeBounds: Accessor<Bounds | undefined>;
   fitView: () => void;
+  /** Arranges connected nodes in columns and fits them into view */
+  tidyUp: () => void;
+  copySelection: () => void;
+  pasteAt: (point?: NodePosition) => Promise<void>;
+  toggleSelectionDisabled: () => void;
   connectingFrom: Accessor<HandleRef | undefined>;
   connectionPoint: Accessor<NodePosition | undefined>;
   /** Pass an edge ID to pick up the loose end of an existing edge */
@@ -157,7 +206,11 @@ interface NodeEditorContextValue {
 }
 
 const NodeEditorContext = createContext<NodeEditorContextValue>();
-const NodeContext = createContext<{ id: string; isSelected: Accessor<boolean> }>();
+const NodeContext = createContext<{
+  id: string;
+  isSelected: Accessor<boolean>;
+  isDisabled: Accessor<boolean>;
+}>();
 
 /** Access the canvas state and actions of the surrounding NodeEditor. */
 export function useNodeEditor(): NodeEditorContextValue {
@@ -499,6 +552,60 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     setPickerRequest({ from, point, anchor: { x: clientX, y: clientY } });
   };
 
+  const tidyUp = () => {
+    /* Nodes without handles are notes, which stay where they were put. */
+    const ids = local.graph
+      .nodes()
+      .filter((node) => Object.keys(geometry[node.id]?.handles ?? {}).length > 0)
+      .map((node) => node.id);
+    local.graph.layout({ ids, getSize: (id) => geometry[id] });
+    fitView();
+  };
+
+  const clipboard = createClipboard();
+  let lastCopied: string | undefined;
+  let pointer: NodePosition | undefined;
+
+  const serializeSelection = () => {
+    const ids = local.graph.selectedNodeIds();
+    if (ids.length === 0) return undefined;
+    lastCopied = serializeNodes(local.graph.copyNodes(ids));
+    return lastCopied;
+  };
+
+  const pasteText = (text: string | undefined, point?: NodePosition) => {
+    const nodes = text ? parseNodes(text) : undefined;
+    if (!nodes) return false;
+    local.graph.pasteNodes(nodes, point && { x: Math.round(point.x), y: Math.round(point.y) });
+    return true;
+  };
+
+  const handleCopy = (event: ClipboardEvent) => {
+    if (isEditable(event.target as Element)) return;
+    const text = serializeSelection();
+    if (!text) return;
+    event.clipboardData?.setData("text/plain", text);
+    event.preventDefault();
+    if (event.type === "cut") local.graph.removeSelected();
+  };
+
+  const handlePaste = (event: ClipboardEvent) => {
+    if (isEditable(event.target as Element)) return;
+    if (pasteText(event.clipboardData?.getData("text/plain"), pointer)) event.preventDefault();
+  };
+
+  const pasteAt = async (point?: NodePosition) => {
+    /* Reading the clipboard can be denied, so the last copy in this editor is the fallback. */
+    const text = await navigator.clipboard?.readText().catch(() => undefined);
+    if (!pasteText(text, point)) pasteText(lastCopied, point);
+  };
+
+  const toggleSelectionDisabled = () => {
+    const ids = local.graph.selectedNodeIds();
+    const isAnyEnabled = ids.some((id) => !local.graph.getNode(id)?.disabled);
+    local.graph.setNodesDisabled(ids, isAnyEnabled);
+  };
+
   const context: NodeEditorContextValue = {
     get graph() {
       return local.graph;
@@ -514,6 +621,13 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     toCanvasPoint,
     nodeBounds,
     fitView,
+    tidyUp,
+    copySelection: () => {
+      const text = serializeSelection();
+      if (text) void clipboard.copy(text);
+    },
+    pasteAt,
+    toggleSelectionDisabled,
     connectingFrom,
     connectionPoint,
     detachedEdgeId,
@@ -531,6 +645,39 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
     pickerRequest,
   };
 
+  /* Shift+drag on the empty canvas selects the nodes inside a box. */
+  const [selectionBox, setSelectionBox] = createSignal<Bounds>();
+  let boxStart: { point: NodePosition; selected: string[] } | undefined;
+
+  const updateSelectionBox = (event: PointerEvent) => {
+    if (!boxStart) return;
+    const { point: start, selected } = boxStart;
+    const end = toCanvasPoint(event.clientX, event.clientY);
+    const box = {
+      x: Math.min(start.x, end.x),
+      y: Math.min(start.y, end.y),
+      width: Math.abs(end.x - start.x),
+      height: Math.abs(end.y - start.y),
+    };
+    setSelectionBox(box);
+
+    const inside = local.graph.nodes().filter(({ id, position }) => {
+      const size = geometry[id] ?? DEFAULT_NODE_SIZE;
+      return (
+        position.x < box.x + box.width &&
+        position.x + size.width > box.x &&
+        position.y < box.y + box.height &&
+        position.y + size.height > box.y
+      );
+    });
+    local.graph.select({ nodes: [...new Set([...selected, ...inside.map((node) => node.id)])] });
+  };
+
+  const endSelectionBox = () => {
+    boxStart = undefined;
+    setSelectionBox(undefined);
+  };
+
   /* A click on the empty canvas clears the selection, a pan does not. */
   let pressPoint: NodePosition | undefined;
   const handleSurfacePointerDown = (event: PointerEvent) => {
@@ -539,8 +686,21 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
       event.button === 0 && event.target === surface()
         ? { x: event.clientX, y: event.clientY }
         : undefined;
+
+    if (pressPoint && event.shiftKey) {
+      boxStart = {
+        point: toCanvasPoint(event.clientX, event.clientY),
+        selected: local.graph.selectedNodeIds(),
+      };
+      surface()?.setPointerCapture(event.pointerId);
+    }
+  };
+  const handleSurfacePointerMove = (event: PointerEvent) => {
+    pointer = toCanvasPoint(event.clientX, event.clientY);
+    updateSelectionBox(event);
   };
   const handleSurfacePointerUp = (event: PointerEvent) => {
+    endSelectionBox();
     if (!pressPoint) return;
     const distance = Math.hypot(event.clientX - pressPoint.x, event.clientY - pressPoint.y);
     pressPoint = undefined;
@@ -580,6 +740,11 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
       return;
     }
 
+    if (key === "d" && graph.selectedNodeIds().length > 0) {
+      toggleSelectionDisabled();
+      return;
+    }
+
     if (key === "delete" || key === "backspace") {
       if (graph.selectedNodeIds().length + graph.selectedEdgeIds().length === 0) return;
       event.preventDefault();
@@ -613,6 +778,9 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
         tabindex={0}
         onKeyDown={handleKeyDown}
         onKeyUp={handleKeyUp}
+        onCopy={handleCopy}
+        onCut={handleCopy}
+        onPaste={handlePaste}
         class={cn(
           "relative isolate h-96 w-full overflow-hidden rounded-lg border border-border bg-background text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
           local.class
@@ -627,7 +795,10 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
             }}
             onContextMenu={updateMenuTarget}
             onPointerDown={handleSurfacePointerDown}
+            onPointerMove={handleSurfacePointerMove}
             onPointerUp={handleSurfacePointerUp}
+            onPointerCancel={endSelectionBox}
+            onPointerLeave={() => (pointer = undefined)}
             class={cn(
               "absolute inset-0 touch-none select-none overflow-hidden",
               panZoom.isPanning() ? "cursor-grabbing" : "cursor-grab"
@@ -647,6 +818,20 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
                   </NodeItem>
                 )}
               </For>
+              <Show when={selectionBox()}>
+                {(box) => (
+                  <div
+                    data-selection-box=""
+                    class="absolute z-20 rounded-sm border border-primary bg-primary/10"
+                    style={{
+                      left: `${box().x}px`,
+                      top: `${box().y}px`,
+                      width: `${box().width}px`,
+                      height: `${box().height}px`,
+                    }}
+                  />
+                )}
+              </Show>
             </div>
           </ContextMenuTrigger>
           <ContextMenuContent class="w-52" onCloseAutoFocus={restoreFocus}>
@@ -669,6 +854,8 @@ export function NodeEditor<T>(props: NodeEditorProps<T>) {
 
 const EditorMenuItems: Component<{ target?: MenuTarget }> = (props) => {
   const editor = useNodeEditor();
+  const isSelectionDisabled = () =>
+    editor.graph.selectedNodeIds().every((id) => editor.graph.getNode(id)?.disabled);
   const hasConnections = () =>
     editor.graph
       .edges()
@@ -705,6 +892,14 @@ const EditorMenuItems: Component<{ target?: MenuTarget }> = (props) => {
             </ContextMenuSub>
             <ContextMenuSeparator />
           </Show>
+          <ContextMenuItem
+            class="gap-2"
+            onSelect={() => void editor.pasteAt(props.target?.point)}
+          >
+            <ClipboardPaste class="size-4" />
+            Paste
+            <ContextMenuShortcut>Ctrl V</ContextMenuShortcut>
+          </ContextMenuItem>
           <ContextMenuItem class="gap-2" onSelect={() => editor.graph.selectAll()}>
             <BoxSelect class="size-4" />
             Select all
@@ -714,10 +909,19 @@ const EditorMenuItems: Component<{ target?: MenuTarget }> = (props) => {
             <Focus class="size-4" />
             Fit view
           </ContextMenuItem>
+          <ContextMenuItem class="gap-2" onSelect={() => editor.tidyUp()}>
+            <Network class="size-4" />
+            Tidy up
+          </ContextMenuItem>
         </>
       }
     >
       <Match when={props.target?.type === "node"}>
+        <ContextMenuItem class="gap-2" onSelect={() => editor.copySelection()}>
+          <ClipboardCopy class="size-4" />
+          Copy
+          <ContextMenuShortcut>Ctrl C</ContextMenuShortcut>
+        </ContextMenuItem>
         <ContextMenuItem
           class="gap-2"
           onSelect={() => editor.graph.duplicateNodes(editor.graph.selectedNodeIds())}
@@ -733,6 +937,11 @@ const EditorMenuItems: Component<{ target?: MenuTarget }> = (props) => {
         >
           <Unlink class="size-4" />
           Disconnect
+        </ContextMenuItem>
+        <ContextMenuItem class="gap-2" onSelect={() => editor.toggleSelectionDisabled()}>
+          <Power class="size-4" />
+          {isSelectionDisabled() ? "Enable" : "Disable"}
+          <ContextMenuShortcut>D</ContextMenuShortcut>
         </ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem
@@ -930,7 +1139,7 @@ const NodeItem: Component<NodeItemProps> = (props) => {
   };
 
   return (
-    <NodeContext.Provider value={{ id, isSelected }}>
+    <NodeContext.Provider value={{ id, isSelected, isDisabled: () => Boolean(props.node.disabled) }}>
       <div
         ref={(node) => {
           setElement(node);
@@ -938,6 +1147,7 @@ const NodeItem: Component<NodeItemProps> = (props) => {
         }}
         data-node-id={id}
         data-selected={isSelected() ? "" : undefined}
+        data-disabled={props.node.disabled ? "" : undefined}
         role="group"
         aria-label={`Node ${id}`}
         tabindex={0}
@@ -951,7 +1161,7 @@ const NodeItem: Component<NodeItemProps> = (props) => {
           }
         }}
         class={cn(
-          "pointer-events-auto absolute left-0 top-0 w-max cursor-grab touch-none rounded-lg active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "pointer-events-auto absolute left-0 top-0 w-max cursor-grab touch-none rounded-lg active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring has-data-node-note:-z-10",
           isSelected() && "z-10"
         )}
         style={{
@@ -1004,6 +1214,7 @@ export const NodeCard: Component<NodeCardProps> = (props) => {
       class={cn(
         "relative flex min-h-16 w-52 items-center gap-3 rounded-lg border border-border bg-card p-3 text-card-foreground shadow-sm transition-[border-color,box-shadow]",
         status()?.border,
+        node.isDisabled() && "border-dashed bg-muted shadow-none",
         node.isSelected() && "border-primary ring-1 ring-primary",
         local.class
       )}
@@ -1012,17 +1223,30 @@ export const NodeCard: Component<NodeCardProps> = (props) => {
       <Show when={icon()}>
         <div
           aria-hidden="true"
-          class="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary [&_svg]:size-4.5"
+          class={cn(
+            "flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary [&_svg]:size-4.5",
+            node.isDisabled() && "opacity-50 grayscale"
+          )}
         >
           {icon()}
         </div>
       </Show>
       <div class="min-w-0 flex-1">
-        <div class="truncate text-sm font-medium">{local.title}</div>
+        <div
+          class={cn(
+            "truncate text-sm font-medium",
+            node.isDisabled() && "text-muted-foreground line-through"
+          )}
+        >
+          {local.title}
+        </div>
         <Show when={description()}>
           <div class="truncate text-xs text-muted-foreground">{description()}</div>
         </Show>
       </div>
+      <Show when={node.isDisabled()}>
+        <span class="sr-only">Disabled</span>
+      </Show>
       <Show when={status()}>
         {(current) => (
           <Status
@@ -1035,6 +1259,91 @@ export const NodeCard: Component<NodeCardProps> = (props) => {
         )}
       </Show>
       {local.children}
+    </div>
+  );
+};
+
+export type NodeNoteColor = "yellow" | "blue" | "green" | "neutral";
+
+const NOTE_COLORS: Record<NodeNoteColor, { note: string; swatch: string }> = {
+  yellow: { note: "border-amber-500/40 bg-amber-500/15", swatch: "bg-amber-500" },
+  blue: { note: "border-blue-500/40 bg-blue-500/15", swatch: "bg-blue-500" },
+  green: { note: "border-emerald-500/40 bg-emerald-500/15", swatch: "bg-emerald-500" },
+  neutral: { note: "border-border bg-muted", swatch: "bg-muted-foreground" },
+};
+
+export interface NodeNoteProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "onInput" | "onChange"> {
+  value: string;
+  /** Called on every keystroke. Use a transient update to keep typing in one undo step. */
+  onInput: (value: string) => void;
+  /** Called when editing ends */
+  onCommit?: () => void;
+  color?: NodeNoteColor;
+  /** Shows color buttons while the note is selected */
+  onColorChange?: (color: NodeNoteColor) => void;
+  placeholder?: string;
+  class?: string;
+}
+
+/** Sticky note for documenting a workflow. Drag it by its header. */
+export const NodeNote: Component<NodeNoteProps> = (props) => {
+  const [local, rest] = splitProps(props, [
+    "value",
+    "onInput",
+    "onCommit",
+    "color",
+    "onColorChange",
+    "placeholder",
+    "class",
+  ]);
+  const node = useNode();
+  const color = () => local.color ?? "yellow";
+
+  return (
+    <div
+      data-node-note=""
+      class={cn(
+        "w-60 rounded-lg border p-2 text-foreground",
+        NOTE_COLORS[color()].note,
+        node.isSelected() && "ring-1 ring-primary",
+        local.class
+      )}
+      {...rest}
+    >
+      <div class="flex h-6 items-center justify-between px-1">
+        <StickyNote aria-hidden="true" class="size-3.5 opacity-60" />
+        <Show when={local.onColorChange && node.isSelected()}>
+          <div role="group" aria-label="Note color" class="flex gap-1">
+            <For each={Object.keys(NOTE_COLORS) as NodeNoteColor[]}>
+              {(option) => (
+                <IconButton
+                  label={`${option} note`}
+                  variant="ghost"
+                  class="size-5"
+                  aria-pressed={color() === option}
+                  onClick={() => local.onColorChange?.(option)}
+                >
+                  <span
+                    class={cn(
+                      "size-3 rounded-sm",
+                      NOTE_COLORS[option].swatch,
+                      color() === option && "ring-2 ring-foreground/60"
+                    )}
+                  />
+                </IconButton>
+              )}
+            </For>
+          </div>
+        </Show>
+      </div>
+      <Textarea
+        aria-label="Note"
+        value={local.value}
+        placeholder={local.placeholder ?? "Write a note..."}
+        onInput={(event) => local.onInput(event.currentTarget.value)}
+        onChange={() => local.onCommit?.()}
+        class="field-sizing-content min-h-16 cursor-text resize-none border-0 bg-transparent px-1 py-1 shadow-none"
+      />
     </div>
   );
 };
@@ -1323,7 +1632,7 @@ export interface NodeEditorControlsProps extends JSX.HTMLAttributes<HTMLDivEleme
   class?: string;
 }
 
-/** Zoom, fit, undo, and redo buttons. */
+/** Zoom, fit, tidy up, undo, and redo buttons. */
 export const NodeEditorControls: Component<NodeEditorControlsProps> = (props) => {
   const [local, rest] = splitProps(props, ["class"]);
   const editor = useNodeEditor();
@@ -1339,6 +1648,9 @@ export const NodeEditorControls: Component<NodeEditorControlsProps> = (props) =>
         </ControlButton>
         <ControlButton label="Fit view" onClick={editor.fitView}>
           <Focus />
+        </ControlButton>
+        <ControlButton label="Tidy up" onClick={editor.tidyUp}>
+          <Network />
         </ControlButton>
       </ButtonGroup>
       <ButtonGroup aria-label="History">

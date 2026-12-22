@@ -6,6 +6,8 @@ import {
   NodeEditorControls,
   NodeEditorMinimap,
   NodeHandle,
+  NodeNote,
+  type NodeNoteColor,
 } from "@/components/ui/node-editor";
 import { Kbd } from "@/components/ui/kbd";
 import { List, ListItem } from "@/components/ui/list";
@@ -57,6 +59,23 @@ const outputsCode = `<NodeCard title="Condition" icon={<GitBranch />} status="su
   <NodeHandle type="source" id="false" label="No" offset={72} />
 </NodeCard>`;
 
+const notesCode = `renderNode={(node) =>
+  node.type === "note" ? (
+    <NodeNote
+      value={node.data.label}
+      color={node.data.color}
+      onInput={(label) => graph.updateNodeData(node.id, { label }, { transient: true })}
+      onCommit={() => graph.commit()}
+      onColorChange={(color) => graph.updateNodeData(node.id, { color })}
+    />
+  ) : (
+    <NodeCard title={node.data.label}>
+      <NodeHandle type="target" />
+      <NodeHandle type="source" />
+    </NodeCard>
+  )
+}`;
+
 const saveCode = `// Save
 await fetch("/api/workflows/1", {
   method: "PUT",
@@ -67,10 +86,16 @@ await fetch("/api/workflows/1", {
 graph.load(await (await fetch("/api/workflows/1")).json());`;
 
 const SHORTCUTS: { keys: string[]; action: string }[] = [
+  { keys: ["Shift", "Drag"], action: "Select nodes with a box on the empty canvas" },
   { keys: ["Shift", "Click"], action: "Add a node to the selection" },
   { keys: ["Arrows"], action: "Move the selected nodes" },
   { keys: ["Drag"], action: "Drop a connection on the empty canvas to search for a new node" },
+  { keys: ["Drag"], action: "Pull a line out of an input to move it or remove it" },
   { keys: ["Right click"], action: "Open the menu of the canvas, a node, or a connection" },
+  { keys: ["Ctrl", "C"], action: "Copy the selected nodes, also to another editor" },
+  { keys: ["Ctrl", "X"], action: "Cut the selected nodes" },
+  { keys: ["Ctrl", "V"], action: "Paste nodes at the pointer" },
+  { keys: ["D"], action: "Disable or enable the selected nodes" },
   { keys: ["Ctrl", "D"], action: "Duplicate the selected nodes" },
   { keys: ["Delete"], action: "Remove the selection" },
   { keys: ["Ctrl", "Z"], action: "Undo" },
@@ -110,6 +135,39 @@ function NodeEditorDemo() {
       <NodeEditorControls />
       <NodeEditorMinimap />
     </NodeEditor>
+  );
+}
+
+function NotesDemo() {
+  const graph = createNodeGraph<{ label: string; color?: NodeNoteColor }>({
+    nodes: [
+      { id: "note", type: "note", position: { x: 0, y: 0 }, data: { label: "Runs every morning.", color: "blue" } },
+      { id: "report", position: { x: 300, y: 0 }, data: { label: "Send report" } },
+      { id: "archive", position: { x: 300, y: 100 }, disabled: true, data: { label: "Archive" } },
+    ],
+  });
+
+  return (
+    <NodeEditor
+      graph={graph}
+      class="h-72"
+      renderNode={(node) =>
+        node.type === "note" ? (
+          <NodeNote
+            value={node.data.label}
+            color={node.data.color}
+            onInput={(label) => graph.updateNodeData(node.id, { label }, { transient: true })}
+            onCommit={() => graph.commit()}
+            onColorChange={(color) => graph.updateNodeData(node.id, { color })}
+          />
+        ) : (
+          <NodeCard title={node.data.label} icon={<Mail />}>
+            <NodeHandle type="target" />
+            <NodeHandle type="source" />
+          </NodeCard>
+        )
+      }
+    />
   );
 }
 
@@ -182,6 +240,16 @@ export default function NodeEditorDocsPage() {
             </p>
             <ComponentPreview name="node-editor" code={outputsCode}>
               <OutputsDemo />
+            </ComponentPreview>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-lg font-semibold tracking-tight">Notes and disabled nodes</h3>
+            <p class="text-sm text-muted-foreground">
+              Notes document a workflow. A disabled node stays in the graph with <code class="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">disabled: true</code>, so your backend can skip it.
+            </p>
+            <ComponentPreview name="node-editor" code={notesCode}>
+              <NotesDemo />
             </ComponentPreview>
           </div>
 
@@ -319,6 +387,48 @@ export default function NodeEditorDocsPage() {
                 type: "number",
                 default: "50",
                 description: "Vertical position in percent.",
+              },
+            ]}
+          />
+
+          <DocApiTable
+            title="NodeNote"
+            items={[
+              {
+                prop: "value",
+                type: "string",
+                default: "-",
+                description: "Text of the note.",
+              },
+              {
+                prop: "onInput",
+                type: "(value: string) => void",
+                default: "-",
+                description: "Called on every keystroke.",
+              },
+              {
+                prop: "onCommit",
+                type: "() => void",
+                default: "-",
+                description: "Called when editing ends.",
+              },
+              {
+                prop: "color",
+                type: "'yellow' | 'blue' | 'green' | 'neutral'",
+                default: "'yellow'",
+                description: "Background color.",
+              },
+              {
+                prop: "onColorChange",
+                type: "(color: NodeNoteColor) => void",
+                default: "-",
+                description: "Shows color buttons while the note is selected.",
+              },
+              {
+                prop: "placeholder",
+                type: "string",
+                default: "'Write a note...'",
+                description: "Text shown in an empty note.",
               },
             ]}
           />

@@ -226,7 +226,7 @@ Below is the complete inventory of available Nikala UI components with exported 
 80. **UpdaterModal / UpdaterDialog**: `UpdaterModal`
 81. **Container**: `Container`
 82. **Pager**: `Pager`, `PagerLink`
-83. **Node Editor**: `NodeEditor`, `NodeCard`, `NodeHandle`, `NodeEditorAddMenu`, `NodeEditorControls`, `NodeEditorMinimap`, `useNodeEditor`
+83. **Node Editor**: `NodeEditor`, `NodeCard`, `NodeHandle`, `NodeNote`, `NodeEditorAddMenu`, `NodeEditorControls`, `NodeEditorMinimap`, `useNodeEditor`
 
 ---
 
@@ -283,7 +283,7 @@ Nikala UI primitives are written directly to `src/hooks/<hook-name>.ts`. Below i
 47. **`createWebSocket`** — WebSocket client connection manager with auto-reconnect and message parsing.
 48. **`createWindowSize`** — Tracks window inner width and inner height reactively.
 49. **`createPanZoom`** — Infinite canvas pan and zoom (`x()`, `y()`, `scale()`, `zoomIn()`, `zoomOut()`, `reset()`).
-50. **`createNodeGraph`** — Node editor state with selection, connection rules, undo/redo, and JSON (`nodes()`, `edges()`, `connect()`, `undo()`, `toJSON()`, `load()`).
+50. **`createNodeGraph`** — Node editor state with selection, connection rules, auto layout, copy/paste, undo/redo, and JSON (`nodes()`, `edges()`, `connect()`, `undo()`, `toJSON()`, `load()`).
 
 ---
 
