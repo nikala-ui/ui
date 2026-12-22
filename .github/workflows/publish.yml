@@ -101,6 +101,8 @@ jobs:
           if npm view "@nikala-ui/core@${VERSION}" version >/dev/null 2>&1; then
             echo "@nikala-ui/core@${VERSION} is already published; skipping."
           else
+            # npm does not resolve the workspace protocol, which makes the package impossible to install
+            npm pkg set "dependencies.@nikala-ui/hooks=^${VERSION}"
             npm publish --access public --provenance
           fi
         env:

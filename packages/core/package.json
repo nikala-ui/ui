@@ -1,6 +1,6 @@
 {
   "name": "@nikala-ui/core",
-  "version": "0.12.2",
+  "version": "0.13.0",
   "description": "Core component definitions, design tokens, and registry for Nikala UI",
   "type": "module",
   "private": false,

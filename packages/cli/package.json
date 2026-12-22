@@ -1,6 +1,6 @@
 {
   "name": "@nikala-ui/cli",
-  "version": "0.12.2",
+  "version": "0.13.0",
   "description": "Command line interface for Nikala UI",
   "type": "module",
   "main": "./dist/index.js",
