@@ -361,7 +361,7 @@ export default function NodeEditorDocsPage() {
           <div class="space-y-3">
             <h3 class="text-lg font-semibold tracking-tight">Groups</h3>
             <p class="text-sm text-muted-foreground">
-              Select nodes and press Ctrl+G to collapse them into one card. Double-click the card to open it in place. Nodes and connections stay unchanged in the saved graph, so your backend can ignore groups.
+              Select nodes and press Ctrl+G to collapse them into one card. Double-click the card to open it in place. Lines dropped on the card connect to the first node inside that accepts them. Nodes and connections stay unchanged in the saved graph, so your backend can ignore groups.
             </p>
             <ComponentPreview name="node-editor" code={groupsCode}>
               <GroupsDemo />

@@ -99,6 +99,9 @@ export function createTiptapEditor(
 
   const defaultExtensions: Extension[] = [
     StarterKit.configure({
+      // Configured separately below
+      link: false,
+      underline: false,
       heading: {
         levels: [1, 2, 3, 4, 5, 6],
         HTMLAttributes: { class: "font-heading tracking-tight" },

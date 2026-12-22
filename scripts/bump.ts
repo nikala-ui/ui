@@ -87,7 +87,7 @@ replaceInFile(
   `v${version}`
 );
 replaceInFile(
-  "apps/web/src/components/sections/hero.tsx",
+  "apps/web/src/components/sections/hero/hero-badge.tsx",
   /v\d+\.\d+\.\d+/g,
   `v${version}`
 );
