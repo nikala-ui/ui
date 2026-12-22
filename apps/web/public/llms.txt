@@ -140,7 +140,7 @@ When generating or editing SolidJS code using Nikala UI components and hooks, AI
 
 ---
 
-## 4. UI & Desktop Components Registry (82 Components)
+## 4. UI & Desktop Components Registry (83 Components)
 
 Below is the complete inventory of available Nikala UI components with exported JSX elements:
 
@@ -226,10 +226,11 @@ Below is the complete inventory of available Nikala UI components with exported 
 80. **UpdaterModal / UpdaterDialog**: `UpdaterModal`
 81. **Container**: `Container`
 82. **Pager**: `Pager`, `PagerLink`
+83. **Node Editor**: `NodeEditor`, `NodeCard`, `NodeHandle`, `NodeEditorAddMenu`, `NodeEditorControls`, `NodeEditorMinimap`, `useNodeEditor`
 
 ---
 
-## 5. Reactive Primitives / Hooks Registry (48 Hooks)
+## 5. Reactive Primitives / Hooks Registry (50 Hooks)
 
 Nikala UI primitives are written directly to `src/hooks/<hook-name>.ts`. Below is the complete catalog:
 
@@ -281,6 +282,8 @@ Nikala UI primitives are written directly to `src/hooks/<hook-name>.ts`. Below i
 46. **`createWebNotification`** — Sends native browser desktop notifications and handles permission requests.
 47. **`createWebSocket`** — WebSocket client connection manager with auto-reconnect and message parsing.
 48. **`createWindowSize`** — Tracks window inner width and inner height reactively.
+49. **`createPanZoom`** — Infinite canvas pan and zoom (`x()`, `y()`, `scale()`, `zoomIn()`, `zoomOut()`, `reset()`).
+50. **`createNodeGraph`** — Node editor state with selection, connection rules, undo/redo, and JSON (`nodes()`, `edges()`, `connect()`, `undo()`, `toJSON()`, `load()`).
 
 ---
 
@@ -467,8 +470,9 @@ createGlobalShortcut({
 - UpdaterModal / UpdaterDialog: https://nikala.dev/docs/desktop/updater-dialog
 - Container: https://nikala.dev/docs/components/container
 - Pager: https://nikala.dev/docs/components/pager
+- Node Editor: https://nikala.dev/docs/components/node-editor
 
-### All Reactive Hooks & Primitives (48 Hooks)
+### All Reactive Hooks & Primitives (50 Hooks)
 - createActiveElement: https://nikala.dev/docs/hooks/create-active-element
 - createAppUpdater: https://nikala.dev/docs/desktop/create-app-updater
 - createAudio: https://nikala.dev/docs/hooks/create-audio
@@ -517,3 +521,5 @@ createGlobalShortcut({
 - createWebNotification: https://nikala.dev/docs/hooks/create-web-notification
 - createWebSocket: https://nikala.dev/docs/hooks/create-websocket
 - createWindowSize: https://nikala.dev/docs/hooks/create-window-size
+- createPanZoom: https://nikala.dev/docs/hooks/create-pan-zoom
+- createNodeGraph: https://nikala.dev/docs/hooks/create-node-graph

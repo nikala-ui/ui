@@ -575,4 +575,28 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <lastmod>2026-12-22</lastmod>
+    <loc>https://nikala.dev/docs/components/node-editor</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <lastmod>2026-12-22</lastmod>
+    <loc>https://nikala.dev/docs/hooks/create-pan-zoom</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <lastmod>2026-12-22</lastmod>
+    <loc>https://nikala.dev/docs/hooks/create-node-graph</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <lastmod>2026-12-22</lastmod>
+    <loc>https://nikala.dev/blocks/workflow-01</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

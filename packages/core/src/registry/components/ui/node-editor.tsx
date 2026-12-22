@@ -1,0 +1,1355 @@
+import {
+  For,
+  Match,
+  Show,
+  Switch,
+  children,
+  createContext,
+  createEffect,
+  createMemo,
+  createSignal,
+  on,
+  onCleanup,
+  onMount,
+  splitProps,
+  useContext,
+  type Accessor,
+  type Component,
+  type JSX,
+} from "solid-js";
+import { createStore, produce } from "solid-js/store";
+import { Dynamic } from "solid-js/web";
+import { BoxSelect, Copy, Focus, Plus, Redo2, Trash2, Undo2, X, ZoomIn, ZoomOut } from "lucide-solid";
+import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { IconButton } from "@/components/ui/icon-button";
+import { Popover, PopoverContent } from "@/components/ui/popover";
+import { Status, type StatusProps } from "@/components/ui/status";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type {
+  CreateNodeGraphReturn,
+  GraphConnection,
+  GraphEdge,
+  GraphNode,
+  NewNodeConnection,
+  NodePosition,
+} from "@/hooks/create-node-graph";
+import { createPanZoom, type CreatePanZoomReturn } from "@/hooks/create-pan-zoom";
+import { createElementSize, createResizeObserver } from "@/hooks/create-resize-observer";
+import { cn } from "@/lib/cn";
+
+const FIT_PADDING = 48;
+const DRAG_THRESHOLD = 3;
+const KEYBOARD_STEP = 10;
+const DEFAULT_NODE_SIZE = { width: 208, height: 64 };
+
+export type NodeHandleType = "source" | "target";
+
+interface HandleRef {
+  nodeId: string;
+  type: NodeHandleType;
+  handleId?: string;
+}
+
+interface NodeGeometry {
+  width: number;
+  height: number;
+  /** Handle centers relative to the node's top-left corner */
+  handles: Record<string, NodePosition>;
+}
+
+interface Bounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface NodeTemplate<T = Record<string, unknown>> {
+  type: string;
+  label: string;
+  description?: string;
+  icon?: Component<{ class?: string }>;
+  /** Initial data of the new node */
+  data: T;
+  /** Input handle used when a connection is dropped on the canvas. Set to false without inputs. */
+  input?: string | false;
+  /** Output handle used when a connection is dropped on the canvas. Set to false without outputs. */
+  output?: string | false;
+}
+
+interface DroppedConnection {
+  from: HandleRef;
+  /** Canvas position of the pointer */
+  point: NodePosition;
+  /** Viewport position of the pointer */
+  anchor: NodePosition;
+}
+
+interface MenuTarget {
+  type: "canvas" | "node" | "edge";
+  id?: string;
+  /** Canvas position of the pointer */
+  point: NodePosition;
+}
+
+interface NodeEditorContextValue {
+  graph: CreateNodeGraphReturn<any>;
+  templates: Accessor<NodeTemplate<any>[]>;
+  /** Adds a node at a position, or in the center of the view, and selects it */
+  addFromTemplate: (
+    template: NodeTemplate<any>,
+    position?: NodePosition,
+    connection?: NewNodeConnection
+  ) => string;
+  isMenuOpen: Accessor<boolean>;
+  panZoom: CreatePanZoomReturn;
+  viewport: { width: Accessor<number>; height: Accessor<number> };
+  geometry: Record<string, NodeGeometry | undefined>;
+  registerNode: (id: string, element: HTMLElement) => void;
+  measureNode: (id: string) => void;
+  toCanvasPoint: (clientX: number, clientY: number) => NodePosition;
+  nodeBounds: Accessor<Bounds | undefined>;
+  fitView: () => void;
+  connectingFrom: Accessor<HandleRef | undefined>;
+  connectionPoint: Accessor<NodePosition | undefined>;
+  startConnection: (from: HandleRef, point?: NodePosition) => void;
+  moveConnection: (point: NodePosition) => void;
+  finishConnection: (to?: HandleRef) => void;
+  canConnectTo: (to: HandleRef) => boolean;
+  /** Connects to the handle or node under the pointer, or offers new nodes on empty canvas */
+  dropConnection: (clientX: number, clientY: number) => void;
+  droppedConnection: Accessor<DroppedConnection | undefined>;
+}
+
+const NodeEditorContext = createContext<NodeEditorContextValue>();
+const NodeContext = createContext<{ id: string; isSelected: Accessor<boolean> }>();
+
+/** Access the canvas state and actions of the surrounding NodeEditor. */
+export function useNodeEditor(): NodeEditorContextValue {
+  const context = useContext(NodeEditorContext);
+  if (!context) throw new Error("NodeEditor parts must be rendered inside <NodeEditor>.");
+  return context;
+}
+
+function useNode() {
+  const context = useContext(NodeContext);
+  if (!context) throw new Error("<NodeHandle> must be rendered inside a node.");
+  return context;
+}
+
+const getHandleKey = (type: NodeHandleType, handleId?: string) => `${type}:${handleId ?? ""}`;
+
+function toConnection(from: HandleRef, to: HandleRef): GraphConnection | undefined {
+  if (from.type === to.type) return undefined;
+  const [source, target] = from.type === "source" ? [from, to] : [to, from];
+  return {
+    source: source.nodeId,
+    sourceHandle: source.handleId,
+    target: target.nodeId,
+    targetHandle: target.handleId,
+  };
+}
+
+function readHandle(element: HTMLElement): HandleRef {
+  return {
+    nodeId: element.closest<HTMLElement>("[data-node-id]")!.dataset.nodeId!,
+    type: element.dataset.handleType as NodeHandleType,
+    handleId: element.dataset.handleId,
+  };
+}
+
+/** Templates that have a handle on the side the dragged connection needs. */
+function getCompatibleTemplates<T>(templates: NodeTemplate<T>[], from: HandleRef) {
+  return templates.filter((item) => (from.type === "source" ? item.input : item.output) !== false);
+}
+
+function getEdgePath(from: NodePosition, to: NodePosition): string {
+  const distance = Math.abs(to.x - from.x);
+  const curve = to.x >= from.x ? Math.max(distance / 2, 32) : Math.min(distance / 2 + 64, 240);
+  return `M ${from.x} ${from.y} C ${from.x + curve} ${from.y}, ${to.x - curve} ${to.y}, ${to.x} ${to.y}`;
+}
+
+function isEditable(target: Element): boolean {
+  return Boolean(target.closest("input, textarea, select, [contenteditable='true']"));
+}
+
+/* --- Editor --- */
+
+export interface NodeEditorProps<T> extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
+  /** Graph state returned by createNodeGraph */
+  graph: CreateNodeGraphReturn<T>;
+  /** Renders the content of a node, usually a NodeCard with NodeHandles */
+  renderNode: (node: GraphNode<T>) => JSX.Element;
+  /** Node types offered by the add menu and the canvas context menu */
+  nodeTemplates?: NodeTemplate<T>[];
+  /** Animates matching edges, e.g. while data flows through them */
+  isEdgeActive?: (edge: GraphEdge) => boolean;
+  /** Snaps dragged nodes to a grid of this size in pixels */
+  snapToGrid?: number;
+  /** Fits all nodes into view on first render. Defaults to true. */
+  fitOnMount?: boolean;
+  minZoom?: number;
+  maxZoom?: number;
+  /** Overlays such as NodeEditorControls and NodeEditorMinimap */
+  children?: JSX.Element;
+  class?: string;
+}
+
+/** A pan and zoom canvas for connecting draggable nodes. */
+export function NodeEditor<T>(props: NodeEditorProps<T>) {
+  const [local, rest] = splitProps(props, [
+    "graph",
+    "renderNode",
+    "nodeTemplates",
+    "isEdgeActive",
+    "snapToGrid",
+    "fitOnMount",
+    "minZoom",
+    "maxZoom",
+    "children",
+    "class",
+  ]);
+
+  let rootRef!: HTMLDivElement;
+  const [surface, setSurface] = createSignal<HTMLDivElement>();
+  const viewport = createElementSize(surface);
+  const panZoom = createPanZoom({
+    origin: "top-left",
+    minScale: props.minZoom ?? 0.2,
+    maxScale: props.maxZoom ?? 2,
+  });
+
+  const nodeElements = new Map<string, HTMLElement>();
+  const [geometry, setGeometry] = createStore<Record<string, NodeGeometry | undefined>>({});
+  const [connectingFrom, setConnectingFrom] = createSignal<HandleRef>();
+  const [connectionPoint, setConnectionPoint] = createSignal<NodePosition>();
+  const [droppedConnection, setDroppedConnection] = createSignal<DroppedConnection>();
+
+  const measureNode = (id: string) => {
+    const element = nodeElements.get(id);
+    if (!element?.isConnected) return;
+
+    const scale = panZoom.scale();
+    const nodeRect = element.getBoundingClientRect();
+    const handles: Record<string, NodePosition> = {};
+    for (const handle of element.querySelectorAll<HTMLElement>("[data-node-handle]")) {
+      const rect = handle.getBoundingClientRect();
+      handles[handle.dataset.nodeHandle!] = {
+        x: (rect.left + rect.width / 2 - nodeRect.left) / scale,
+        y: (rect.top + rect.height / 2 - nodeRect.top) / scale,
+      };
+    }
+    setGeometry(
+      produce((state) => {
+        state[id] = { width: element.offsetWidth, height: element.offsetHeight, handles };
+      })
+    );
+  };
+
+  const registerNode = (id: string, element: HTMLElement) => {
+    nodeElements.set(id, element);
+    onCleanup(() => {
+      nodeElements.delete(id);
+      setGeometry(
+        produce((state) => {
+          delete state[id];
+        })
+      );
+    });
+  };
+
+  const nodeBounds = createMemo<Bounds | undefined>(() => {
+    const nodes = local.graph.nodes();
+    if (nodes.length === 0) return undefined;
+
+    let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const node of nodes) {
+      const size = geometry[node.id] ?? DEFAULT_NODE_SIZE;
+      left = Math.min(left, node.position.x);
+      top = Math.min(top, node.position.y);
+      right = Math.max(right, node.position.x + size.width);
+      bottom = Math.max(bottom, node.position.y + size.height);
+    }
+    return { x: left, y: top, width: right - left, height: bottom - top };
+  });
+
+  const fitView = () => {
+    const bounds = nodeBounds();
+    if (!bounds || !viewport.width() || !viewport.height()) return panZoom.reset();
+
+    panZoom.setScale(
+      Math.min(
+        viewport.width() / (bounds.width + FIT_PADDING * 2),
+        viewport.height() / (bounds.height + FIT_PADDING * 2),
+        1
+      )
+    );
+    const scale = panZoom.scale();
+    panZoom.panTo(
+      viewport.width() / 2 - (bounds.x + bounds.width / 2) * scale,
+      viewport.height() / 2 - (bounds.y + bounds.height / 2) * scale
+    );
+  };
+
+  let hasFitted = props.fitOnMount === false;
+  createEffect(() => {
+    if (hasFitted || !viewport.width() || !viewport.height()) return;
+    if (!local.graph.nodes().every((node) => geometry[node.id])) return;
+    hasFitted = true;
+    fitView();
+  });
+
+  const toCanvasPoint = (clientX: number, clientY: number): NodePosition => {
+    const rect = surface()!.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left - panZoom.x()) / panZoom.scale(),
+      y: (clientY - rect.top - panZoom.y()) / panZoom.scale(),
+    };
+  };
+
+  const addFromTemplate = (
+    template: NodeTemplate<T>,
+    point?: NodePosition,
+    connection?: NewNodeConnection
+  ) => {
+    const scale = panZoom.scale();
+    const position = point ?? {
+      x: (viewport.width() / 2 - panZoom.x()) / scale - DEFAULT_NODE_SIZE.width / 2,
+      y: (viewport.height() / 2 - panZoom.y()) / scale - DEFAULT_NODE_SIZE.height / 2,
+    };
+    let { x, y } = { x: Math.round(position.x), y: Math.round(position.y) };
+    const isTaken = () =>
+      local.graph
+        .nodes()
+        .some((node) => Math.abs(node.position.x - x) < 20 && Math.abs(node.position.y - y) < 20);
+    while (isTaken()) {
+      x += 24;
+      y += 24;
+    }
+
+    const id = local.graph.addNode(
+      { type: template.type, position: { x, y }, data: template.data },
+      connection
+    );
+    local.graph.select({ nodes: [id] });
+    return id;
+  };
+
+  const [isMenuOpen, setIsMenuOpen] = createSignal(false);
+  const [menuTarget, setMenuTarget] = createSignal<MenuTarget>();
+
+  const updateMenuTarget = (event: MouseEvent) => {
+    const element = event.target as Element;
+    const nodeId = element.closest<HTMLElement>("[data-node-id]")?.dataset.nodeId;
+    const edgeId = element.closest<SVGElement>("[data-edge-id]")?.dataset.edgeId;
+    setMenuTarget({
+      type: nodeId ? "node" : edgeId ? "edge" : "canvas",
+      id: nodeId ?? edgeId,
+      point: toCanvasPoint(event.clientX, event.clientY),
+    });
+  };
+
+  /* Menu actions apply to the selection, so the clicked item has to be part of it. */
+  const handleMenuOpenChange = (isOpen: boolean) => {
+    setIsMenuOpen(isOpen);
+    const target = menuTarget();
+    if (!isOpen || !target?.id) return;
+    cancelConnection();
+    if (target.type === "edge") local.graph.select({ edges: [target.id] });
+    else if (!local.graph.isNodeSelected(target.id)) local.graph.select({ nodes: [target.id] });
+  };
+
+  const restoreFocus = (event: Event) => {
+    event.preventDefault();
+    const element = nodeElements.get(menuTarget()?.id ?? "") ?? rootRef;
+    element.focus({ preventScroll: true });
+  };
+
+  const cancelConnection = () => {
+    setConnectingFrom(undefined);
+    setConnectionPoint(undefined);
+    setDroppedConnection(undefined);
+  };
+
+  const canConnectTo = (to: HandleRef) => {
+    const from = connectingFrom();
+    const connection = from && toConnection(from, to);
+    return Boolean(connection && local.graph.canConnect(connection));
+  };
+
+  const finishConnection = (to?: HandleRef) => {
+    const from = connectingFrom();
+    const connection = from && to && toConnection(from, to);
+    cancelConnection();
+    if (connection) local.graph.connect(connection);
+  };
+
+  const dropConnection = (clientX: number, clientY: number) => {
+    const from = connectingFrom();
+    const element = document.elementFromPoint(clientX, clientY);
+    if (!from || !element || !surface()?.contains(element)) return cancelConnection();
+
+    const handleElement = element.closest<HTMLElement>("[data-node-handle]");
+    if (handleElement) return finishConnection(readHandle(handleElement));
+
+    const nodeElement = element.closest<HTMLElement>("[data-node-id]");
+    if (nodeElement) {
+      const handles = [...nodeElement.querySelectorAll<HTMLElement>("[data-node-handle]")];
+      return finishConnection(handles.map(readHandle).find(canConnectTo));
+    }
+
+    if (getCompatibleTemplates(local.nodeTemplates ?? [], from).length === 0) {
+      return cancelConnection();
+    }
+    const point = toCanvasPoint(clientX, clientY);
+    setConnectionPoint(point);
+    setDroppedConnection({ from, point, anchor: { x: clientX, y: clientY } });
+  };
+
+  const context: NodeEditorContextValue = {
+    get graph() {
+      return local.graph;
+    },
+    templates: () => local.nodeTemplates ?? [],
+    addFromTemplate,
+    isMenuOpen,
+    panZoom,
+    viewport,
+    geometry,
+    registerNode,
+    measureNode,
+    toCanvasPoint,
+    nodeBounds,
+    fitView,
+    connectingFrom,
+    connectionPoint,
+    startConnection: (from, point) => {
+      setConnectionPoint(point);
+      setConnectingFrom(from);
+    },
+    moveConnection: setConnectionPoint,
+    finishConnection,
+    canConnectTo,
+    dropConnection,
+    droppedConnection,
+  };
+
+  /* A click on the empty canvas clears the selection, a pan does not. */
+  let pressPoint: NodePosition | undefined;
+  const handleSurfacePointerDown = (event: PointerEvent) => {
+    updateMenuTarget(event);
+    pressPoint =
+      event.button === 0 && event.target === surface()
+        ? { x: event.clientX, y: event.clientY }
+        : undefined;
+  };
+  const handleSurfacePointerUp = (event: PointerEvent) => {
+    if (!pressPoint) return;
+    const distance = Math.hypot(event.clientX - pressPoint.x, event.clientY - pressPoint.y);
+    pressPoint = undefined;
+    if (distance <= DRAG_THRESHOLD && !event.shiftKey) local.graph.clearSelection();
+  };
+
+  const moveSelectionBy = (dx: number, dy: number) => {
+    const positions: Record<string, NodePosition> = {};
+    for (const id of local.graph.selectedNodeIds()) {
+      const node = local.graph.getNode(id);
+      if (node) positions[id] = { x: node.position.x + dx, y: node.position.y + dy };
+    }
+    local.graph.moveNodes(positions, { transient: true });
+  };
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    const target = event.target as Element;
+    /* Portaled menus bubble through the component tree but are not part of the canvas. */
+    if (!rootRef.contains(target) || isEditable(target)) return;
+
+    const graph = local.graph;
+    const key = event.key.toLowerCase();
+
+    if (event.ctrlKey || event.metaKey) {
+      if (key === "z") event.shiftKey ? graph.redo() : graph.undo();
+      else if (key === "y") graph.redo();
+      else if (key === "a") graph.selectAll();
+      else if (key === "d") graph.duplicateNodes(graph.selectedNodeIds());
+      else return;
+      event.preventDefault();
+      return;
+    }
+
+    if (key === "escape") {
+      if (connectingFrom()) cancelConnection();
+      else graph.clearSelection();
+      return;
+    }
+
+    if (key === "delete" || key === "backspace") {
+      if (graph.selectedNodeIds().length + graph.selectedEdgeIds().length === 0) return;
+      event.preventDefault();
+      graph.removeSelected();
+      rootRef.focus({ preventScroll: true });
+      return;
+    }
+
+    const step = {
+      arrowup: [0, -1],
+      arrowdown: [0, 1],
+      arrowleft: [-1, 0],
+      arrowright: [1, 0],
+    }[key];
+    if (!step || target.closest("button") || graph.selectedNodeIds().length === 0) return;
+    event.preventDefault();
+    const size = local.snapToGrid ?? KEYBOARD_STEP;
+    moveSelectionBy(step[0] * size, step[1] * size);
+  };
+
+  const handleKeyUp = (event: KeyboardEvent) => {
+    if (event.key.startsWith("Arrow")) local.graph.commit();
+  };
+
+  return (
+    <NodeEditorContext.Provider value={context}>
+      <div
+        ref={rootRef}
+        role="application"
+        aria-label="Node editor"
+        tabindex={0}
+        onKeyDown={handleKeyDown}
+        onKeyUp={handleKeyUp}
+        class={cn(
+          "relative isolate h-96 w-full overflow-hidden rounded-lg border border-border bg-background text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+          local.class
+        )}
+        {...rest}
+      >
+        <ContextMenu onOpenChange={handleMenuOpenChange}>
+          <ContextMenuTrigger
+            ref={(element: HTMLDivElement) => {
+              setSurface(element);
+              panZoom.setContainerRef(element);
+            }}
+            onContextMenu={updateMenuTarget}
+            onPointerDown={handleSurfacePointerDown}
+            onPointerUp={handleSurfacePointerUp}
+            class={cn(
+              "absolute inset-0 touch-none select-none overflow-hidden",
+              panZoom.isPanning() ? "cursor-grabbing" : "cursor-grab"
+            )}
+            style={{
+              "background-image": "radial-gradient(var(--border) 1.5px, transparent 1.5px)",
+              "background-size": `${20 * panZoom.scale()}px ${20 * panZoom.scale()}px`,
+              "background-position": `${panZoom.x()}px ${panZoom.y()}px`,
+            }}
+          >
+            <div class="pointer-events-none absolute left-0 top-0 size-0" style={panZoom.transformStyle()}>
+              <EdgeLayer isEdgeActive={local.isEdgeActive} />
+              <For each={local.graph.nodes()}>
+                {(node) => (
+                  <NodeItem node={node} snapToGrid={local.snapToGrid}>
+                    {local.renderNode(node)}
+                  </NodeItem>
+                )}
+              </For>
+            </div>
+          </ContextMenuTrigger>
+          <ContextMenuContent class="w-52" onCloseAutoFocus={restoreFocus}>
+            <EditorMenuItems target={menuTarget()} />
+          </ContextMenuContent>
+        </ContextMenu>
+        <NodePicker
+          onClose={() => {
+            cancelConnection();
+            rootRef.focus({ preventScroll: true });
+          }}
+        />
+        {local.children}
+      </div>
+    </NodeEditorContext.Provider>
+  );
+}
+
+/* --- Context Menu --- */
+
+const EditorMenuItems: Component<{ target?: MenuTarget }> = (props) => {
+  const editor = useNodeEditor();
+
+  return (
+    <Switch
+      fallback={
+        <>
+          <Show when={editor.templates().length > 0}>
+            <ContextMenuSub>
+              <ContextMenuSubTrigger class="gap-2">
+                <Plus class="size-4" />
+                Add node
+              </ContextMenuSubTrigger>
+              <ContextMenuSubContent class="w-52">
+                <For each={editor.templates()}>
+                  {(template) => (
+                    <ContextMenuItem
+                      class="gap-2"
+                      onSelect={() => editor.addFromTemplate(template, props.target?.point)}
+                    >
+                      <Show when={template.icon}>
+                        <Dynamic component={template.icon} class="size-4 text-primary" />
+                      </Show>
+                      {template.label}
+                    </ContextMenuItem>
+                  )}
+                </For>
+              </ContextMenuSubContent>
+            </ContextMenuSub>
+            <ContextMenuSeparator />
+          </Show>
+          <ContextMenuItem class="gap-2" onSelect={() => editor.graph.selectAll()}>
+            <BoxSelect class="size-4" />
+            Select all
+            <ContextMenuShortcut>Ctrl A</ContextMenuShortcut>
+          </ContextMenuItem>
+          <ContextMenuItem class="gap-2" onSelect={() => editor.fitView()}>
+            <Focus class="size-4" />
+            Fit view
+          </ContextMenuItem>
+        </>
+      }
+    >
+      <Match when={props.target?.type === "node"}>
+        <ContextMenuItem
+          class="gap-2"
+          onSelect={() => editor.graph.duplicateNodes(editor.graph.selectedNodeIds())}
+        >
+          <Copy class="size-4" />
+          Duplicate
+          <ContextMenuShortcut>Ctrl D</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem
+          class="gap-2 text-destructive focus:text-destructive"
+          onSelect={() => editor.graph.removeSelected()}
+        >
+          <Trash2 class="size-4" />
+          Delete
+          <ContextMenuShortcut>Del</ContextMenuShortcut>
+        </ContextMenuItem>
+      </Match>
+      <Match when={props.target?.type === "edge"}>
+        <ContextMenuItem
+          class="gap-2 text-destructive focus:text-destructive"
+          onSelect={() => editor.graph.removeSelected()}
+        >
+          <Trash2 class="size-4" />
+          Remove connection
+          <ContextMenuShortcut>Del</ContextMenuShortcut>
+        </ContextMenuItem>
+      </Match>
+    </Switch>
+  );
+};
+
+/* --- Node Picker --- */
+
+/** Searchable list of nodes, shown where a connection was dropped on the canvas. */
+const NodePicker: Component<{ onClose: () => void }> = (props) => {
+  const editor = useNodeEditor();
+  let inputRef: HTMLInputElement | undefined;
+
+  const getMatches = (search: string) => {
+    const dropped = editor.droppedConnection();
+    if (!dropped) return [];
+    const query = search.trim().toLowerCase();
+    return getCompatibleTemplates(editor.templates(), dropped.from).filter((template) =>
+      [template.label, template.description, template.type].some((text) =>
+        text?.toLowerCase().includes(query)
+      )
+    );
+  };
+
+  const addNode = (template: NodeTemplate<any>) => {
+    const dropped = editor.droppedConnection();
+    if (!dropped) return;
+    const { from, point } = dropped;
+    const y = point.y - DEFAULT_NODE_SIZE.height / 2;
+
+    if (from.type === "source") {
+      const connection = {
+        source: from.nodeId,
+        sourceHandle: from.handleId,
+        targetHandle: template.input || undefined,
+      };
+      editor.addFromTemplate(template, { x: point.x, y }, connection);
+    } else {
+      const connection = {
+        target: from.nodeId,
+        targetHandle: from.handleId,
+        sourceHandle: template.output || undefined,
+      };
+      editor.addFromTemplate(template, { x: point.x - DEFAULT_NODE_SIZE.width, y }, connection);
+    }
+    props.onClose();
+  };
+
+  return (
+    <Popover
+      modal
+      open={Boolean(editor.droppedConnection())}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) props.onClose();
+      }}
+      getAnchorRect={() => editor.droppedConnection()?.anchor}
+      placement="right-start"
+      gutter={8}
+    >
+      <PopoverContent
+        aria-label="Add a connected node"
+        class="p-0"
+        onOpenAutoFocus={(event: Event) => {
+          event.preventDefault();
+          inputRef?.focus();
+        }}
+        onCloseAutoFocus={(event: Event) => event.preventDefault()}
+      >
+        <Command class="border-0 shadow-none">
+          {(command) => (
+            <>
+              <CommandInput
+                ref={(element: HTMLInputElement) => (inputRef = element)}
+                placeholder="Search nodes..."
+                aria-label="Search nodes"
+              />
+              <CommandList class="max-h-64">
+                <For each={getMatches(command.search())}>
+                  {(template, index) => (
+                    <CommandItem
+                      title={template.label}
+                      description={template.description}
+                      icon={template.icon}
+                      shouldFilter={false}
+                      aria-selected={index() === command.activeIndex() ? "true" : undefined}
+                      onSelect={() => addNode(template)}
+                    />
+                  )}
+                </For>
+              </CommandList>
+              <Show when={getMatches(command.search()).length === 0}>
+                <CommandEmpty />
+              </Show>
+            </>
+          )}
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+};
+
+/* --- Nodes --- */
+
+interface NodeItemProps {
+  node: GraphNode<any>;
+  snapToGrid?: number;
+  children: JSX.Element;
+}
+
+const NodeItem: Component<NodeItemProps> = (props) => {
+  const editor = useNodeEditor();
+  const id = props.node.id;
+  const [element, setElement] = createSignal<HTMLDivElement>();
+  const isSelected = () => editor.graph.isNodeSelected(id);
+
+  let drag:
+    | { pointerId: number; start: NodePosition; origins: Record<string, NodePosition>; moved: boolean }
+    | undefined;
+
+  createResizeObserver(element, () => editor.measureNode(id));
+
+  const snap = (value: number) =>
+    props.snapToGrid ? Math.round(value / props.snapToGrid) * props.snapToGrid : value;
+
+  const handlePointerDown = (event: PointerEvent) => {
+    const target = event.target as Element;
+    if (event.button !== 0 || event.ctrlKey || editor.panZoom.isSpacePressed()) return;
+    if (target.closest("[data-node-handle]")) return;
+
+    if (event.shiftKey) editor.graph.toggleNodeSelection(id);
+    else if (!isSelected()) editor.graph.select({ nodes: [id] });
+
+    if (!isSelected() || target.closest("button, a, [data-no-drag]") || isEditable(target)) return;
+
+    const origins: Record<string, NodePosition> = {};
+    for (const nodeId of editor.graph.selectedNodeIds()) {
+      const node = editor.graph.getNode(nodeId);
+      if (node) origins[nodeId] = { ...node.position };
+    }
+    drag = {
+      pointerId: event.pointerId,
+      start: { x: event.clientX, y: event.clientY },
+      origins,
+      moved: false,
+    };
+    element()?.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerMove = (event: PointerEvent) => {
+    if (drag?.pointerId !== event.pointerId || editor.isMenuOpen()) return;
+    const dx = event.clientX - drag.start.x;
+    const dy = event.clientY - drag.start.y;
+    if (!drag.moved && Math.hypot(dx, dy) <= DRAG_THRESHOLD) return;
+    drag.moved = true;
+
+    const scale = editor.panZoom.scale();
+    const positions: Record<string, NodePosition> = {};
+    for (const [nodeId, origin] of Object.entries(drag.origins)) {
+      positions[nodeId] = { x: snap(origin.x + dx / scale), y: snap(origin.y + dy / scale) };
+    }
+    editor.graph.moveNodes(positions, { transient: true });
+  };
+
+  const handlePointerUp = (event: PointerEvent) => {
+    if (drag?.pointerId !== event.pointerId) return;
+    if (drag.moved) editor.graph.commit();
+    else if (!event.shiftKey) editor.graph.select({ nodes: [id] });
+    drag = undefined;
+  };
+
+  const handlePointerCancel = () => {
+    if (drag?.moved) editor.graph.rollback();
+    drag = undefined;
+  };
+
+  return (
+    <NodeContext.Provider value={{ id, isSelected }}>
+      <div
+        ref={(node) => {
+          setElement(node);
+          editor.registerNode(id, node);
+        }}
+        data-node-id={id}
+        data-selected={isSelected() ? "" : undefined}
+        role="group"
+        aria-label={`Node ${id}`}
+        tabindex={0}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && event.target === event.currentTarget) {
+            editor.graph.select({ nodes: [id] });
+          }
+        }}
+        class={cn(
+          "pointer-events-auto absolute left-0 top-0 w-max cursor-grab touch-none rounded-lg active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          isSelected() && "z-10"
+        )}
+        style={{
+          transform: `translate(${props.node.position.x}px, ${props.node.position.y}px)`,
+        }}
+      >
+        {props.children}
+      </div>
+    </NodeContext.Provider>
+  );
+};
+
+export type NodeStatus = "idle" | "running" | "success" | "error";
+
+const NODE_STATUS: Record<
+  Exclude<NodeStatus, "idle">,
+  { label: string; variant: StatusProps["variant"]; border: string }
+> = {
+  running: { label: "Running", variant: "info", border: "border-blue-500/50" },
+  success: { label: "Succeeded", variant: "success", border: "border-emerald-500/50" },
+  error: { label: "Failed", variant: "error", border: "border-destructive/60" },
+};
+
+export interface NodeCardProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "title"> {
+  title: JSX.Element;
+  description?: JSX.Element;
+  icon?: JSX.Element;
+  status?: NodeStatus;
+  class?: string;
+}
+
+/** Default node appearance with an icon, title, description, and run status. */
+export const NodeCard: Component<NodeCardProps> = (props) => {
+  const [local, rest] = splitProps(props, [
+    "title",
+    "description",
+    "icon",
+    "status",
+    "class",
+    "children",
+  ]);
+  const node = useNode();
+  const icon = children(() => local.icon);
+  const description = children(() => local.description);
+  const status = () =>
+    local.status && local.status !== "idle" ? NODE_STATUS[local.status] : undefined;
+
+  return (
+    <div
+      class={cn(
+        "relative flex min-h-16 w-52 items-center gap-3 rounded-lg border border-border bg-card p-3 text-card-foreground shadow-sm transition-[border-color,box-shadow]",
+        status()?.border,
+        node.isSelected() && "border-primary ring-1 ring-primary",
+        local.class
+      )}
+      {...rest}
+    >
+      <Show when={icon()}>
+        <div
+          aria-hidden="true"
+          class="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary [&_svg]:size-4.5"
+        >
+          {icon()}
+        </div>
+      </Show>
+      <div class="min-w-0 flex-1">
+        <div class="truncate text-sm font-medium">{local.title}</div>
+        <Show when={description()}>
+          <div class="truncate text-xs text-muted-foreground">{description()}</div>
+        </Show>
+      </div>
+      <Show when={status()}>
+        {(current) => (
+          <Status
+            variant={current().variant}
+            animation={local.status === "running" ? "ping" : "none"}
+            class="shrink-0"
+          >
+            <span class="sr-only">{current().label}</span>
+          </Status>
+        )}
+      </Show>
+      {local.children}
+    </div>
+  );
+};
+
+export interface NodeHandleProps extends Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "type" | "id"> {
+  /** "target" receives connections on the left, "source" starts them on the right */
+  type: NodeHandleType;
+  /** Identifies the handle when a node has several of the same type */
+  id?: string;
+  /** Text shown next to the handle */
+  label?: string;
+  /** Vertical position in percent of the node height. Defaults to 50. */
+  offset?: number;
+  class?: string;
+}
+
+/** Connection point of a node. Drag it, or press Enter on two handles, to connect them. */
+export const NodeHandle: Component<NodeHandleProps> = (props) => {
+  const [local, rest] = splitProps(props, ["type", "id", "label", "offset", "class"]);
+  const editor = useNodeEditor();
+  const node = useNode();
+  const ref = (): HandleRef => ({ nodeId: node.id, type: local.type, handleId: local.id });
+
+  const isOrigin = () => {
+    const from = editor.connectingFrom();
+    return from?.nodeId === node.id && from.type === local.type && from.handleId === local.id;
+  };
+  const isAvailable = createMemo(() => Boolean(editor.connectingFrom()) && editor.canConnectTo(ref()));
+
+  onMount(() => editor.measureNode(node.id));
+  createEffect(on(() => local.offset, () => editor.measureNode(node.id), { defer: true }));
+
+  const handlePointerDown = (event: PointerEvent & { currentTarget: HTMLButtonElement }) => {
+    if (event.button !== 0 || editor.panZoom.isSpacePressed()) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    editor.startConnection(ref(), editor.toCanvasPoint(event.clientX, event.clientY));
+  };
+
+  const handlePointerMove = (event: PointerEvent) => {
+    if (!isOrigin() || !editor.connectionPoint() || editor.droppedConnection()) return;
+    editor.moveConnection(editor.toCanvasPoint(event.clientX, event.clientY));
+  };
+
+  /* Pointer clicks report a detail above zero, so only keyboard activation gets through. */
+  const handleClick = (event: MouseEvent) => {
+    if (event.detail !== 0) return;
+    if (!editor.connectingFrom()) editor.startConnection(ref());
+    else editor.finishConnection(isOrigin() ? undefined : ref());
+  };
+
+  return (
+    <button
+      type="button"
+      aria-label={`${local.label ?? (local.type === "source" ? "Output" : "Input")} of node ${node.id}`}
+      aria-pressed={isOrigin()}
+      data-node-handle={getHandleKey(local.type, local.id)}
+      data-handle-type={local.type}
+      data-handle-id={local.id}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={(event) => {
+        if (isOrigin()) editor.dropConnection(event.clientX, event.clientY);
+      }}
+      onPointerCancel={() => editor.finishConnection()}
+      onClick={handleClick}
+      class={cn(
+        "absolute size-3 -translate-y-1/2 cursor-crosshair touch-none rounded-lg border-2 border-muted-foreground bg-background transition-colors after:absolute after:-inset-2.5 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        local.type === "target" ? "-left-1.5" : "-right-1.5",
+        (isOrigin() || isAvailable()) && "border-primary bg-primary",
+        editor.connectingFrom() && !isOrigin() && !isAvailable() && "opacity-40",
+        local.class
+      )}
+      style={{ top: `${local.offset ?? 50}%` }}
+      {...rest}
+    >
+      <Show when={local.label}>
+        <span
+          class={cn(
+            "pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap rounded-sm bg-background px-1 text-[10px] font-medium text-muted-foreground",
+            local.type === "target" ? "right-4" : "left-4"
+          )}
+        >
+          {local.label}
+        </span>
+      </Show>
+    </button>
+  );
+};
+
+/* --- Edges --- */
+
+const EdgeLayer: Component<{ isEdgeActive?: (edge: GraphEdge) => boolean }> = (props) => {
+  const editor = useNodeEditor();
+
+  const getHandlePoint = (handle: HandleRef): NodePosition | undefined => {
+    const node = editor.graph.getNode(handle.nodeId);
+    const offset = editor.geometry[handle.nodeId]?.handles[getHandleKey(handle.type, handle.handleId)];
+    return node && offset && { x: node.position.x + offset.x, y: node.position.y + offset.y };
+  };
+
+  const pendingPath = () => {
+    const from = editor.connectingFrom();
+    const point = editor.connectionPoint();
+    const start = from && getHandlePoint(from);
+    if (!from || !point || !start) return undefined;
+    return from.type === "source" ? getEdgePath(start, point) : getEdgePath(point, start);
+  };
+
+  const Edge: Component<{ edge: GraphEdge }> = (edgeProps) => {
+    const id = edgeProps.edge.id;
+    const isSelected = () => editor.graph.isEdgeSelected(id);
+    const points = createMemo(() => {
+      const { source, sourceHandle, target, targetHandle } = edgeProps.edge;
+      const from = getHandlePoint({ nodeId: source, type: "source", handleId: sourceHandle });
+      const to = getHandlePoint({ nodeId: target, type: "target", handleId: targetHandle });
+      return from && to ? { from, to } : undefined;
+    });
+    const select = () => editor.graph.select({ edges: [id] });
+
+    return (
+      <Show when={points()}>
+        {(current) => (
+          <>
+            <svg
+              class="pointer-events-none absolute left-0 top-0 size-px overflow-visible"
+              fill="none"
+            >
+              <g
+                data-edge-id={id}
+                role="button"
+                tabindex={0}
+                aria-label={`Connection from ${edgeProps.edge.source} to ${edgeProps.edge.target}`}
+                aria-pressed={isSelected()}
+                onClick={select}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") select();
+                }}
+                class="group pointer-events-auto cursor-pointer outline-none"
+              >
+                <path
+                  d={getEdgePath(current().from, current().to)}
+                  stroke="transparent"
+                  stroke-width="16"
+                  pointer-events="stroke"
+                />
+                <path
+                  d={getEdgePath(current().from, current().to)}
+                  stroke-width="2"
+                  stroke-dasharray={props.isEdgeActive?.(edgeProps.edge) ? "6 4" : undefined}
+                  class={cn(
+                    "pointer-events-none stroke-muted-foreground/50 transition-colors group-hover:stroke-primary group-focus-visible:stroke-primary",
+                    (isSelected() || props.isEdgeActive?.(edgeProps.edge)) && "stroke-primary"
+                  )}
+                >
+                  <Show when={props.isEdgeActive?.(edgeProps.edge)}>
+                    <animate
+                      attributeName="stroke-dashoffset"
+                      from="10"
+                      to="0"
+                      dur="0.5s"
+                      repeatCount="indefinite"
+                    />
+                  </Show>
+                </path>
+              </g>
+            </svg>
+            <Show when={isSelected()}>
+              <IconButton
+                label="Remove connection"
+                variant="outline"
+                size="sm"
+                class="pointer-events-auto absolute z-20 size-6 -translate-x-1/2 -translate-y-1/2 [&_svg]:size-3"
+                style={{
+                  left: `${(current().from.x + current().to.x) / 2}px`,
+                  top: `${(current().from.y + current().to.y) / 2}px`,
+                }}
+                onClick={() => editor.graph.removeEdges([id])}
+              >
+                <X />
+              </IconButton>
+            </Show>
+          </>
+        )}
+      </Show>
+    );
+  };
+
+  return (
+    <>
+      <For each={editor.graph.edges()}>{(edge) => <Edge edge={edge} />}</For>
+      <Show when={pendingPath()}>
+        {(path) => (
+          <svg
+            aria-hidden="true"
+            class="pointer-events-none absolute left-0 top-0 z-20 size-px overflow-visible"
+            fill="none"
+          >
+            <path d={path()} stroke-width="2" stroke-dasharray="6 4" class="stroke-primary" />
+          </svg>
+        )}
+      </Show>
+    </>
+  );
+};
+
+/* --- Overlays --- */
+
+interface ControlButtonProps {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  children: JSX.Element;
+}
+
+const ControlButton: Component<ControlButtonProps> = (props) => (
+  <Tooltip placement="top">
+    <TooltipTrigger
+      as={IconButton}
+      label={props.label}
+      variant="outline"
+      size="sm"
+      disabled={props.disabled}
+      onClick={() => props.onClick()}
+    >
+      {props.children}
+    </TooltipTrigger>
+    <TooltipContent>{props.label}</TooltipContent>
+  </Tooltip>
+);
+
+export interface NodeEditorControlsProps extends JSX.HTMLAttributes<HTMLDivElement> {
+  class?: string;
+}
+
+/** Zoom, fit, undo, and redo buttons. */
+export const NodeEditorControls: Component<NodeEditorControlsProps> = (props) => {
+  const [local, rest] = splitProps(props, ["class"]);
+  const editor = useNodeEditor();
+
+  return (
+    <div class={cn("absolute bottom-3 left-3 z-20 flex flex-wrap gap-2", local.class)} {...rest}>
+      <ButtonGroup aria-label="Zoom">
+        <ControlButton label="Zoom out" onClick={() => editor.panZoom.zoomOut()}>
+          <ZoomOut />
+        </ControlButton>
+        <ControlButton label="Zoom in" onClick={() => editor.panZoom.zoomIn()}>
+          <ZoomIn />
+        </ControlButton>
+        <ControlButton label="Fit view" onClick={editor.fitView}>
+          <Focus />
+        </ControlButton>
+      </ButtonGroup>
+      <ButtonGroup aria-label="History">
+        <ControlButton label="Undo" onClick={editor.graph.undo} disabled={!editor.graph.canUndo()}>
+          <Undo2 />
+        </ControlButton>
+        <ControlButton label="Redo" onClick={editor.graph.redo} disabled={!editor.graph.canRedo()}>
+          <Redo2 />
+        </ControlButton>
+      </ButtonGroup>
+    </div>
+  );
+};
+
+export interface NodeEditorMinimapProps extends JSX.HTMLAttributes<HTMLDivElement> {
+  class?: string;
+}
+
+/** Overview of the graph. Click or drag to move the view. */
+export const NodeEditorMinimap: Component<NodeEditorMinimapProps> = (props) => {
+  const [local, rest] = splitProps(props, ["class"]);
+  const editor = useNodeEditor();
+  let svgRef!: SVGSVGElement;
+
+  const view = createMemo<Bounds>(() => {
+    const scale = editor.panZoom.scale();
+    return {
+      x: -editor.panZoom.x() / scale,
+      y: -editor.panZoom.y() / scale,
+      width: editor.viewport.width() / scale,
+      height: editor.viewport.height() / scale,
+    };
+  });
+
+  const area = createMemo<Bounds>(() => {
+    const current = view();
+    const nodes = editor.nodeBounds() ?? current;
+    const x = Math.min(current.x, nodes.x);
+    const y = Math.min(current.y, nodes.y);
+    return {
+      x,
+      y,
+      width: Math.max(current.x + current.width, nodes.x + nodes.width) - x || 1,
+      height: Math.max(current.y + current.height, nodes.y + nodes.height) - y || 1,
+    };
+  });
+
+  const centerAt = (event: PointerEvent) => {
+    const matrix = svgRef.getScreenCTM();
+    if (!matrix) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    const scale = editor.panZoom.scale();
+    editor.panZoom.panTo(
+      editor.viewport.width() / 2 - point.x * scale,
+      editor.viewport.height() / 2 - point.y * scale
+    );
+  };
+
+  return (
+    <div
+      aria-hidden="true"
+      data-node-minimap=""
+      class={cn(
+        "absolute bottom-3 right-3 z-20 hidden h-24 w-36 touch-none overflow-hidden rounded-md border border-border bg-card/90 p-1 shadow-sm sm:block",
+        local.class
+      )}
+      {...rest}
+    >
+      <svg
+        ref={svgRef}
+        viewBox={`${area().x} ${area().y} ${area().width} ${area().height}`}
+        class="size-full cursor-pointer"
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          centerAt(event);
+        }}
+        onPointerMove={(event) => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) centerAt(event);
+        }}
+      >
+        <For each={editor.graph.nodes()}>
+          {(node) => (
+            <rect
+              x={node.position.x}
+              y={node.position.y}
+              width={(editor.geometry[node.id] ?? DEFAULT_NODE_SIZE).width}
+              height={(editor.geometry[node.id] ?? DEFAULT_NODE_SIZE).height}
+              rx="8"
+              class={editor.graph.isNodeSelected(node.id) ? "fill-primary" : "fill-muted-foreground/40"}
+            />
+          )}
+        </For>
+        <rect
+          x={view().x}
+          y={view().y}
+          width={view().width}
+          height={view().height}
+          vector-effect="non-scaling-stroke"
+          stroke-width="1.5"
+          class="fill-primary/5 stroke-primary"
+        />
+      </svg>
+    </div>
+  );
+};
+
+export interface NodeEditorAddMenuProps {
+  /** Button text. Defaults to "Add node". */
+  label?: string;
+  /** Called with the ID of the new node */
+  onAdd?: (id: string) => void;
+  class?: string;
+}
+
+/** Menu that places one of the editor's node templates in the center of the view. */
+export const NodeEditorAddMenu: Component<NodeEditorAddMenuProps> = (props) => {
+  const editor = useNodeEditor();
+
+  return (
+    <DropdownMenu placement="bottom-start">
+      <DropdownMenuTrigger
+        as={Button}
+        variant="outline"
+        size="sm"
+        class={cn("absolute left-3 top-3 z-20", props.class)}
+      >
+        <Plus />
+        {props.label ?? "Add node"}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent class="w-60">
+        <For each={editor.templates()}>
+          {(template) => (
+            <DropdownMenuItem
+              class="gap-3"
+              onSelect={() => {
+                const id = editor.addFromTemplate(template);
+                props.onAdd?.(id);
+              }}
+            >
+              <Show when={template.icon}>
+                <Dynamic component={template.icon} class="size-4 shrink-0 text-primary" />
+              </Show>
+              <span class="min-w-0">
+                <span class="block font-medium">{template.label}</span>
+                <Show when={template.description}>
+                  <span class="block truncate text-xs text-muted-foreground">
+                    {template.description}
+                  </span>
+                </Show>
+              </span>
+            </DropdownMenuItem>
+          )}
+        </For>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};

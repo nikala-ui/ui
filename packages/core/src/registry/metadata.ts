@@ -480,6 +480,25 @@ export const COMPONENT_METADATA: Record<string, ComponentMeta> = {
     dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
     registryDependencies: ["tabs", "button", "tooltip", "code-block", "create-clipboard"],
   },
+  "node-editor": {
+    title: "Node Editor",
+    description: "A pan and zoom canvas for building workflows with draggable nodes, connections, a minimap, and undo/redo.",
+    dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
+    registryDependencies: [
+      "button",
+      "button-group",
+      "command",
+      "context-menu",
+      "dropdown-menu",
+      "icon-button",
+      "popover",
+      "status",
+      "tooltip",
+      "create-node-graph",
+      "create-pan-zoom",
+      "create-resize-observer",
+    ],
+  },
   "table-of-contents": {
     title: "Table of Contents",
     description: "An accessible heading navigation tree with ScrollSpy tracking and smooth scrolling, composed of ScrollArea and List.",
@@ -709,6 +728,15 @@ export const HOOK_METADATA: Record<string, ComponentMeta> = {
       "tiptap-markdown",
     ],
   },
+  "create-pan-zoom": {
+    title: "createPanZoom",
+    description: "SolidJS reactive primitive for infinite canvas pan and zoom with trackpad gestures and spacebar navigation support.",
+  },
+  "create-node-graph": {
+    title: "createNodeGraph",
+    description: "SolidJS reactive primitive for node editor state: nodes, edges, selection, connection rules, undo/redo, and JSON serialization",
+    registryDependencies: ["create-undo-redo"],
+  },
 };
 
 /**
@@ -732,6 +760,12 @@ export const BLOCK_METADATA: Record<string, ComponentMeta> = {
     description: "A comprehensive sign-up card featuring social logins, live password strength meter with validation checklist, and terms agreement.",
     dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
     registryDependencies: ["card", "input", "label", "button", "checkbox", "progress", "badge", "separator", "form", "field", "form-message", "create-form"],
+  },
+  "workflow-01": {
+    title: "Workflow 01 — Node-Based Automation Builder",
+    description: "A workflow builder with a node canvas, settings panel, branching, and a simulated run.",
+    dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
+    registryDependencies: ["badge", "button", "empty", "field", "icon-button", "input", "node-editor", "create-clipboard", "create-node-graph"],
   },
   "otp-verification-01": {
     title: "OTP Verification 01 — Two-Factor Security Code",

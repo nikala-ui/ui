@@ -1,0 +1,212 @@
+import { test, expect, type Locator, type Page } from "@playwright/test";
+
+async function dragTo(page: Page, from: Locator, to: { x: number; y: number }) {
+  const box = (await from.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 8 });
+  await page.mouse.up();
+}
+
+const centerOf = async (locator: Locator) => {
+  const box = (await locator.boundingBox())!;
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+test.describe("6. Node Editor", () => {
+  let errors: string[];
+
+  test.beforeEach(async ({ page }) => {
+    errors = [];
+    page.on("pageerror", (error) => {
+      // The dev server's error overlay fails to load source-map-js on every page
+      if (!error.message.includes("source-map-js")) errors.push(error.message);
+    });
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto("/blocks/workflow-01");
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("[data-edge-id]")).toHaveCount(4);
+  });
+
+  test.afterEach(() => {
+    expect(errors).toEqual([]);
+  });
+
+  test("should move a node and undo the whole drag at once", async ({ page }) => {
+    const node = page.locator('[data-node-id="customer"]');
+    const before = await centerOf(node);
+    await dragTo(page, node, { x: before.x + 40, y: before.y + 90 });
+    const after = await centerOf(node);
+    expect(after.x - before.x).toBeCloseTo(40, 0);
+    expect(after.y - before.y).toBeCloseTo(90, 0);
+
+    await page.getByRole("button", { name: "Undo" }).click();
+    expect((await centerOf(node)).y).toBeCloseTo(before.y, 0);
+    await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
+  });
+
+  test("should connect nodes by dragging and remove the connection", async ({ page }) => {
+    const output = page.locator('[data-node-id="webhook"] [data-handle-type="source"]');
+    const input = page.locator('[data-node-id="confirm"] [data-handle-type="target"]');
+    await dragTo(page, output, await centerOf(input));
+    await expect(page.locator("[data-edge-id]")).toHaveCount(5);
+
+    await page.locator("[data-edge-id]").last().focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "Remove connection" }).click();
+    await expect(page.locator("[data-edge-id]")).toHaveCount(4);
+  });
+
+  test("should connect nodes with the keyboard", async ({ page }) => {
+    await page.locator('[data-node-id="webhook"] [data-handle-type="source"]').focus();
+    await page.keyboard.press("Enter");
+    await page.locator('[data-node-id="notify"] [data-handle-type="target"]').focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("[data-edge-id]")).toHaveCount(5);
+  });
+
+  test("should add, edit, and delete a node", async ({ page }) => {
+    await page.getByRole("button", { name: "Add node" }).click();
+    await page.getByRole("menuitem", { name: /Send Email/ }).click();
+    await expect(page.locator("[data-node-id]")).toHaveCount(6);
+
+    const name = page.getByLabel("Name", { exact: true });
+    await name.click();
+    await name.pressSequentially(" now");
+    await expect(name).toBeFocused();
+    await expect(page.locator("[data-node-id][data-selected]")).toContainText("Send Email now");
+
+    await page.locator("[data-node-id][data-selected]").focus();
+    await page.keyboard.press("Delete");
+    await expect(page.locator("[data-node-id]")).toHaveCount(5);
+    await expect(page.getByText("No node selected")).toBeVisible();
+  });
+
+  test("should move the selection with arrow keys", async ({ page }) => {
+    const node = page.locator('[data-node-id="notify"]');
+    const before = await centerOf(node);
+    await node.focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    expect((await centerOf(node)).y).toBeGreaterThan(before.y + 5);
+    await page.keyboard.press("Control+z");
+    await page.keyboard.press("Control+z");
+    expect((await centerOf(node)).y).toBeCloseTo(before.y, 0);
+  });
+
+  test("should pan without clearing the selection and clear it on click", async ({ page }) => {
+    const node = page.locator('[data-node-id="customer"]');
+    await node.click();
+    const canvas = (await page.getByRole("application").boundingBox())!;
+    const empty = { x: canvas.x + canvas.width / 2, y: canvas.y + canvas.height - 90 };
+    const before = await centerOf(node);
+
+    await page.mouse.move(empty.x, empty.y);
+    await page.mouse.down();
+    await page.mouse.move(empty.x + 60, empty.y - 30, { steps: 5 });
+    await page.mouse.up();
+    expect((await centerOf(node)).x - before.x).toBeCloseTo(60, 0);
+    await expect(node).toHaveAttribute("data-selected", "");
+
+    await page.mouse.click(empty.x, empty.y);
+    await expect(node).not.toHaveAttribute("data-selected");
+  });
+
+  test("should run the workflow along the matching branch", async ({ page }) => {
+    await page.getByRole("button", { name: "Run workflow" }).click();
+    await expect(page.locator('[data-node-id="webhook"]')).toContainText("Running");
+    await expect(page.locator('[data-node-id="notify"]')).toContainText("Succeeded", {
+      timeout: 10_000,
+    });
+    await expect(page.locator('[data-node-id="confirm"]')).not.toContainText("Succeeded");
+  });
+
+  test("should add a node where the canvas was right-clicked", async ({ page }) => {
+    const canvas = (await page.getByRole("application").boundingBox())!;
+    const point = { x: canvas.x + 200, y: canvas.y + canvas.height - 130 };
+    await page.mouse.click(point.x, point.y, { button: "right" });
+    await page.getByRole("menuitem", { name: "Add node" }).click();
+    await page.getByRole("menuitem", { name: "HTTP Request" }).click();
+    await expect(page.locator("[data-node-id]")).toHaveCount(6);
+
+    const added = page.locator("[data-node-id][data-selected]");
+    const box = (await added.boundingBox())!;
+    expect(Math.abs(box.x - point.x)).toBeLessThan(3);
+    expect(Math.abs(box.y - point.y)).toBeLessThan(3);
+
+    // The right click must not leave the canvas attached to the pointer
+    await page.mouse.move(point.x + 150, point.y - 150, { steps: 4 });
+    expect((await added.boundingBox())!.x).toBeCloseTo(box.x, 0);
+  });
+
+  test("should duplicate and delete nodes from the context menu", async ({ page }) => {
+    const nodes = page.locator("[data-node-id]");
+    await page.locator('[data-node-id="customer"]').click({ button: "right" });
+    await page.getByRole("menuitem", { name: /Duplicate/ }).click();
+    await expect(nodes).toHaveCount(6);
+
+    await page.locator('[data-node-id="customer"]').click({ button: "right", position: { x: 10, y: 10 } });
+    await page.getByRole("menuitem", { name: /Delete/ }).click();
+    await expect(nodes).toHaveCount(5);
+    await expect(page.locator('[data-node-id="customer"]')).toHaveCount(0);
+
+    await expect(page.getByRole("application")).toBeFocused();
+    await page.keyboard.press("Control+z");
+    await expect(nodes).toHaveCount(6);
+  });
+
+  test("should remove a connection from the context menu", async ({ page }) => {
+    const from = await centerOf(page.locator('[data-node-id="webhook"] [data-handle-type="source"]'));
+    const to = await centerOf(page.locator('[data-node-id="customer"] [data-handle-type="target"]'));
+    await page.mouse.click((from.x + to.x) / 2, (from.y + to.y) / 2, { button: "right" });
+    await page.getByRole("menuitem", { name: /Remove connection/ }).click();
+    await expect(page.locator("[data-edge-id]")).toHaveCount(3);
+  });
+
+  test("should search for a node after dropping a connection on the canvas", async ({ page }) => {
+    const output = page.locator('[data-node-id="customer"] [data-handle-type="source"]');
+    const canvas = (await page.getByRole("application").boundingBox())!;
+    const drop = { x: canvas.x + canvas.width / 2, y: canvas.y + canvas.height - 130 };
+    await dragTo(page, output, drop);
+
+    const search = page.getByRole("textbox", { name: "Search nodes" });
+    await expect(search).toBeFocused();
+    const picker = page.getByRole("dialog", { name: "Add a connected node" });
+    await expect(picker.getByText("Send Email")).toBeVisible();
+    // Triggers have no input to connect to
+    await expect(picker.getByText("Webhook")).toHaveCount(0);
+
+    await search.fill("nothing like this");
+    await expect(picker.getByText(/No results/)).toBeVisible();
+    await search.fill("http");
+    await expect(picker.getByText(/No results/)).toHaveCount(0);
+    await page.keyboard.press("Enter");
+
+    await expect(picker).toHaveCount(0);
+    await expect(page.locator("[data-node-id]")).toHaveCount(6);
+    await expect(page.locator("[data-edge-id]")).toHaveCount(5);
+    await expect(page.locator("[data-node-id][data-selected]")).toContainText("HTTP Request");
+
+    await page.keyboard.press("Control+z");
+    await expect(page.locator("[data-node-id]")).toHaveCount(5);
+    await expect(page.locator("[data-edge-id]")).toHaveCount(4);
+  });
+
+  test("should cancel the node search with Escape", async ({ page }) => {
+    const output = page.locator('[data-node-id="customer"] [data-handle-type="source"]');
+    const canvas = (await page.getByRole("application").boundingBox())!;
+    await dragTo(page, output, { x: canvas.x + 300, y: canvas.y + canvas.height - 130 });
+    await expect(page.getByRole("textbox", { name: "Search nodes" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.locator("[data-node-id]")).toHaveCount(5);
+    await expect(page.getByRole("application")).toBeFocused();
+  });
+
+  test("should connect when a line is dropped on the body of a node", async ({ page }) => {
+    const output = page.locator('[data-node-id="webhook"] [data-handle-type="source"]');
+    await dragTo(page, output, await centerOf(page.locator('[data-node-id="confirm"]')));
+    await expect(page.locator("[data-edge-id]")).toHaveCount(5);
+  });
+});

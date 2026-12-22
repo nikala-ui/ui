@@ -548,6 +548,31 @@
     ]
   },
   {
+    "name": "node-editor",
+    "title": "Node Editor",
+    "description": "A pan and zoom canvas for building workflows with draggable nodes, connections, a minimap, and undo/redo.",
+    "type": "registry:ui",
+    "dependencies": [
+      "clsx",
+      "tailwind-merge",
+      "lucide-solid"
+    ],
+    "registryDependencies": [
+      "button",
+      "button-group",
+      "command",
+      "context-menu",
+      "dropdown-menu",
+      "icon-button",
+      "popover",
+      "status",
+      "tooltip",
+      "create-node-graph",
+      "create-pan-zoom",
+      "create-resize-observer"
+    ]
+  },
+  {
     "name": "number-input",
     "title": "Number Input",
     "description": "A numeric stepper input component supporting min, max, step, negative values, and long-press auto-repeat, built on Kobalte primitives.",
@@ -1183,6 +1208,28 @@
     ]
   },
   {
+    "name": "workflow-01",
+    "title": "Workflow 01 — Node-Based Automation Builder",
+    "description": "A workflow builder with a node canvas, settings panel, branching, and a simulated run.",
+    "type": "registry:block",
+    "dependencies": [
+      "clsx",
+      "tailwind-merge",
+      "lucide-solid"
+    ],
+    "registryDependencies": [
+      "badge",
+      "button",
+      "empty",
+      "field",
+      "icon-button",
+      "input",
+      "node-editor",
+      "create-clipboard",
+      "create-node-graph"
+    ]
+  },
+  {
     "name": "create-controllable-signal",
     "title": "createControllableSignal",
     "description": "SolidJS reactive primitive supporting both controlled and uncontrolled state management",
@@ -1498,6 +1545,21 @@
       "@tiptap/extension-superscript",
       "@tiptap/extension-typography",
       "tiptap-markdown"
+    ]
+  },
+  {
+    "name": "create-pan-zoom",
+    "title": "createPanZoom",
+    "description": "SolidJS reactive primitive for infinite canvas pan and zoom with trackpad gestures and spacebar navigation support.",
+    "type": "registry:hook"
+  },
+  {
+    "name": "create-node-graph",
+    "title": "createNodeGraph",
+    "description": "SolidJS reactive primitive for node editor state: nodes, edges, selection, connection rules, undo/redo, and JSON serialization",
+    "type": "registry:hook",
+    "registryDependencies": [
+      "create-undo-redo"
     ]
   }
 ]

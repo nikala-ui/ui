@@ -12,6 +12,7 @@ export const BLOCKS_CATEGORIES = [
   { id: "all", label: "All Blocks" },
   { id: "authentication", label: "Authentication" },
   { id: "hero", label: "Hero" },
+  { id: "application", label: "Application" },
   { id: "marketing", label: "Marketing (Coming Soon)", disabled: true },
 ] as const;
 
@@ -60,5 +61,14 @@ export const BLOCKS_LIST: BlockItem[] = [
     category: "hero",
     dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
     registryDependencies: ["button", "badge"],
+  },
+  {
+    id: "workflow-01",
+    name: "workflow-01",
+    title: "Workflow 01 — Node-Based Automation Builder",
+    description: "A workflow builder with a node canvas, settings panel, branching, and a simulated run.",
+    category: "application",
+    dependencies: ["clsx", "tailwind-merge", "lucide-solid"],
+    registryDependencies: ["badge", "button", "empty", "field", "icon-button", "input", "node-editor"],
   },
 ];
