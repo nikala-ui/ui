@@ -38,7 +38,8 @@
     "directory": "packages/core"
   },
   "scripts": {
-    "build:registry": "bun scripts/build-registry.ts"
+    "build:registry": "bun scripts/build-registry.ts",
+    "generate:docs": "bun scripts/build-registry.ts --docs"
   },
   "devDependencies": {
     "@kobalte/core": "^0.13.12",

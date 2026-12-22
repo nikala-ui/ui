@@ -1,0 +1,277 @@
+---
+title: Empty
+description: A compound empty-state layout for collections, search results, and initial application states.
+addedAt: 2026-09-12
+---
+
+import {
+  Empty,
+  EmptyAction,
+  EmptyDescription,
+  EmptyIcon,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Button } from "@/components/ui/button";
+import { FolderOpen, Plus, SearchX, Inbox, RefreshCw, UploadCloud, FileCode2 } from "lucide-solid";
+
+<ComponentViewer
+  name="empty"
+  title="Empty"
+  command="bunx @nikala-ui/cli add empty"
+  lang="tsx"
+  code={`import {
+  Empty,
+  EmptyAction,
+  EmptyDescription,
+  EmptyIcon,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Button } from "@/components/ui/button";
+import { FolderOpen, Plus } from "lucide-solid";
+
+export default function EmptyDemo() {
+  return (
+    <Empty>
+      <EmptyIcon>
+        <FolderOpen />
+      </EmptyIcon>
+      <EmptyTitle>No projects yet</EmptyTitle>
+      <EmptyDescription>Create your first project to get started.</EmptyDescription>
+      <EmptyAction>
+        <Button><Plus class="mr-2 size-4" />Create project</Button>
+      </EmptyAction>
+    </Empty>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <Empty>
+      <EmptyIcon>
+        <FolderOpen />
+      </EmptyIcon>
+      <EmptyTitle>No projects yet</EmptyTitle>
+      <EmptyDescription>Create your first project to get started.</EmptyDescription>
+      <EmptyAction>
+        <Button><Plus class="mr-2 size-4" />Create project</Button>
+      </EmptyAction>
+    </Empty>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component and subcomponents into your SolidJS application:
+
+```tsx
+import {
+  Empty,
+  EmptyAction,
+  EmptyDescription,
+  EmptyIcon,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Button } from "@/components/ui/button";
+```
+
+## Examples
+
+### No Search Results
+
+Customize the container height or omit the action area for compact empty states when queries return no matches.
+
+<ComponentViewer
+  name="empty-search"
+  title="No search results"
+  lang="tsx"
+  code={`<Empty class="min-h-52">
+  <EmptyIcon>
+    <SearchX />
+  </EmptyIcon>
+  <EmptyTitle>No results found</EmptyTitle>
+  <EmptyDescription>Try adjusting your search or filter criteria to find what you're looking for.</EmptyDescription>
+  <EmptyAction>
+    <Button variant="outline" size="sm">Clear filters</Button>
+  </EmptyAction>
+</Empty>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <Empty class="min-h-52">
+      <EmptyIcon>
+        <SearchX />
+      </EmptyIcon>
+      <EmptyTitle>No results found</EmptyTitle>
+      <EmptyDescription>Try adjusting your search or filter criteria to find what you're looking for.</EmptyDescription>
+      <EmptyAction>
+        <Button variant="outline" size="sm">Clear filters</Button>
+      </EmptyAction>
+    </Empty>
+  </div>
+</ComponentViewer>
+
+### Inbox Zero
+
+Clean notifications or inbox state communicating that all pending messages or tasks have been cleared.
+
+<ComponentViewer
+  name="empty-inbox"
+  title="Inbox zero"
+  lang="tsx"
+  code={`<Empty class="min-h-56">
+  <EmptyIcon class="bg-primary/10 text-primary">
+    <Inbox />
+  </EmptyIcon>
+  <EmptyTitle>All caught up!</EmptyTitle>
+  <EmptyDescription>You have read all notifications and incoming messages in your inbox.</EmptyDescription>
+  <EmptyAction>
+    <Button variant="outline" size="sm"><RefreshCw class="mr-2 size-3.5" />Refresh feed</Button>
+  </EmptyAction>
+</Empty>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <Empty class="min-h-56">
+      <EmptyIcon class="bg-primary/10 text-primary">
+        <Inbox />
+      </EmptyIcon>
+      <EmptyTitle>All caught up!</EmptyTitle>
+      <EmptyDescription>You have read all notifications and incoming messages in your inbox.</EmptyDescription>
+      <EmptyAction>
+        <Button variant="outline" size="sm"><RefreshCw class="mr-2 size-3.5" />Refresh feed</Button>
+      </EmptyAction>
+    </Empty>
+  </div>
+</ComponentViewer>
+
+### Multiple Actions
+
+Provide primary and secondary choices for initial empty states in workspace repositories or asset libraries.
+
+<ComponentViewer
+  name="empty-actions"
+  title="Multiple actions"
+  lang="tsx"
+  code={`<Empty>
+  <EmptyIcon>
+    <UploadCloud />
+  </EmptyIcon>
+  <EmptyTitle>No files uploaded</EmptyTitle>
+  <EmptyDescription>Upload your documents or import an existing repository to start collaborating.</EmptyDescription>
+  <EmptyAction>
+    <Button><UploadCloud class="mr-2 size-4" />Upload file</Button>
+    <Button variant="outline"><FileCode2 class="mr-2 size-4" />Import repository</Button>
+  </EmptyAction>
+</Empty>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <Empty>
+      <EmptyIcon>
+        <UploadCloud />
+      </EmptyIcon>
+      <EmptyTitle>No files uploaded</EmptyTitle>
+      <EmptyDescription>Upload your documents or import an existing repository to start collaborating.</EmptyDescription>
+      <EmptyAction>
+        <Button><UploadCloud class="mr-2 size-4" />Upload file</Button>
+        <Button variant="outline"><FileCode2 class="mr-2 size-4" />Import repository</Button>
+      </EmptyAction>
+    </Empty>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Empty"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional classes for sizing, spacing, borders, and layout customization.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Compound empty-state subcomponents or custom elements.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="EmptyIcon"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional classes for the icon container (background, text color, size).",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Icon element or SVG rendered inside the rounded container.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="EmptyTitle"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional classes for typography and styling of the heading element.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Empty state title text.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="EmptyDescription"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional classes for description styling, color, and max width.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Explanatory secondary text describing the empty state.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="EmptyAction"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional classes for the action container layout and flex gap.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Interactive elements such as primary and secondary buttons.",
+    },
+  ]}
+/>

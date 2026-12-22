@@ -1,0 +1,471 @@
+---
+title: Titlebar
+description: A native-feeling custom titlebar for frameless desktop windows supporting macOS Traffic Lights and Windows 11 controls.
+addedAt: 2026-09-12
+---
+
+import { createSignal, Show } from "solid-js";
+import {
+  Titlebar,
+  TitlebarControls,
+  TitlebarTitle,
+  TitlebarIcon,
+  TitlebarActions,
+} from "@/components/ui/titlebar";
+import { Logo } from "@/components/ui/logo";
+import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import { Settings, Search, Sparkles, Apple, Monitor } from "lucide-solid";
+
+A native-feeling custom titlebar for frameless desktop windows. Supports macOS Traffic Lights, Windows 11 Fluent controls, OS window-dragging regions, and customizable action slots.
+
+<Callout variant="warning" title="Desktop / Tauri Component Only">
+  This component is designed exclusively for **Tauri v2 and frameless desktop applications**. It is **not intended for standard web websites**, as it relies on OS window-dragging regions (<code>[app-region: drag]</code>), native minimize/maximize/close window controls, and OS-level window management.
+</Callout>
+
+export function TitlebarHeroDemo() {
+  const [platform, setPlatform] = createSignal("macos");
+  const [isSimulatedMax, setIsSimulatedMax] = createSignal(false);
+
+  return (
+    <div class="w-full space-y-4">
+      {/* Platform Switcher Controls */}
+      <div class="flex items-center justify-between gap-3 p-3 rounded-lg bg-card border border-border/70 text-xs">
+        <span class="text-muted-foreground font-medium">Window Frame Platform:</span>
+        <div class="inline-flex rounded-md border border-border/50 bg-muted/40 p-0.5 font-mono">
+          <Button
+            variant={platform() === "macos" ? "default" : "ghost"}
+            size="sm"
+            onClick={() => setPlatform("macos")}
+            class="h-6.5 px-2.5 text-xs gap-1.5 cursor-pointer"
+          >
+            <Apple class="size-3" />
+            <span>macOS</span>
+          </Button>
+          <Button
+            variant={platform() === "windows" ? "default" : "ghost"}
+            size="sm"
+            onClick={() => setPlatform("windows")}
+            class="h-6.5 px-2.5 text-xs gap-1.5 cursor-pointer"
+          >
+            <Monitor class="size-3" />
+            <span>Windows 11</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* Simulated OS Window Container */}
+      <div class="relative w-full rounded-lg border border-border/80 bg-card shadow-lg overflow-hidden transition-all">
+        {/* Titlebar Component */}
+        <Titlebar
+          platform={platform()}
+          isMaximized={isSimulatedMax()}
+          onToggleMaximize={() => setIsSimulatedMax(!isSimulatedMax())}
+          class="border-b border-border/60"
+        >
+          <Show
+            when={platform() === "macos"}
+            fallback={
+              /* Windows 11 Layout: Logo + Title left, Controls right */
+              <>
+                <div class="flex items-center gap-2 flex-1 pl-2">
+                  <TitlebarIcon>
+                    <Logo class="size-3.5 rounded-xs" />
+                  </TitlebarIcon>
+                  <TitlebarTitle class="text-xs text-muted-foreground">
+                    Nikala Studio — Windows 11 Fluent
+                  </TitlebarTitle>
+                </div>
+                <TitlebarActions class="pr-2">
+                  <Button variant="ghost" size="icon" class="h-6 w-6 cursor-pointer">
+                    <Sparkles class="size-3 text-primary" />
+                  </Button>
+                </TitlebarActions>
+                <TitlebarControls platform="windows" />
+              </>
+            }
+          >
+            {/* macOS Layout: Controls left, Title center, Actions right */}
+            <TitlebarControls platform="macos" class="mr-2" />
+            <TitlebarTitle align="center" class="text-xs text-muted-foreground">
+              Nikala Studio — SolidJS Desktop Window
+            </TitlebarTitle>
+            <TitlebarActions class="pr-2">
+              <Button variant="ghost" size="icon" class="h-6 w-6 cursor-pointer">
+                <Search class="size-3" />
+              </Button>
+              <Button variant="ghost" size="icon" class="h-6 w-6 cursor-pointer">
+                <Settings class="size-3" />
+              </Button>
+            </TitlebarActions>
+          </Show>
+        </Titlebar>
+
+        {/* Window Content Body */}
+        <div class="p-8 text-center space-y-3 min-h-48 flex flex-col items-center justify-center bg-background/50">
+          <div class="size-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+            <Logo class="size-6" />
+          </div>
+          <div class="space-y-1">
+            <h4 class="text-sm font-semibold text-foreground">Window Content Stage</h4>
+            <p class="text-xs text-muted-foreground max-w-sm">
+              Drag the titlebar above to move the window, or double-click to simulate window maximization ({isSimulatedMax() ? "Maximized" : "Normal"}).
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="titlebar"
+  title="Titlebar (Interactive Window Simulator)"
+  command="bunx @nikala-ui/cli add titlebar"
+  lang="tsx"
+  code={`import {
+  Titlebar,
+  TitlebarControls,
+  TitlebarTitle,
+  TitlebarIcon,
+  TitlebarActions,
+} from "@/components/ui/titlebar";
+import { Logo } from "@/components/ui/logo";
+import { Button } from "@/components/ui/button";
+import { Settings, Search } from "lucide-solid";
+
+export default function TitlebarDemo() {
+  return (
+    <Titlebar platform="macos" class="border-b">
+      <TitlebarControls platform="macos" class="mr-2" />
+      <TitlebarTitle align="center" class="text-xs text-muted-foreground">
+        Nikala Studio
+      </TitlebarTitle>
+      <TitlebarActions>
+        <Button variant="ghost" size="icon" class="size-6">
+          <Search class="size-3" />
+        </Button>
+        <Button variant="ghost" size="icon" class="size-6">
+          <Settings class="size-3" />
+        </Button>
+      </TitlebarActions>
+    </Titlebar>
+  );
+}`}
+>
+  <TitlebarHeroDemo />
+</ComponentViewer>
+
+## Usage
+
+Import the titlebar components into your SolidJS application:
+
+```tsx
+import {
+  Titlebar,
+  TitlebarControls,
+  TitlebarTitle,
+  TitlebarIcon,
+  TitlebarActions,
+  useTitlebar,
+} from "@/components/ui/titlebar";
+```
+
+## Examples
+
+### macOS Style
+
+On macOS, titlebar controls (traffic lights: close, minimize, maximize) appear on the left side, while the document title is centered.
+
+export function MacOSStyleDemo() {
+  return (
+    <div class="w-full max-w-xl rounded-lg border border-border bg-card shadow-sm overflow-hidden">
+      <Titlebar platform="macos" class="border-b h-9">
+        <TitlebarControls platform="macos" class="mr-2" />
+        <TitlebarTitle align="center" class="text-xs text-muted-foreground">
+          My App — Untitled Document
+        </TitlebarTitle>
+        <TitlebarActions>
+          <Button variant="ghost" size="icon" class="size-6 cursor-pointer">
+            <Settings class="size-3" />
+          </Button>
+        </TitlebarActions>
+      </Titlebar>
+      <div class="p-6 text-center text-xs text-muted-foreground">
+        macOS traffic lights layout with centered title
+      </div>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="titlebar-macos"
+  title="macOS Style"
+  command="bunx @nikala-ui/cli add titlebar"
+  lang="tsx"
+  code={`import {
+  Titlebar,
+  TitlebarControls,
+  TitlebarTitle,
+  TitlebarActions,
+} from "@/components/ui/titlebar";
+import { Button } from "@/components/ui/button";
+import { Settings } from "lucide-solid";
+
+export default function MacOSDemo() {
+  return (
+    <Titlebar platform="macos" class="border-b h-9">
+      <TitlebarControls platform="macos" class="mr-2" />
+      <TitlebarTitle align="center" class="text-xs text-muted-foreground">
+        My App — Untitled Document
+      </TitlebarTitle>
+      <TitlebarActions>
+        <Button variant="ghost" size="icon" class="size-6">
+          <Settings class="size-3" />
+        </Button>
+      </TitlebarActions>
+    </Titlebar>
+  );
+}`}
+>
+  <MacOSStyleDemo />
+</ComponentViewer>
+
+### Windows 11 Fluent Style
+
+On Windows 11, the application icon and title are aligned to the left, while Fluent minimize, maximize/restore, and close buttons anchor to the top-right corner.
+
+export function WindowsStyleDemo() {
+  return (
+    <div class="w-full max-w-xl rounded-lg border border-border bg-card shadow-sm overflow-hidden">
+      <Titlebar platform="windows" class="border-b h-9">
+        <div class="flex items-center gap-2 pl-2">
+          <TitlebarIcon>
+            <Logo class="size-3.5 rounded-xs" />
+          </TitlebarIcon>
+          <TitlebarTitle class="text-xs text-muted-foreground">
+            Nikala Desktop — Windows 11
+          </TitlebarTitle>
+        </div>
+        <TitlebarControls platform="windows" />
+      </Titlebar>
+      <div class="p-6 text-center text-xs text-muted-foreground">
+        Windows 11 Fluent window controls layout
+      </div>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="titlebar-windows"
+  title="Windows 11 Style"
+  command="bunx @nikala-ui/cli add titlebar"
+  lang="tsx"
+  code={`import {
+  Titlebar,
+  TitlebarControls,
+  TitlebarTitle,
+  TitlebarIcon,
+  TitlebarActions,
+} from "@/components/ui/titlebar";
+import { Logo } from "@/components/ui/logo";
+import { Button } from "@/components/ui/button";
+import { Sparkles } from "lucide-solid";
+
+export default function WindowsDemo() {
+  return (
+    <Titlebar platform="windows" class="border-b h-9">
+      <div class="flex items-center gap-2 pl-2">
+        <TitlebarIcon>
+          <Logo class="size-3.5 rounded-xs" />
+        </TitlebarIcon>
+        <TitlebarTitle class="text-xs text-muted-foreground">
+          Nikala Desktop — Windows 11
+        </TitlebarTitle>
+      </div>
+      <TitlebarActions class="pr-2">
+        <Button variant="ghost" size="icon" class="size-6">
+          <Sparkles class="size-3 text-primary" />
+        </Button>
+      </TitlebarActions>
+      <TitlebarControls platform="windows" />
+    </Titlebar>
+  );
+}`}
+>
+  <WindowsStyleDemo />
+</ComponentViewer>
+
+## Tauri v2 Configuration
+
+To use custom frameless titlebars in Tauri v2, disable default operating system window decorations in `src-tauri/tauri.conf.json`:
+
+```json
+{
+  "app": {
+    "windows": [
+      {
+        "title": "My App",
+        "width": 1000,
+        "height": 700,
+        "decorations": false,
+        "transparent": true
+      }
+    ]
+  }
+}
+```
+
+## API Reference
+
+### Titlebar
+
+<ApiTable
+  title="Titlebar"
+  items={[
+    {
+      prop: "platform",
+      type: '"macos" | "windows" | "auto"',
+      default: '"auto"',
+      description: "Target window control style. 'auto' automatically detects client operating system.",
+    },
+    {
+      prop: "variant",
+      type: '"default" | "translucent" | "floating" | "transparent"',
+      default: '"default"',
+      description: "Visual appearance style of the titlebar header.",
+    },
+    {
+      prop: "size",
+      type: '"sm" | "default" | "lg"',
+      default: '"default"',
+      description: "Height scale of the titlebar header.",
+    },
+    {
+      prop: "isMaximized",
+      type: "boolean",
+      description: "Controlled maximized window state override.",
+    },
+    {
+      prop: "onMinimize",
+      type: "() => void",
+      description: "Callback invoked when the minimize button is clicked.",
+    },
+    {
+      prop: "onToggleMaximize",
+      type: "() => void",
+      description: "Callback invoked when the maximize/restore button is clicked, or upon titlebar double-click.",
+    },
+    {
+      prop: "onClose",
+      type: "() => void",
+      description: "Callback invoked when the window close button is clicked.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the header element.",
+    },
+  ]}
+/>
+
+### TitlebarControls
+
+<ApiTable
+  title="TitlebarControls"
+  items={[
+    {
+      prop: "platform",
+      type: '"macos" | "windows"',
+      default: "inherited",
+      description: "Explicitly overrides the host platform window control button style (Traffic Lights vs Fluent buttons).",
+    },
+    {
+      prop: "isMaximized",
+      type: "boolean",
+      description: "Controlled maximized state indicator for the maximize/restore button.",
+    },
+    {
+      prop: "onMinimize",
+      type: "() => void",
+      description: "Custom minimize button click handler.",
+    },
+    {
+      prop: "onToggleMaximize",
+      type: "() => void",
+      description: "Custom maximize/restore button click handler.",
+    },
+    {
+      prop: "onClose",
+      type: "() => void",
+      description: "Custom close button click handler.",
+    },
+  ]}
+/>
+
+### TitlebarTitle
+
+<ApiTable
+  title="TitlebarTitle"
+  items={[
+    {
+      prop: "align",
+      type: '"start" | "center"',
+      default: '"start"',
+      description: "Alignment mode: 'start' flows naturally in JSX order; 'center' absolutely centers the title in the titlebar.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the title text.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Title text or custom title layout.",
+    },
+  ]}
+/>
+
+### TitlebarIcon
+
+<ApiTable
+  title="TitlebarIcon"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the icon container.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Application icon element.",
+    },
+  ]}
+/>
+
+### TitlebarActions
+
+<ApiTable
+  title="TitlebarActions"
+  items={[
+    {
+      prop: "align",
+      type: '"start" | "end" | "center" | "none"',
+      default: '"end"',
+      description: "Alignment of the actions slot container: 'start' (mr-auto), 'end' (ml-auto), 'center' (mx-auto), or 'none' (natural flow).",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the actions flex wrapper.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Action buttons, search triggers, or settings buttons.",
+    },
+  ]}
+/>
+

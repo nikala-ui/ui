@@ -1,0 +1,327 @@
+---
+title: Skeleton
+description: An animated pulse loading placeholder for content, cards, and data views during async fetching states.
+addedAt: 2026-09-12
+---
+
+import { createSignal, Show } from "solid-js";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+
+export const InteractiveSkeletonPreview = () => {
+  const [loading, setLoading] = createSignal(true);
+
+  return (
+    <div class="flex flex-col items-center gap-4 w-full max-w-sm">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setLoading(!loading())}
+      >
+        {loading() ? "Show Loaded State" : "Simulate Loading"}
+      </Button>
+
+      <div class="w-full rounded-lg border border-border bg-card p-5 shadow-sm min-h-[160px] flex flex-col justify-between">
+        <Show
+          when={!loading()}
+          fallback={
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <Skeleton class="size-10 rounded-full" />
+                <div class="space-y-2 flex-1">
+                  <Skeleton class="h-4 w-28 rounded" />
+                  <Skeleton class="h-3 w-40 rounded" />
+                </div>
+              </div>
+              <div class="space-y-2">
+                <Skeleton class="h-3.5 w-full rounded" />
+                <Skeleton class="h-3.5 w-4/5 rounded" />
+              </div>
+            </div>
+          }
+        >
+          <div class="space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-sm shadow-2xs">
+                NP
+              </div>
+              <div>
+                <h4 class="text-sm font-semibold leading-tight">Niko Pirosmani</h4>
+                <p class="text-xs text-muted-foreground">niko@pirosmani.ge</p>
+              </div>
+              <Badge variant="secondary" class="ml-auto text-[10px]">Artist</Badge>
+            </div>
+            <p class="text-xs text-muted-foreground leading-relaxed">
+              Renowned Georgian primitivist painter who immortalized the daily life, feasts, and folklore of Georgia.
+            </p>
+          </div>
+        </Show>
+      </div>
+    </div>
+  );
+};
+
+<ComponentViewer
+  name="skeleton"
+  title="Skeleton"
+  command="bunx @nikala-ui/cli add skeleton"
+  lang="tsx"
+  code={`import { Skeleton } from "@/components/ui/skeleton";
+
+export default function SkeletonDemo() {
+  return (
+    <div class="flex items-center gap-4 p-4 rounded-lg border border-border bg-card shadow-sm w-full max-w-sm">
+      <Skeleton class="size-12 rounded-full shrink-0" />
+      <div class="space-y-2 flex-1">
+        <Skeleton class="h-4 w-3/4 rounded" />
+        <Skeleton class="h-3.5 w-1/2 rounded" />
+      </div>
+    </div>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="flex items-center gap-4 p-4 rounded-lg border border-border bg-card shadow-sm w-full max-w-sm">
+      <Skeleton class="size-12 rounded-full shrink-0" />
+      <div class="space-y-2 flex-1">
+        <Skeleton class="h-4 w-3/4 rounded" />
+        <Skeleton class="h-3.5 w-1/2 rounded" />
+      </div>
+    </div>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Skeleton } from "@/components/ui/skeleton";
+```
+
+## Examples
+
+### Card Placeholder
+
+Combine multiple `Skeleton` elements to build realistic article or product card layouts.
+
+<ComponentViewer
+  name="skeleton-card"
+  title="Card Placeholder"
+  lang="tsx"
+  code={`import { Skeleton } from "@/components/ui/skeleton";
+
+export default function CardSkeleton() {
+  return (
+    <div class="w-full max-w-sm rounded-lg border border-border bg-card p-4 space-y-3 shadow-sm">
+      <Skeleton class="h-40 w-full rounded-lg" />
+      <div class="space-y-2 pt-1">
+        <Skeleton class="h-4 w-3/4 rounded" />
+        <Skeleton class="h-3.5 w-full rounded" />
+        <Skeleton class="h-3.5 w-4/5 rounded" />
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-border/50">
+        <div class="flex items-center gap-2">
+          <Skeleton class="size-6 rounded-full" />
+          <Skeleton class="h-3 w-16 rounded" />
+        </div>
+        <Skeleton class="h-8 w-20 rounded-md" />
+      </div>
+    </div>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="w-full max-w-sm rounded-lg border border-border bg-card p-4 space-y-3 shadow-sm">
+      <Skeleton class="h-40 w-full rounded-lg" />
+      <div class="space-y-2 pt-1">
+        <Skeleton class="h-4 w-3/4 rounded" />
+        <Skeleton class="h-3.5 w-full rounded" />
+        <Skeleton class="h-3.5 w-4/5 rounded" />
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-border/50">
+        <div class="flex items-center gap-2">
+          <Skeleton class="size-6 rounded-full" />
+          <Skeleton class="h-3 w-16 rounded" />
+        </div>
+        <Skeleton class="h-8 w-20 rounded-md" />
+      </div>
+    </div>
+  </div>
+</ComponentViewer>
+
+### List & Activity Feed
+
+Compose leading avatars, text blocks, and status tags for data table or feed views.
+
+<ComponentViewer
+  name="skeleton-list"
+  title="List & Activity Feed"
+  lang="tsx"
+  code={`import { Skeleton } from "@/components/ui/skeleton";
+
+export default function ListSkeleton() {
+  return (
+    <div class="w-full max-w-md rounded-lg border border-border bg-card p-4 space-y-3 shadow-sm">
+      <div class="flex items-center justify-between pb-2 border-b border-border/50">
+        <Skeleton class="h-4 w-24 rounded" />
+        <Skeleton class="h-3 w-12 rounded" />
+      </div>
+      <div class="space-y-3 pt-1">
+        <div class="flex items-center gap-3">
+          <Skeleton class="size-8 rounded-md shrink-0" />
+          <div class="space-y-1.5 flex-1">
+            <Skeleton class="h-3.5 w-32 rounded" />
+            <Skeleton class="h-2.5 w-20 rounded" />
+          </div>
+          <Skeleton class="h-5 w-14 rounded-full ml-auto" />
+        </div>
+        <div class="flex items-center gap-3">
+          <Skeleton class="size-8 rounded-md shrink-0" />
+          <div class="space-y-1.5 flex-1">
+            <Skeleton class="h-3.5 w-28 rounded" />
+            <Skeleton class="h-2.5 w-24 rounded" />
+          </div>
+          <Skeleton class="h-5 w-14 rounded-full ml-auto" />
+        </div>
+        <div class="flex items-center gap-3">
+          <Skeleton class="size-8 rounded-md shrink-0" />
+          <div class="space-y-1.5 flex-1">
+            <Skeleton class="h-3.5 w-36 rounded" />
+            <Skeleton class="h-2.5 w-16 rounded" />
+          </div>
+          <Skeleton class="h-5 w-14 rounded-full ml-auto" />
+        </div>
+      </div>
+    </div>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <div class="w-full max-w-md rounded-lg border border-border bg-card p-4 space-y-3 shadow-sm">
+      <div class="flex items-center justify-between pb-2 border-b border-border/50">
+        <Skeleton class="h-4 w-24 rounded" />
+        <Skeleton class="h-3 w-12 rounded" />
+      </div>
+      <div class="space-y-3 pt-1">
+        <div class="flex items-center gap-3">
+          <Skeleton class="size-8 rounded-md shrink-0" />
+          <div class="space-y-1.5 flex-1">
+            <Skeleton class="h-3.5 w-32 rounded" />
+            <Skeleton class="h-2.5 w-20 rounded" />
+          </div>
+          <Skeleton class="h-5 w-14 rounded-full ml-auto" />
+        </div>
+        <div class="flex items-center gap-3">
+          <Skeleton class="size-8 rounded-md shrink-0" />
+          <div class="space-y-1.5 flex-1">
+            <Skeleton class="h-3.5 w-28 rounded" />
+            <Skeleton class="h-2.5 w-24 rounded" />
+          </div>
+          <Skeleton class="h-5 w-14 rounded-full ml-auto" />
+        </div>
+        <div class="flex items-center gap-3">
+          <Skeleton class="size-8 rounded-md shrink-0" />
+          <div class="space-y-1.5 flex-1">
+            <Skeleton class="h-3.5 w-36 rounded" />
+            <Skeleton class="h-2.5 w-16 rounded" />
+          </div>
+          <Skeleton class="h-5 w-14 rounded-full ml-auto" />
+        </div>
+      </div>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Simulated Async Loading
+
+Use SolidJS `<Show>` with the `fallback` prop to conditionally swap skeletons with loaded content.
+
+<ComponentViewer
+  name="skeleton-interactive"
+  title="Simulated Async Loading"
+  lang="tsx"
+  code={`import { createSignal, Show } from "solid-js";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+
+export default function AsyncLoadingDemo() {
+  const [loading, setLoading] = createSignal(true);
+
+  return (
+    <div class="flex flex-col items-center gap-4 w-full max-w-sm">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setLoading(!loading())}
+      >
+        {loading() ? "Show Loaded State" : "Simulate Loading"}
+      </Button>
+
+      <div class="w-full rounded-lg border border-border bg-card p-5 shadow-sm min-h-[160px] flex flex-col justify-between">
+        <Show
+          when={!loading()}
+          fallback={
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <Skeleton class="size-10 rounded-full" />
+                <div class="space-y-2 flex-1">
+                  <Skeleton class="h-4 w-28 rounded" />
+                  <Skeleton class="h-3 w-40 rounded" />
+                </div>
+              </div>
+              <div class="space-y-2">
+                <Skeleton class="h-3.5 w-full rounded" />
+                <Skeleton class="h-3.5 w-4/5 rounded" />
+              </div>
+            </div>
+          }
+        >
+          <div class="space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-sm shadow-2xs">
+                NP
+              </div>
+              <div>
+                <h4 class="text-sm font-semibold leading-tight">Niko Pirosmani</h4>
+                <p class="text-xs text-muted-foreground">niko@pirosmani.ge</p>
+              </div>
+              <Badge variant="secondary" class="ml-auto text-[10px]">Artist</Badge>
+            </div>
+            <p class="text-xs text-muted-foreground leading-relaxed">
+              Renowned Georgian primitivist painter who immortalized the daily life, feasts, and folklore of Georgia.
+            </p>
+          </div>
+        </Show>
+      </div>
+    </div>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <InteractiveSkeletonPreview />
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Skeleton Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Tailwind CSS dimension, shape, and background classes (e.g. h-4 w-3/4 rounded, size-12 rounded-full).",
+    },
+    {
+      prop: "...rest",
+      type: "JSX.HTMLAttributes<HTMLDivElement>",
+      default: "-",
+      description: "Standard HTML attributes forwarded directly to the root div element.",
+    },
+  ]}
+/>
+

@@ -1,0 +1,493 @@
+---
+title: Message
+description: A structured chat and conversation message layout with avatars, alignment, headers, footers, and actions.
+addedAt: 2026-09-12
+---
+
+import {
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageHeader,
+  MessageFooter,
+  MessageActions,
+} from "@/components/ui/message";
+import {
+  Bubble,
+  BubbleContent,
+  BubbleGroup,
+  BubbleReactions,
+  BubbleReaction,
+} from "@/components/ui/bubble";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Copy, Bot } from "lucide-solid";
+
+<ComponentViewer
+  name="message"
+  title="Message"
+  command="bunx @nikala-ui/cli add message"
+  lang="tsx"
+  code={`<div class="flex w-full max-w-sm flex-col gap-4 py-4">
+  {/* 1. Sent Message */}
+  <Message align="end">
+    <MessageAvatar>
+      <Avatar>
+        <AvatarFallback class="bg-primary text-primary-foreground text-xs font-bold">GM</AvatarFallback>
+      </Avatar>
+    </MessageAvatar>
+    <MessageContent>
+      <Bubble>
+        <BubbleContent>Just upgraded our design tokens to Tailwind CSS v4.</BubbleContent>
+      </Bubble>
+    </MessageContent>
+  </Message>
+
+  {/* 2. Received Message */}
+  <Message>
+    <MessageAvatar>
+      <Avatar>
+        <AvatarFallback class="bg-muted text-foreground text-xs font-bold">SM</AvatarFallback>
+      </Avatar>
+    </MessageAvatar>
+    <MessageContent>
+      <Bubble variant="muted">
+        <BubbleContent>Awesome! Did you verify the dark theme contrast ratios?</BubbleContent>
+      </Bubble>
+    </MessageContent>
+  </Message>
+
+  {/* 3. Sent Message with Footer */}
+  <Message align="end">
+    <MessageAvatar>
+      <Avatar>
+        <AvatarFallback class="bg-primary text-primary-foreground text-xs font-bold">GM</AvatarFallback>
+      </Avatar>
+    </MessageAvatar>
+    <MessageContent>
+      <Bubble>
+        <BubbleContent>All components and primitives pass WCAG AA standards.</BubbleContent>
+      </Bubble>
+      <MessageFooter>Delivered</MessageFooter>
+    </MessageContent>
+  </Message>
+
+  {/* 4. Grouped Received Messages with Reactions */}
+  <Message>
+    <MessageAvatar>
+      <Avatar>
+        <AvatarFallback class="bg-muted text-foreground text-xs font-bold">SM</AvatarFallback>
+      </Avatar>
+    </MessageAvatar>
+    <MessageContent>
+      <BubbleGroup>
+        <Bubble variant="muted">
+          <BubbleContent>Great work! Let's deploy the preview build to staging.</BubbleContent>
+        </Bubble>
+        <Bubble variant="muted">
+          <BubbleContent>I will review the pull request right away.</BubbleContent>
+          <BubbleReactions aria-label="Reactions: thumbs up">
+            <BubbleReaction count={2} active>🚀</BubbleReaction>
+            <BubbleReaction count={1}>👍</BubbleReaction>
+          </BubbleReactions>
+        </Bubble>
+      </BubbleGroup>
+    </MessageContent>
+  </Message>
+</div>`}
+>
+  <div class="flex w-full max-w-sm flex-col gap-4 py-4">
+    <Message align="end">
+      <MessageAvatar>
+        <Avatar>
+          <AvatarFallback class="bg-primary text-primary-foreground text-xs font-bold">GM</AvatarFallback>
+        </Avatar>
+      </MessageAvatar>
+      <MessageContent>
+        <Bubble>
+          <BubbleContent>Just upgraded our design tokens to Tailwind CSS v4.</BubbleContent>
+        </Bubble>
+      </MessageContent>
+    </Message>
+
+    <Message>
+      <MessageAvatar>
+        <Avatar>
+          <AvatarFallback class="bg-muted text-foreground text-xs font-bold">SM</AvatarFallback>
+        </Avatar>
+      </MessageAvatar>
+      <MessageContent>
+        <Bubble variant="muted">
+          <BubbleContent>Awesome! Did you verify the dark theme contrast ratios?</BubbleContent>
+        </Bubble>
+      </MessageContent>
+    </Message>
+
+    <Message align="end">
+      <MessageAvatar>
+        <Avatar>
+          <AvatarFallback class="bg-primary text-primary-foreground text-xs font-bold">GM</AvatarFallback>
+        </Avatar>
+      </MessageAvatar>
+      <MessageContent>
+        <Bubble>
+          <BubbleContent>All components and primitives pass WCAG AA standards.</BubbleContent>
+        </Bubble>
+        <MessageFooter>Delivered</MessageFooter>
+      </MessageContent>
+    </Message>
+
+    <Message>
+      <MessageAvatar>
+        <Avatar>
+          <AvatarFallback class="bg-muted text-foreground text-xs font-bold">SM</AvatarFallback>
+        </Avatar>
+      </MessageAvatar>
+      <MessageContent>
+        <BubbleGroup>
+          <Bubble variant="muted">
+            <BubbleContent>Great work! Let's deploy the preview build to staging.</BubbleContent>
+          </Bubble>
+          <Bubble variant="muted">
+            <BubbleContent>I will review the pull request right away.</BubbleContent>
+            <BubbleReactions aria-label="Reactions: thumbs up">
+              <BubbleReaction count={2} active>🚀</BubbleReaction>
+              <BubbleReaction count={1}>👍</BubbleReaction>
+            </BubbleReactions>
+          </Bubble>
+        </BubbleGroup>
+      </MessageContent>
+    </Message>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  Message,
+  MessageAvatar,
+  MessageHeader,
+  MessageContent,
+  MessageFooter,
+  MessageActions,
+} from "@/components/ui/message";
+```
+
+## Examples
+
+### AI Assistant & Bot Message
+
+Combine `MessageHeader` and `MessageActions` for LLM chatbot replies with quick action toolbars.
+
+<ComponentViewer
+  name="message-ai"
+  title="AI assistant message"
+  lang="tsx"
+  code={`<Message>
+  <MessageAvatar>
+    <Avatar>
+      <AvatarFallback class="bg-primary/20 text-primary"><Bot class="size-4" /></AvatarFallback>
+    </Avatar>
+  </MessageAvatar>
+  <MessageContent>
+    <MessageHeader>
+      <span class="font-bold text-foreground">Nikala AI</span>
+      <Badge variant="outline" class="text-[10px] px-1 py-0 border-primary/30 text-primary">Model</Badge>
+      <span class="text-[11px]">Just now</span>
+    </MessageHeader>
+    <Bubble variant="outline" class="p-3.5 space-y-2">
+      <BubbleContent>SolidJS uses fine-grained reactive primitives that update the DOM directly without virtual DOM reconciliation.</BubbleContent>
+    </Bubble>
+    <MessageActions>
+      <Button variant="ghost" size="sm" class="h-6 px-1.5 text-xs gap-1">
+        <Copy class="size-3" />
+        <span>Copy</span>
+      </Button>
+    </MessageActions>
+  </MessageContent>
+</Message>`}
+>
+  <div class="flex items-center justify-center p-4 w-full max-w-md mx-auto">
+    <Message>
+      <MessageAvatar>
+        <Avatar>
+          <AvatarFallback class="bg-primary/20 text-primary">
+            <Bot class="size-4" />
+          </AvatarFallback>
+        </Avatar>
+      </MessageAvatar>
+      <MessageContent>
+        <MessageHeader>
+          <span class="font-bold text-foreground">Nikala AI</span>
+          <Badge variant="outline" class="text-[10px] px-1 py-0 border-primary/30 text-primary">Model</Badge>
+          <span class="text-[11px]">Just now</span>
+        </MessageHeader>
+        <Bubble variant="outline" class="p-3.5 space-y-2">
+          <BubbleContent>SolidJS uses fine-grained reactive primitives that update the DOM directly without virtual DOM reconciliation.</BubbleContent>
+        </Bubble>
+        <MessageActions>
+          <Button variant="ghost" size="sm" class="h-6 px-1.5 text-xs gap-1">
+            <Copy class="size-3" />
+            <span>Copy</span>
+          </Button>
+        </MessageActions>
+      </MessageContent>
+    </Message>
+  </div>
+</ComponentViewer>
+
+### Alignment & Status Footers
+
+Align messages to `start` (incoming) or `end` (outgoing) and display status footers like read receipts.
+
+<ComponentViewer
+  name="message-alignment"
+  title="Message alignment and status footers"
+  lang="tsx"
+  code={`<div class="flex flex-col gap-4 w-full max-w-sm">
+  <Message align="start">
+    <MessageAvatar>
+      <Avatar>
+        <AvatarFallback class="bg-muted text-foreground text-xs font-bold">SM</AvatarFallback>
+      </Avatar>
+    </MessageAvatar>
+    <MessageContent>
+      <Bubble variant="muted">
+        <BubbleContent>Are you ready for the deployment?</BubbleContent>
+      </Bubble>
+      <MessageFooter>10:42 AM</MessageFooter>
+    </MessageContent>
+  </Message>
+
+  <Message align="end">
+    <MessageAvatar>
+      <Avatar>
+        <AvatarFallback class="bg-primary text-primary-foreground text-xs font-bold">GM</AvatarFallback>
+      </Avatar>
+    </MessageAvatar>
+    <MessageContent>
+      <Bubble>
+        <BubbleContent>Yes, all integration tests passed successfully!</BubbleContent>
+      </Bubble>
+      <MessageFooter>Read 10:45 AM</MessageFooter>
+    </MessageContent>
+  </Message>
+</div>`}
+>
+  <div class="flex flex-col gap-4 w-full max-w-sm">
+    <Message align="start">
+      <MessageAvatar>
+        <Avatar>
+          <AvatarFallback class="bg-muted text-foreground text-xs font-bold">SM</AvatarFallback>
+        </Avatar>
+      </MessageAvatar>
+      <MessageContent>
+        <Bubble variant="muted">
+          <BubbleContent>Are you ready for the deployment?</BubbleContent>
+        </Bubble>
+        <MessageFooter>10:42 AM</MessageFooter>
+      </MessageContent>
+    </Message>
+
+    <Message align="end">
+      <MessageAvatar>
+        <Avatar>
+          <AvatarFallback class="bg-primary text-primary-foreground text-xs font-bold">GM</AvatarFallback>
+        </Avatar>
+      </MessageAvatar>
+      <MessageContent>
+        <Bubble>
+          <BubbleContent>Yes, all integration tests passed successfully!</BubbleContent>
+        </Bubble>
+        <MessageFooter>Read 10:45 AM</MessageFooter>
+      </MessageContent>
+    </Message>
+  </div>
+</ComponentViewer>
+
+### Grouped Messages & Reactions
+
+Stack multiple speech bubbles within a single message container using `BubbleGroup` and `BubbleReactions`.
+
+<ComponentViewer
+  name="message-grouped"
+  title="Grouped messages and reactions"
+  lang="tsx"
+  code={`<Message>
+  <MessageAvatar>
+    <Avatar>
+      <AvatarFallback class="bg-muted text-foreground text-xs font-bold">SM</AvatarFallback>
+    </Avatar>
+  </MessageAvatar>
+  <MessageContent>
+    <BubbleGroup>
+      <Bubble variant="muted">
+        <BubbleContent>Check out the new design documentation page.</BubbleContent>
+      </Bubble>
+      <Bubble variant="muted">
+        <BubbleContent>It includes live interactive previews for all primitives.</BubbleContent>
+        <BubbleReactions aria-label="Reactions">
+          <BubbleReaction count={3} active>🎉</BubbleReaction>
+          <BubbleReaction count={1}>❤️</BubbleReaction>
+        </BubbleReactions>
+      </Bubble>
+    </BubbleGroup>
+  </MessageContent>
+</Message>`}
+>
+  <div class="flex items-center justify-center p-4 w-full max-w-sm mx-auto">
+    <Message>
+      <MessageAvatar>
+        <Avatar>
+          <AvatarFallback class="bg-muted text-foreground text-xs font-bold">SM</AvatarFallback>
+        </Avatar>
+      </MessageAvatar>
+      <MessageContent>
+        <BubbleGroup>
+          <Bubble variant="muted">
+            <BubbleContent>Check out the new design documentation page.</BubbleContent>
+          </Bubble>
+          <Bubble variant="muted">
+            <BubbleContent>It includes live interactive previews for all primitives.</BubbleContent>
+            <BubbleReactions aria-label="Reactions">
+              <BubbleReaction count={3} active>🎉</BubbleReaction>
+              <BubbleReaction count={1}>❤️</BubbleReaction>
+            </BubbleReactions>
+          </Bubble>
+        </BubbleGroup>
+      </MessageContent>
+    </Message>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+### Message
+
+<ApiTable
+  title="Message"
+  items={[
+    {
+      prop: "align",
+      type: '"start" | "end"',
+      default: '"start"',
+      description: 'Positions the message container. "start" for received messages, "end" for sent messages.',
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the root container.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Message components such as MessageAvatar and MessageContent.",
+    },
+  ]}
+/>
+
+### MessageAvatar
+
+<ApiTable
+  title="MessageAvatar"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the avatar container slot.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Avatar element displayed alongside the message content.",
+    },
+  ]}
+/>
+
+### MessageHeader
+
+<ApiTable
+  title="MessageHeader"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the header row.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Author name, role badges, or timestamp.",
+    },
+  ]}
+/>
+
+### MessageContent
+
+<ApiTable
+  title="MessageContent"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes applied to the content container.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Message bubbles, headers, footers, and actions.",
+    },
+  ]}
+/>
+
+### MessageFooter
+
+<ApiTable
+  title="MessageFooter"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the footer line.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Delivery status, read receipts, or timestamp.",
+    },
+  ]}
+/>
+
+### MessageActions
+
+<ApiTable
+  title="MessageActions"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the hover action toolbar.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Action buttons (copy, reply, react, edit) shown on hover.",
+    },
+  ]}
+/>

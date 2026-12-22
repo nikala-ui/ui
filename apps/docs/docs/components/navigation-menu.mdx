@@ -1,0 +1,768 @@
+---
+title: Navigation Menu
+description: A responsive and accessible top header navigation menu with mega-menu dropdowns and link previews.
+addedAt: 2026-09-12
+---
+
+import {
+  NavigationMenu,
+  NavigationMenuList,
+  NavigationMenuItem,
+  NavigationMenuTrigger,
+  NavigationMenuContent,
+  NavigationMenuLink,
+  NavigationMenuIndicator,
+  NavigationMenuViewport,
+} from "@/components/ui/navigation-menu";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Sparkles,
+  BookOpen,
+  Layers,
+  Zap,
+  Shield,
+  Palette,
+  Terminal,
+  Code2,
+  Box,
+  Compass,
+  ArrowRight,
+  ExternalLink,
+} from "lucide-solid";
+
+<ComponentViewer
+  name="navigation-menu"
+  title="Navigation Menu"
+  command="bunx @nikala-ui/cli add navigation-menu"
+  lang="tsx"
+  allowOverflow={true}
+  code={`<NavigationMenu>
+  <NavigationMenuList>
+    {/* 1. Getting Started Mega-Menu */}
+    <NavigationMenuItem value="getting-started">
+      <NavigationMenuTrigger>Getting Started</NavigationMenuTrigger>
+      <NavigationMenuContent class="w-[320px] sm:w-[480px] grid grid-cols-1 sm:grid-cols-2 gap-3 p-4">
+        <div class="row-span-3 rounded-md bg-linear-to-b from-primary/20 via-primary/5 to-muted/20 p-4 flex flex-col justify-end border border-primary/20">
+          <div class="size-8 rounded-md bg-primary/20 text-primary flex items-center justify-center mb-2">
+            <Sparkles class="size-4" />
+          </div>
+          <div class="font-bold text-sm text-foreground">Nikala UI</div>
+          <p class="text-xs text-muted-foreground mt-1 leading-snug">
+            Fine-grained copy-paste component system built natively for SolidJS & Tailwind v4.
+          </p>
+        </div>
+
+        <div class="space-y-1">
+          <NavigationMenuLink href="#">
+            <div class="text-xs font-semibold text-foreground flex items-center gap-1.5">
+              <BookOpen class="size-3.5 text-primary" />
+              <span>Documentation</span>
+            </div>
+            <p class="text-[11px] text-muted-foreground mt-0.5">
+              Installation guides, CLI initialization and core setup.
+            </p>
+          </NavigationMenuLink>
+
+          <NavigationMenuLink href="#">
+            <div class="text-xs font-semibold text-foreground flex items-center gap-1.5">
+              <Layers class="size-3.5 text-primary" />
+              <span>Theming Engine</span>
+            </div>
+            <p class="text-[11px] text-muted-foreground mt-0.5">
+              OKLCH semantic color tokens and dynamic dark mode.
+            </p>
+          </NavigationMenuLink>
+
+          <NavigationMenuLink href="#">
+            <div class="text-xs font-semibold text-foreground flex items-center gap-1.5">
+              <Zap class="size-3.5 text-primary" />
+              <span>MCP Server</span>
+            </div>
+            <p class="text-[11px] text-muted-foreground mt-0.5">
+              AI tools for Cursor, Claude Code, and Windsurf.
+            </p>
+          </NavigationMenuLink>
+        </div>
+      </NavigationMenuContent>
+    </NavigationMenuItem>
+
+    {/* 2. Components Dropdown */}
+    <NavigationMenuItem value="components">
+      <NavigationMenuTrigger>Components</NavigationMenuTrigger>
+      <NavigationMenuContent class="w-[280px] sm:w-[360px] p-3 space-y-1">
+        <NavigationMenuLink href="#">
+          <div class="text-xs font-semibold text-foreground flex items-center gap-1.5">
+            <Box class="size-3.5 text-primary" />
+            <span>Button & Controls</span>
+          </div>
+          <p class="text-[11px] text-muted-foreground mt-0.5">
+            Interactive buttons with variant, size, and loading states.
+          </p>
+        </NavigationMenuLink>
+
+        <NavigationMenuLink href="#">
+          <div class="text-xs font-semibold text-foreground flex items-center gap-1.5">
+            <Code2 class="size-3.5 text-primary" />
+            <span>Data Table & List</span>
+          </div>
+          <p class="text-[11px] text-muted-foreground mt-0.5">
+            Accessible compound tables, chronological logs, and timelines.
+          </p>
+        </NavigationMenuLink>
+
+        <NavigationMenuLink href="#">
+          <div class="text-xs font-semibold text-foreground flex items-center gap-1.5">
+            <Shield class="size-3.5 text-primary" />
+            <span>Dialog & Overlay</span>
+          </div>
+          <p class="text-[11px] text-muted-foreground mt-0.5">
+            Modal dialogs, drawers, sheets, and alert dialogs.
+          </p>
+        </NavigationMenuLink>
+      </NavigationMenuContent>
+    </NavigationMenuItem>
+
+    {/* 3. Direct Link */}
+    <NavigationMenuItem>
+      <NavigationMenuLink
+        href="#"
+        class="h-9 px-3 text-sm font-medium hover:bg-accent rounded-md inline-flex items-center text-muted-foreground hover:text-foreground"
+      >
+        40+ Hooks
+      </NavigationMenuLink>
+    </NavigationMenuItem>
+  </NavigationMenuList>
+</NavigationMenu>`}
+>
+  <div class="flex items-center justify-center p-6 w-full min-h-[340px]">
+    <NavigationMenu class="z-20">
+      <NavigationMenuList>
+        <NavigationMenuItem value="getting-started">
+          <NavigationMenuTrigger>Getting Started</NavigationMenuTrigger>
+          <NavigationMenuContent class="w-[320px] sm:w-[480px] grid grid-cols-1 sm:grid-cols-2 gap-3 p-4">
+            <div class="row-span-3 rounded-md bg-linear-to-b from-primary/20 via-primary/5 to-muted/20 p-4 flex flex-col justify-end border border-primary/20">
+              <div class="size-8 rounded-md bg-primary/20 text-primary flex items-center justify-center mb-2">
+                <Sparkles class="size-4" />
+              </div>
+              <div class="font-bold text-sm text-foreground">Nikala UI</div>
+              <p class="text-xs text-muted-foreground mt-1 leading-snug">
+                Fine-grained copy-paste component system built natively for SolidJS & Tailwind v4.
+              </p>
+            </div>
+
+            <div class="space-y-1">
+              <NavigationMenuLink href="#">
+                <div class="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <BookOpen class="size-3.5 text-primary" />
+                  <span>Documentation</span>
+                </div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">
+                  Installation guides, CLI initialization and core setup.
+                </p>
+              </NavigationMenuLink>
+
+              <NavigationMenuLink href="#">
+                <div class="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Layers class="size-3.5 text-primary" />
+                  <span>Theming Engine</span>
+                </div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">
+                  OKLCH semantic color tokens and dynamic dark mode.
+                </p>
+              </NavigationMenuLink>
+
+              <NavigationMenuLink href="#">
+                <div class="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Zap class="size-3.5 text-primary" />
+                  <span>MCP Server</span>
+                </div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">
+                  AI tools for Cursor, Claude Code, and Windsurf.
+                </p>
+              </NavigationMenuLink>
+            </div>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+
+        <NavigationMenuItem value="components">
+          <NavigationMenuTrigger>Components</NavigationMenuTrigger>
+          <NavigationMenuContent class="w-[280px] sm:w-[360px] p-3 space-y-1">
+            <NavigationMenuLink href="#">
+              <div class="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                <Box class="size-3.5 text-primary" />
+                <span>Button & Controls</span>
+              </div>
+              <p class="text-[11px] text-muted-foreground mt-0.5">
+                Interactive buttons with variant, size, and loading states.
+              </p>
+            </NavigationMenuLink>
+
+            <NavigationMenuLink href="#">
+              <div class="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                <Code2 class="size-3.5 text-primary" />
+                <span>Data Table & List</span>
+              </div>
+              <p class="text-[11px] text-muted-foreground mt-0.5">
+                Accessible compound tables, chronological logs, and timelines.
+              </p>
+            </NavigationMenuLink>
+
+            <NavigationMenuLink href="#">
+              <div class="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                <Shield class="size-3.5 text-primary" />
+                <span>Dialog & Overlay</span>
+              </div>
+              <p class="text-[11px] text-muted-foreground mt-0.5">
+                Modal dialogs, drawers, sheets, and alert dialogs.
+              </p>
+            </NavigationMenuLink>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+
+        <NavigationMenuItem>
+          <NavigationMenuLink
+            href="#"
+            class="h-9 px-3 text-sm font-medium hover:bg-accent rounded-md inline-flex items-center text-muted-foreground hover:text-foreground"
+          >40+ Hooks</NavigationMenuLink>
+        </NavigationMenuItem>
+      </NavigationMenuList>
+    </NavigationMenu>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  NavigationMenu,
+  NavigationMenuList,
+  NavigationMenuItem,
+  NavigationMenuTrigger,
+  NavigationMenuContent,
+  NavigationMenuLink,
+} from "@/components/ui/navigation-menu";
+```
+
+## Examples
+
+### Simple Navigation Links
+
+Use `NavigationMenuLink` items directly inside `NavigationMenuList` for top header navigation without dropdowns.
+
+<ComponentViewer
+  name="navigation-menu-links"
+  title="Simple Navigation Links"
+  lang="tsx"
+  code={`<NavigationMenu>
+  <NavigationMenuList>
+    <NavigationMenuItem>
+      <NavigationMenuLink href="#" active class="h-9 px-3.5 text-sm font-medium rounded-md inline-flex items-center">
+        Documentation
+      </NavigationMenuLink>
+    </NavigationMenuItem>
+    <NavigationMenuItem>
+      <NavigationMenuLink href="#" class="h-9 px-3.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground rounded-md inline-flex items-center">
+        Components
+      </NavigationMenuLink>
+    </NavigationMenuItem>
+    <NavigationMenuItem>
+      <NavigationMenuLink href="#" class="h-9 px-3.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground rounded-md inline-flex items-center">
+        Playground
+      </NavigationMenuLink>
+    </NavigationMenuItem>
+    <NavigationMenuItem>
+      <NavigationMenuLink href="#" class="h-9 px-3.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground rounded-md inline-flex items-center gap-1">
+        <span>GitHub</span>
+        <ExternalLink class="size-3 opacity-60" />
+      </NavigationMenuLink>
+    </NavigationMenuItem>
+  </NavigationMenuList>
+</NavigationMenu>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <NavigationMenu>
+      <NavigationMenuList>
+        <NavigationMenuItem>
+          <NavigationMenuLink href="#" active class="h-9 px-3.5 text-sm font-medium rounded-md inline-flex items-center">
+            Documentation
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+        <NavigationMenuItem>
+          <NavigationMenuLink href="#" class="h-9 px-3.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground rounded-md inline-flex items-center">
+            Components
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+        <NavigationMenuItem>
+          <NavigationMenuLink href="#" class="h-9 px-3.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground rounded-md inline-flex items-center">
+            Playground
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+        <NavigationMenuItem>
+          <NavigationMenuLink href="#" class="h-9 px-3.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground rounded-md inline-flex items-center gap-1">
+            <span>GitHub</span>
+            <ExternalLink class="size-3 opacity-60" />
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+      </NavigationMenuList>
+    </NavigationMenu>
+  </div>
+</ComponentViewer>
+
+### Trigger Styling Variants
+
+`NavigationMenuTrigger` supports `default`, `outline`, `filled`, and `ghost` variants with customizable trigger buttons.
+
+<ComponentViewer
+  name="navigation-menu-variants"
+  title="Trigger Styling Variants"
+  lang="tsx"
+  allowOverflow={true}
+  code={`<div class="flex flex-wrap items-center justify-center gap-4">
+  <NavigationMenu>
+    <NavigationMenuList>
+      <NavigationMenuItem value="outline">
+        <NavigationMenuTrigger variant="outline">
+          <Palette class="size-3.5 text-primary mr-1" />
+          <span>Themes</span>
+        </NavigationMenuTrigger>
+        <NavigationMenuContent class="w-64 p-3 space-y-1">
+          <NavigationMenuLink href="#">
+            <div class="text-xs font-semibold text-foreground">Zinc & Slate</div>
+            <p class="text-[11px] text-muted-foreground">Neutral monochrome palettes.</p>
+          </NavigationMenuLink>
+          <NavigationMenuLink href="#">
+            <div class="text-xs font-semibold text-foreground">Indigo & Violet</div>
+            <p class="text-[11px] text-muted-foreground">Vibrant modern gradients.</p>
+          </NavigationMenuLink>
+        </NavigationMenuContent>
+      </NavigationMenuItem>
+    </NavigationMenuList>
+  </NavigationMenu>
+
+  <NavigationMenu>
+    <NavigationMenuList>
+      <NavigationMenuItem value="filled">
+        <NavigationMenuTrigger variant="filled">
+          <Terminal class="size-3.5 text-primary mr-1" />
+          <span>CLI Tools</span>
+        </NavigationMenuTrigger>
+        <NavigationMenuContent class="w-64 p-3 space-y-1">
+          <NavigationMenuLink href="#">
+            <div class="text-xs font-semibold text-foreground">nikala init</div>
+            <p class="text-[11px] text-muted-foreground">Initialize project configuration.</p>
+          </NavigationMenuLink>
+          <NavigationMenuLink href="#">
+            <div class="text-xs font-semibold text-foreground">nikala add</div>
+            <p class="text-[11px] text-muted-foreground">Copy component or hook source.</p>
+          </NavigationMenuLink>
+        </NavigationMenuContent>
+      </NavigationMenuItem>
+    </NavigationMenuList>
+  </NavigationMenu>
+
+  <NavigationMenu>
+    <NavigationMenuList>
+      <NavigationMenuItem value="ghost">
+        <NavigationMenuTrigger variant="ghost">
+          <Compass class="size-3.5 text-primary mr-1" />
+          <span>Explore</span>
+        </NavigationMenuTrigger>
+        <NavigationMenuContent class="w-64 p-3 space-y-1">
+          <NavigationMenuLink href="#">
+            <div class="text-xs font-semibold text-foreground">Showcase</div>
+            <p class="text-[11px] text-muted-foreground">Production apps built with Nikala.</p>
+          </NavigationMenuLink>
+          <NavigationMenuLink href="#">
+            <div class="text-xs font-semibold text-foreground">Templates</div>
+            <p class="text-[11px] text-muted-foreground">SolidStart starter templates.</p>
+          </NavigationMenuLink>
+        </NavigationMenuContent>
+      </NavigationMenuItem>
+    </NavigationMenuList>
+  </NavigationMenu>
+</div>`}
+>
+  <div class="flex flex-wrap items-center justify-center gap-4 p-6 w-full min-h-[260px]">
+    <NavigationMenu class="z-20">
+      <NavigationMenuList>
+        <NavigationMenuItem value="outline">
+          <NavigationMenuTrigger variant="outline">
+            <Palette class="size-3.5 text-primary mr-1" />
+            <span>Themes</span>
+          </NavigationMenuTrigger>
+          <NavigationMenuContent class="w-64 p-3 space-y-1">
+            <NavigationMenuLink href="#">
+              <div class="text-xs font-semibold text-foreground">Zinc & Slate</div>
+              <p class="text-[11px] text-muted-foreground">Neutral monochrome palettes.</p>
+            </NavigationMenuLink>
+            <NavigationMenuLink href="#">
+              <div class="text-xs font-semibold text-foreground">Indigo & Violet</div>
+              <p class="text-[11px] text-muted-foreground">Vibrant modern gradients.</p>
+            </NavigationMenuLink>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+      </NavigationMenuList>
+    </NavigationMenu>
+
+    <NavigationMenu class="z-20">
+      <NavigationMenuList>
+        <NavigationMenuItem value="filled">
+          <NavigationMenuTrigger variant="filled">
+            <Terminal class="size-3.5 text-primary mr-1" />
+            <span>CLI Tools</span>
+          </NavigationMenuTrigger>
+          <NavigationMenuContent class="w-64 p-3 space-y-1">
+            <NavigationMenuLink href="#">
+              <div class="text-xs font-semibold text-foreground">nikala init</div>
+              <p class="text-[11px] text-muted-foreground">Initialize project configuration.</p>
+            </NavigationMenuLink>
+            <NavigationMenuLink href="#">
+              <div class="text-xs font-semibold text-foreground">nikala add</div>
+              <p class="text-[11px] text-muted-foreground">Copy component or hook source.</p>
+            </NavigationMenuLink>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+      </NavigationMenuList>
+    </NavigationMenu>
+
+    <NavigationMenu class="z-20">
+      <NavigationMenuList>
+        <NavigationMenuItem value="ghost">
+          <NavigationMenuTrigger variant="ghost">
+            <Compass class="size-3.5 text-primary mr-1" />
+            <span>Explore</span>
+          </NavigationMenuTrigger>
+          <NavigationMenuContent class="w-64 p-3 space-y-1">
+            <NavigationMenuLink href="#">
+              <div class="text-xs font-semibold text-foreground">Showcase</div>
+              <p class="text-[11px] text-muted-foreground">Production apps built with Nikala.</p>
+            </NavigationMenuLink>
+            <NavigationMenuLink href="#">
+              <div class="text-xs font-semibold text-foreground">Templates</div>
+              <p class="text-[11px] text-muted-foreground">SolidStart starter templates.</p>
+            </NavigationMenuLink>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+      </NavigationMenuList>
+    </NavigationMenu>
+  </div>
+</ComponentViewer>
+
+### Multi-Column Mega-Menu
+
+Embed grid layouts inside `NavigationMenuContent` for rich product and resource catalogs.
+
+<ComponentViewer
+  name="navigation-menu-mega"
+  title="Multi-Column Mega-Menu"
+  lang="tsx"
+  allowOverflow={true}
+  code={`<NavigationMenu>
+  <NavigationMenuList>
+    <NavigationMenuItem value="solutions">
+      <NavigationMenuTrigger>Solutions</NavigationMenuTrigger>
+      <NavigationMenuContent class="w-[320px] sm:w-[540px] p-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-3">
+            <span class="text-xs font-bold text-muted-foreground uppercase tracking-wider px-1">Application Architecture</span>
+            <div class="space-y-1">
+              <NavigationMenuLink href="#">
+                <div class="text-xs font-semibold text-foreground flex items-center justify-between">
+                  <span>Fine-Grained Reactivity</span>
+                  <Badge variant="outline" class="text-[10px]">SolidJS</Badge>
+                </div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">Signal tracking without Virtual DOM diffing.</p>
+              </NavigationMenuLink>
+              <NavigationMenuLink href="#">
+                <div class="text-xs font-semibold text-foreground flex items-center justify-between">
+                  <span>Tailwind CSS v4 Native</span>
+                  <Badge variant="outline" class="text-[10px]">CSS Engine</Badge>
+                </div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">Zero config, OKLCH tokens, and lightning speed.</p>
+              </NavigationMenuLink>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <span class="text-xs font-bold text-muted-foreground uppercase tracking-wider px-1">Developer Ecosystem</span>
+            <div class="space-y-1">
+              <NavigationMenuLink href="#">
+                <div class="text-xs font-semibold text-foreground flex items-center justify-between">
+                  <span>Model Context Protocol</span>
+                  <Badge variant="outline" class="text-[10px]">AI Ready</Badge>
+                </div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">Native AI tooling for Cursor, Windsurf, & Claude.</p>
+              </NavigationMenuLink>
+              <NavigationMenuLink href="#">
+                <div class="text-xs font-semibold text-foreground flex items-center justify-between">
+                  <span>Primitives Suite</span>
+                  <Badge variant="outline" class="text-[10px]">47 Hooks</Badge>
+                </div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">Reactive browser APIs, observers, and storage.</p>
+              </NavigationMenuLink>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
+          <span>Looking for component source?</span>
+          <a href="#" class="font-semibold text-primary inline-flex items-center gap-1 hover:underline">
+            <span>Explore Registry</span>
+            <ArrowRight class="size-3" />
+          </a>
+        </div>
+      </NavigationMenuContent>
+    </NavigationMenuItem>
+
+    <NavigationMenuItem value="enterprise">
+      <NavigationMenuTrigger>Enterprise</NavigationMenuTrigger>
+      <NavigationMenuContent class="w-[280px] sm:w-[340px] p-3 space-y-1">
+        <NavigationMenuLink href="#">
+          <div class="text-xs font-semibold text-foreground">Custom Design Tokens</div>
+          <p class="text-[11px] text-muted-foreground mt-0.5">Adaptable color schemes matching brand identity.</p>
+        </NavigationMenuLink>
+        <NavigationMenuLink href="#">
+          <div class="text-xs font-semibold text-foreground">Pure Code Ownership</div>
+          <p class="text-[11px] text-muted-foreground mt-0.5">No black-box npm dependencies in your UI layer.</p>
+        </NavigationMenuLink>
+      </NavigationMenuContent>
+    </NavigationMenuItem>
+  </NavigationMenuList>
+</NavigationMenu>`}
+>
+  <div class="flex items-center justify-center p-6 w-full min-h-[340px]">
+    <NavigationMenu class="z-20">
+      <NavigationMenuList>
+        <NavigationMenuItem value="solutions">
+          <NavigationMenuTrigger>Solutions</NavigationMenuTrigger>
+          <NavigationMenuContent class="w-[320px] sm:w-[540px] p-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-3">
+                <span class="text-xs font-bold text-muted-foreground uppercase tracking-wider px-1">Application Architecture</span>
+                <div class="space-y-1">
+                  <NavigationMenuLink href="#">
+                    <div class="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>Fine-Grained Reactivity</span>
+                      <Badge variant="outline" class="text-[10px]">SolidJS</Badge>
+                    </div>
+                    <p class="text-[11px] text-muted-foreground mt-0.5">Signal tracking without Virtual DOM diffing.</p>
+                  </NavigationMenuLink>
+                  <NavigationMenuLink href="#">
+                    <div class="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>Tailwind CSS v4 Native</span>
+                      <Badge variant="outline" class="text-[10px]">CSS Engine</Badge>
+                    </div>
+                    <p class="text-[11px] text-muted-foreground mt-0.5">Zero config, OKLCH tokens, and lightning speed.</p>
+                  </NavigationMenuLink>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <span class="text-xs font-bold text-muted-foreground uppercase tracking-wider px-1">Developer Ecosystem</span>
+                <div class="space-y-1">
+                  <NavigationMenuLink href="#">
+                    <div class="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>Model Context Protocol</span>
+                      <Badge variant="outline" class="text-[10px]">AI Ready</Badge>
+                    </div>
+                    <p class="text-[11px] text-muted-foreground mt-0.5">Native AI tooling for Cursor, Windsurf, & Claude.</p>
+                  </NavigationMenuLink>
+                  <NavigationMenuLink href="#">
+                    <div class="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>Primitives Suite</span>
+                      <Badge variant="outline" class="text-[10px]">47 Hooks</Badge>
+                    </div>
+                    <p class="text-[11px] text-muted-foreground mt-0.5">Reactive browser APIs, observers, and storage.</p>
+                  </NavigationMenuLink>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
+              <span>Looking for component source?</span>
+              <a href="#" class="font-semibold text-primary inline-flex items-center gap-1 hover:underline">
+                <span>Explore Registry</span>
+                <ArrowRight class="size-3" />
+              </a>
+            </div>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+
+        <NavigationMenuItem value="enterprise">
+          <NavigationMenuTrigger>Enterprise</NavigationMenuTrigger>
+          <NavigationMenuContent class="w-[280px] sm:w-[340px] p-3 space-y-1">
+            <NavigationMenuLink href="#">
+              <div class="text-xs font-semibold text-foreground">Custom Design Tokens</div>
+              <p class="text-[11px] text-muted-foreground mt-0.5">Adaptable color schemes matching brand identity.</p>
+            </NavigationMenuLink>
+            <NavigationMenuLink href="#">
+              <div class="text-xs font-semibold text-foreground">Pure Code Ownership</div>
+              <p class="text-[11px] text-muted-foreground mt-0.5">No black-box npm dependencies in your UI layer.</p>
+            </NavigationMenuLink>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+      </NavigationMenuList>
+    </NavigationMenu>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+### NavigationMenu
+
+<ApiTable
+  title="NavigationMenu"
+  items={[
+    {
+      prop: "value",
+      type: "string | null",
+      default: "null",
+      description: "Controlled active item identifier currently expanded in the navigation menu.",
+    },
+    {
+      prop: "onValueChange",
+      type: "(value: string | null) => void",
+      default: "-",
+      description: "Callback fired when the active open menu item changes.",
+    },
+    {
+      prop: "delayMs",
+      type: "number",
+      default: "150",
+      description: "Hover timeout delay in milliseconds before expanding or collapsing flyout dropdowns.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the root nav element.",
+    },
+  ]}
+/>
+
+### NavigationMenuList
+
+<ApiTable
+  title="NavigationMenuList"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the items list wrapper.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Navigation items, links, and triggers.",
+    },
+  ]}
+/>
+
+### NavigationMenuItem
+
+<ApiTable
+  title="NavigationMenuItem"
+  items={[
+    {
+      prop: "value",
+      type: "string",
+      default: "auto-generated",
+      description: "Unique string value identifying this item within the navigation menu.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the list item element.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Trigger button and mega-menu content.",
+    },
+  ]}
+/>
+
+### NavigationMenuTrigger
+
+<ApiTable
+  title="NavigationMenuTrigger"
+  items={[
+    {
+      prop: "variant",
+      type: '"default" | "filled" | "ghost" | "outline"',
+      default: '"default"',
+      description: "Visual appearance style variant.",
+    },
+    {
+      prop: "size",
+      type: '"default" | "sm" | "lg"',
+      default: '"default"',
+      description: "Button dimensions and padding.",
+    },
+    {
+      prop: "hideChevron",
+      type: "boolean",
+      default: "false",
+      description: "Hides the animated downward chevron icon.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes.",
+    },
+  ]}
+/>
+
+### NavigationMenuContent
+
+<ApiTable
+  title="NavigationMenuContent"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the floating dropdown flyout container.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Dropdown content layout, links, and featured cards.",
+    },
+  ]}
+/>
+
+### NavigationMenuLink
+
+<ApiTable
+  title="NavigationMenuLink"
+  items={[
+    {
+      prop: "href",
+      type: "string",
+      default: "-",
+      description: "Target URL destination for the link item.",
+    },
+    {
+      prop: "active",
+      type: "boolean",
+      default: "false",
+      description: "Applies active state highlighted styles.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes.",
+    },
+  ]}
+/>

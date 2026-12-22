@@ -1,0 +1,502 @@
+---
+title: Theme Manager
+description: Zero-dependency ThemeProvider, anti-FOUC script, brand accent customizer, border-radius controls, and Web View Transition animations for SolidJS.
+addedAt: 2026-09-12
+---
+
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { ThemeProvider, useTheme } from "@/providers/theme-provider";
+import { Button } from "@/components/ui/button";
+
+A complete, zero-dependency theme management suite for SolidJS applications. Includes `ThemeProvider`, an anti-FOUC `ThemeScript`, dynamic brand accent color swatches, global border-radius tokens, and native Web View Transition animations.
+
+<ComponentViewer
+  name="theme-manager"
+  title="Theme Manager (Full Customizer)"
+  command="bunx @nikala-ui/cli add theme-manager"
+  lang="tsx"
+  code={`import { ThemeToggle } from "@/components/ui/theme-toggle";
+
+export default function ThemeManagerDemo() {
+  return (
+    <div class="flex items-center justify-center p-6">
+      <ThemeToggle mode="max" effect="circular" />
+    </div>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6">
+    <ThemeToggle mode="max" effect="circular" />
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components and providers into your SolidJS application:
+
+```tsx
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { ThemeProvider, ThemeScript, useTheme } from "@/providers/theme-provider";
+```
+
+## Setup & Integration
+
+Theme management in Nikala UI consists of two core pieces: `ThemeProvider` for reactive context and `ThemeScript` for eliminating flashes of unstyled content (FOUC).
+
+### 1. Wrap your Application with ThemeProvider
+
+#### SolidStart (SSR)
+
+In SolidStart, wrap the root router component inside `src/app.tsx`. Place `<ThemeScript />` synchronously inside `<ThemeProvider />` so it executes before hydration.
+
+```tsx
+// src/app.tsx
+import { MetaProvider } from "@solidjs/meta";
+import { Router } from "@solidjs/router";
+import { FileRoutes } from "@solidjs/start/router";
+import { Suspense } from "solid-js";
+import { ThemeProvider } from "@/providers/theme-provider";
+import { ThemeScript } from "@/providers/theme-script";
+import "@/app.css";
+
+export default function App() {
+  return (
+    <Router
+      root={(props) => (
+        <MetaProvider>
+          <ThemeProvider defaultTheme="system" storageKey="nikala-theme">
+            {/* Anti-FOUC script executes synchronously before hydration */}
+            <ThemeScript storageKey="nikala-theme" />
+            <Suspense>{props.children}</Suspense>
+          </ThemeProvider>
+        </MetaProvider>
+      )}
+    >
+      <FileRoutes />
+    </Router>
+  );
+}
+```
+
+#### Vite / Tauri (SPA)
+
+For client-only SPA applications, wrap your root `<App />` component in `src/index.tsx`.
+
+```tsx
+// src/index.tsx
+import { render } from "solid-js/web";
+import { ThemeProvider } from "@/providers/theme-provider";
+import App from "./App";
+import "./index.css";
+
+render(
+  () => (
+    <ThemeProvider defaultTheme="system" storageKey="nikala-theme">
+      <App />
+    </ThemeProvider>
+  ),
+  document.getElementById("root")!
+);
+```
+
+### 2. Prevent Flash of Unstyled Content (Anti-FOUC)
+
+In SSR environments like SolidStart, pages render on the server with default colors before client JavaScript loads. If a user prefers dark mode, they might experience a jarring white flash.
+
+`<ThemeScript />` injects an inline script that executes synchronously in the browser before stylesheets parse. It inspects `localStorage` and system media queries, adding the `.dark` or `.light` class to `document.documentElement` immediately.
+
+### 3. Add ThemeToggle to Navigation
+
+Place `<ThemeToggle />` into your header, navbar, or titlebar actions slot:
+
+```tsx
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+
+export function Header() {
+  return (
+    <header class="flex items-center justify-between border-b px-4 py-2.5">
+      <div class="font-semibold text-sm">My Application</div>
+      <ThemeToggle mode="mini" effect="circular" />
+    </header>
+  );
+}
+```
+
+## Examples
+
+### Button Mode (Direct 1-Click Toggle)
+
+Pass `mode="button"` for a direct 1-click Dark/Light switcher without any dropdown menu.
+
+export function ButtonModeDemo() {
+  return (
+    <div class="flex items-center justify-center p-6">
+      <ThemeToggle mode="button" effect="circular" />
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="theme-toggle-button"
+  title="Button Mode"
+  command="bunx @nikala-ui/cli add theme-manager"
+  lang="tsx"
+  code={`import { ThemeToggle } from "@/components/ui/theme-toggle";
+
+export default function ButtonModeDemo() {
+  return (
+    <div class="flex items-center justify-center p-6">
+      <ThemeToggle mode="button" effect="circular" />
+    </div>
+  );
+}`}
+>
+  <ButtonModeDemo />
+</ComponentViewer>
+
+### Mini Mode (Dropdown Menu)
+
+Pass `mode="mini"` (default) for a compact dropdown menu with Light, Dark, and System options.
+
+export function MiniModeDemo() {
+  return (
+    <div class="flex items-center justify-center p-6">
+      <ThemeToggle mode="mini" effect="circular" />
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="theme-toggle-mini"
+  title="Mini Mode"
+  command="bunx @nikala-ui/cli add theme-manager"
+  lang="tsx"
+  code={`import { ThemeToggle } from "@/components/ui/theme-toggle";
+
+export default function MiniModeDemo() {
+  return (
+    <div class="flex items-center justify-center p-6">
+      <ThemeToggle mode="mini" effect="circular" />
+    </div>
+  );
+}`}
+>
+  <MiniModeDemo />
+</ComponentViewer>
+
+### Max Mode (Full Theme Customizer)
+
+Pass `mode="max"` for a full design customizer panel including color mode switches, 6 brand accent palette swatches, and global border-radius controls.
+
+export function MaxModeDemo() {
+  return (
+    <div class="flex items-center justify-center p-6">
+      <ThemeToggle mode="max" effect="circular" />
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="theme-toggle-max"
+  title="Max Mode"
+  command="bunx @nikala-ui/cli add theme-manager"
+  lang="tsx"
+  code={`import { ThemeToggle } from "@/components/ui/theme-toggle";
+
+export default function MaxModeDemo() {
+  return (
+    <div class="flex items-center justify-center p-6">
+      <ThemeToggle mode="max" effect="circular" />
+    </div>
+  );
+}`}
+>
+  <MaxModeDemo />
+</ComponentViewer>
+
+### Web View Transition Effects
+
+Theme changes can animate smoothly using the native Web View Transitions API with `effect="circular"`, `effect="fade"`, or `effect="none"`.
+
+export function EffectsDemo() {
+  return (
+    <div class="flex flex-wrap items-center justify-center gap-8 p-6">
+      <div class="flex flex-col items-center gap-2">
+        <span class="text-xs text-muted-foreground font-mono">effect="circular"</span>
+        <ThemeToggle mode="mini" effect="circular" />
+      </div>
+      <div class="flex flex-col items-center gap-2">
+        <span class="text-xs text-muted-foreground font-mono">effect="fade"</span>
+        <ThemeToggle mode="mini" effect="fade" />
+      </div>
+      <div class="flex flex-col items-center gap-2">
+        <span class="text-xs text-muted-foreground font-mono">effect="none"</span>
+        <ThemeToggle mode="mini" effect="none" />
+      </div>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="theme-toggle-effects"
+  title="View Transition Effects"
+  command="bunx @nikala-ui/cli add theme-manager"
+  lang="tsx"
+  code={`import { ThemeToggle } from "@/components/ui/theme-toggle";
+
+export default function EffectsDemo() {
+  return (
+    <div class="flex flex-wrap items-center justify-center gap-8 p-6">
+      <div class="flex flex-col items-center gap-2">
+        <span class="text-xs text-muted-foreground font-mono">effect="circular"</span>
+        <ThemeToggle mode="mini" effect="circular" />
+      </div>
+
+      <div class="flex flex-col items-center gap-2">
+        <span class="text-xs text-muted-foreground font-mono">effect="fade"</span>
+        <ThemeToggle mode="mini" effect="fade" />
+      </div>
+
+      <div class="flex flex-col items-center gap-2">
+        <span class="text-xs text-muted-foreground font-mono">effect="none"</span>
+        <ThemeToggle mode="mini" effect="none" />
+      </div>
+    </div>
+  );
+}`}
+>
+  <EffectsDemo />
+</ComponentViewer>
+
+> **Platform Note:** View Transitions are natively supported in Chromium browsers, Microsoft Edge WebView2 (Tauri on Windows), and Apple WKWebView (Tauri on macOS / Safari 18+). In Tauri Linux environments with WebKitGTK, View Transitions automatically degrade to instant mode (`effect="none"`) to prevent WebKitGTK hardware layer faults.
+
+### Programmatic Control (`useTheme`)
+
+Access and manipulate active theme mode, brand accent color, and border radius anywhere in your component tree using the `useTheme()` hook.
+
+export function ProgrammaticDemo() {
+  const { theme, setTheme, accent, setAccent, radius, setRadius } = useTheme();
+
+  return (
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 p-6">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setTheme(theme() === "dark" ? "light" : "dark")}
+      >
+        Toggle Mode ({theme()})
+      </Button>
+
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          const accents = ["yellow", "red", "violet", "sky", "emerald", "zinc"];
+          const current = accent() || "yellow";
+          const next = accents[(accents.indexOf(current) + 1) % accents.length];
+          setAccent(next);
+        }}
+      >
+        Cycle Accent ({accent() || "default"})
+      </Button>
+
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          const radii = ["0", "0.3", "0.5", "0.75", "1.0"];
+          const current = radius() || "0.5";
+          const next = radii[(radii.indexOf(current) + 1) % radii.length];
+          setRadius(next);
+        }}
+      >
+        Cycle Radius ({radius() || "0.5"}rem)
+      </Button>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="theme-programmatic"
+  title="Programmatic Control"
+  command="bunx @nikala-ui/cli add theme-manager"
+  lang="tsx"
+  code={`import { useTheme } from "@/providers/theme-provider";
+import { Button } from "@/components/ui/button";
+
+export default function ProgrammaticDemo() {
+  const { theme, setTheme, accent, setAccent, radius, setRadius } = useTheme();
+
+  return (
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 p-6">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setTheme(theme() === "dark" ? "light" : "dark")}
+      >
+        Toggle Mode ({theme()})
+      </Button>
+
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          const accents = ["yellow", "red", "violet", "sky", "emerald", "zinc"];
+          const current = accent() || "yellow";
+          const next = accents[(accents.indexOf(current) + 1) % accents.length];
+          setAccent(next);
+        }}
+      >
+        Cycle Accent ({accent() || "default"})
+      </Button>
+
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          const radii = ["0", "0.3", "0.5", "0.75", "1.0"];
+          const current = radius() || "0.5";
+          const next = radii[(radii.indexOf(current) + 1) % radii.length];
+          setRadius(next);
+        }}
+      >
+        Cycle Radius ({radius() || "0.5"}rem)
+      </Button>
+    </div>
+  );
+}`}
+>
+  <ProgrammaticDemo />
+</ComponentViewer>
+
+## API Reference
+
+### ThemeToggle
+
+<ApiTable
+  title="ThemeToggle"
+  items={[
+    {
+      prop: "mode",
+      type: '"button" | "mini" | "max"',
+      default: '"mini"',
+      description: 'Presentation mode: "button" (direct 1-click toggle), "mini" (compact dropdown menu), or "max" (full customizer panel with accents and radius).',
+    },
+    {
+      prop: "effect",
+      type: '"none" | "circular" | "fade"',
+      default: '"none"',
+      description: "Web View Transition animation effect applied when switching theme modes.",
+    },
+    {
+      prop: "variant",
+      type: '"default" | "destructive" | "outline" | "secondary" | "ghost" | "link"',
+      default: '"ghost"',
+      description: "Visual appearance style variant of the toggle button or trigger.",
+    },
+    {
+      prop: "size",
+      type: '"default" | "sm" | "lg" | "icon"',
+      default: '"icon"',
+      description: "Size scale of the toggle button.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the root trigger button.",
+    },
+  ]}
+/>
+
+### ThemeProvider
+
+<ApiTable
+  title="ThemeProvider"
+  items={[
+    {
+      prop: "defaultTheme",
+      type: '"light" | "dark" | "system"',
+      default: '"system"',
+      description: "Initial fallback theme mode on load if no saved preference exists in localStorage.",
+    },
+    {
+      prop: "storageKey",
+      type: "string",
+      default: '"nikala-theme"',
+      description: "LocalStorage key prefix used for persisting theme, accent, and radius preferences.",
+    },
+    {
+      prop: "defaultAccent",
+      type: '"yellow" | "red" | "violet" | "sky" | "emerald" | "zinc"',
+      description: "Initial primary brand accent color override applied on startup.",
+    },
+    {
+      prop: "defaultRadius",
+      type: '"0" | "0.3" | "0.5" | "0.75" | "1.0"',
+      description: "Initial border radius override in rem units applied on startup.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Application components wrapped by the provider context.",
+    },
+  ]}
+/>
+
+### ThemeScript
+
+<ApiTable
+  title="ThemeScript"
+  items={[
+    {
+      prop: "storageKey",
+      type: "string",
+      default: '"nikala-theme"',
+      description: "LocalStorage key prefix used by the pre-hydration inline script.",
+    },
+    {
+      prop: "defaultTheme",
+      type: '"light" | "dark" | "system"',
+      default: '"system"',
+      description: "Initial fallback theme mode before hydration if no saved preference exists.",
+    },
+  ]}
+/>
+
+### useTheme
+
+<ApiTable
+  title="useTheme Return Value"
+  items={[
+    {
+      prop: "theme",
+      type: 'Accessor<"light" | "dark" | "system">',
+      description: "Active user preference theme mode signal.",
+    },
+    {
+      prop: "setTheme",
+      type: '(theme: "light" | "dark" | "system") => void',
+      description: "Setter function to update active theme mode and persist to localStorage.",
+    },
+    {
+      prop: "accent",
+      type: "Accessor<AccentColor | undefined>",
+      description: "Active primary brand accent color name signal.",
+    },
+    {
+      prop: "setAccent",
+      type: "(accent: AccentColor) => void",
+      description: "Setter function to update brand accent color palette and CSS variables.",
+    },
+    {
+      prop: "radius",
+      type: "Accessor<Radius | undefined>",
+      description: "Active border radius in rem units signal.",
+    },
+    {
+      prop: "setRadius",
+      type: "(radius: Radius) => void",
+      description: "Setter function to update global --radius CSS variable.",
+    },
+  ]}
+/>

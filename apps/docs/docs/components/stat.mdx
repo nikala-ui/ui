@@ -1,0 +1,581 @@
+---
+title: Stat / Metric
+description: Display key performance indicators, statistics, financial data, and metrics with trends and icons.
+addedAt: 2026-09-12
+---
+
+import {
+  Stat,
+  StatGroup,
+  StatHeader,
+  StatLabel,
+  StatIcon,
+  StatValue,
+  StatUnit,
+  StatTrend,
+  StatHelpText,
+} from "@/components/ui/stat";
+import {
+  DollarSign,
+  Users,
+  CreditCard,
+  Activity,
+  Zap,
+  ShieldCheck,
+} from "lucide-solid";
+
+<ComponentViewer
+  name="stat"
+  title="Stat"
+  command="bunx @nikala-ui/cli add stat"
+  lang="tsx"
+  code={`import {
+  Stat,
+  StatGroup,
+  StatHeader,
+  StatLabel,
+  StatIcon,
+  StatValue,
+  StatUnit,
+  StatTrend,
+  StatHelpText,
+} from "@/components/ui/stat";
+import {
+  DollarSign,
+  Users,
+  CreditCard,
+  Activity,
+} from "lucide-solid";
+
+export default function StatDemo() {
+  return (
+    <StatGroup columns={1} class="grid-cols-1 @sm:grid-cols-2 @4xl:grid-cols-4">
+      <Stat>
+        <StatHeader>
+          <StatLabel>Total Revenue</StatLabel>
+          <StatIcon>
+            <DollarSign class="size-4" />
+          </StatIcon>
+        </StatHeader>
+        <StatValue>
+          <StatUnit>$</StatUnit>
+          <span>45,231.89</span>
+        </StatValue>
+        <StatHelpText>
+          <StatTrend type="up">+20.1%</StatTrend>
+          <span>vs last month</span>
+        </StatHelpText>
+      </Stat>
+
+      <Stat>
+        <StatHeader>
+          <StatLabel>Subscriptions</StatLabel>
+          <StatIcon>
+            <Users class="size-4" />
+          </StatIcon>
+        </StatHeader>
+        <StatValue>+2,350</StatValue>
+        <StatHelpText>
+          <StatTrend type="up">+180.1%</StatTrend>
+          <span>vs last month</span>
+        </StatHelpText>
+      </Stat>
+
+      <Stat>
+        <StatHeader>
+          <StatLabel>Sales Count</StatLabel>
+          <StatIcon>
+            <CreditCard class="size-4" />
+          </StatIcon>
+        </StatHeader>
+        <StatValue>12,234</StatValue>
+        <StatHelpText>
+          <StatTrend type="up">+19%</StatTrend>
+          <span>vs last month</span>
+        </StatHelpText>
+      </Stat>
+
+      <Stat>
+        <StatHeader>
+          <StatLabel>Active Now</StatLabel>
+          <StatIcon>
+            <Activity class="size-4" />
+          </StatIcon>
+        </StatHeader>
+        <StatValue>+573</StatValue>
+        <StatHelpText>
+          <StatTrend type="down">-4.2%</StatTrend>
+          <span>vs last hour</span>
+        </StatHelpText>
+      </Stat>
+    </StatGroup>
+  );
+}`}
+>
+  <div class="@container w-full p-2">
+    <StatGroup columns={1} class="grid-cols-1 @sm:grid-cols-2 @4xl:grid-cols-4">
+      <Stat>
+        <StatHeader>
+          <StatLabel>Total Revenue</StatLabel>
+          <StatIcon>
+            <DollarSign class="size-4" />
+          </StatIcon>
+        </StatHeader>
+        <StatValue>
+          <StatUnit>$</StatUnit>
+          <span>45,231.89</span>
+        </StatValue>
+        <StatHelpText>
+          <StatTrend type="up">+20.1%</StatTrend>
+          <span>vs last month</span>
+        </StatHelpText>
+      </Stat>
+
+      <Stat>
+        <StatHeader>
+          <StatLabel>Subscriptions</StatLabel>
+          <StatIcon>
+            <Users class="size-4" />
+          </StatIcon>
+        </StatHeader>
+        <StatValue>+2,350</StatValue>
+        <StatHelpText>
+          <StatTrend type="up">+180.1%</StatTrend>
+          <span>vs last month</span>
+        </StatHelpText>
+      </Stat>
+
+      <Stat>
+        <StatHeader>
+          <StatLabel>Sales Count</StatLabel>
+          <StatIcon>
+            <CreditCard class="size-4" />
+          </StatIcon>
+        </StatHeader>
+        <StatValue>12,234</StatValue>
+        <StatHelpText>
+          <StatTrend type="up">+19%</StatTrend>
+          <span>vs last month</span>
+        </StatHelpText>
+      </Stat>
+
+      <Stat>
+        <StatHeader>
+          <StatLabel>Active Now</StatLabel>
+          <StatIcon>
+            <Activity class="size-4" />
+          </StatIcon>
+        </StatHeader>
+        <StatValue>+573</StatValue>
+        <StatHelpText>
+          <StatTrend type="down">-4.2%</StatTrend>
+          <span>vs last hour</span>
+        </StatHelpText>
+      </Stat>
+    </StatGroup>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  Stat,
+  StatGroup,
+  StatHeader,
+  StatLabel,
+  StatIcon,
+  StatValue,
+  StatUnit,
+  StatTrend,
+  StatHelpText,
+} from "@/components/ui/stat";
+```
+
+## Examples
+
+### Visual Style Variants
+
+Choose between `default`, `flat`, and `bordered` card presentations for different hierarchy levels.
+
+<ComponentViewer
+  name="stat-variants"
+  title="Visual Style Variants"
+  lang="tsx"
+  code={`import {
+  Stat,
+  StatGroup,
+  StatHeader,
+  StatLabel,
+  StatIcon,
+  StatValue,
+  StatUnit,
+  StatTrend,
+  StatHelpText,
+} from "@/components/ui/stat";
+import { Users, Zap, ShieldCheck } from "lucide-solid";
+
+export default function StatVariantsDemo() {
+  return (
+    <StatGroup columns={1} class="grid-cols-1 @sm:grid-cols-2 @4xl:grid-cols-3">
+      {/* 1. Default Card */}
+      <Stat variant="default">
+        <StatHeader>
+          <StatLabel>Monthly Active</StatLabel>
+          <StatIcon><Users class="size-4" /></StatIcon>
+        </StatHeader>
+        <StatValue>84,200</StatValue>
+        <StatHelpText>
+          <StatTrend type="up">+14.2%</StatTrend>
+          <span>Default card</span>
+        </StatHelpText>
+      </Stat>
+
+      {/* 2. Flat Style */}
+      <Stat variant="flat">
+        <StatHeader>
+          <StatLabel>API Requests</StatLabel>
+          <StatIcon><Zap class="size-4" /></StatIcon>
+        </StatHeader>
+        <StatValue>1.4M</StatValue>
+        <StatHelpText>
+          <StatTrend type="neutral">0.0%</StatTrend>
+          <span>Flat muted</span>
+        </StatHelpText>
+      </Stat>
+
+      {/* 3. Bordered Style */}
+      <Stat variant="bordered">
+        <StatHeader>
+          <StatLabel>Error Rate</StatLabel>
+          <StatIcon><ShieldCheck class="size-4" /></StatIcon>
+        </StatHeader>
+        <StatValue>
+          <span>0.02</span>
+          <StatUnit>%</StatUnit>
+        </StatValue>
+        <StatHelpText>
+          <StatTrend type="down">-0.8%</StatTrend>
+          <span>High contrast</span>
+        </StatHelpText>
+      </Stat>
+    </StatGroup>
+  );
+}`}
+>
+  <div class="@container w-full p-2">
+    <StatGroup columns={1} class="grid-cols-1 @sm:grid-cols-2 @4xl:grid-cols-3">
+      <Stat variant="default">
+        <StatHeader>
+          <StatLabel>Monthly Active</StatLabel>
+          <StatIcon><Users class="size-4" /></StatIcon>
+        </StatHeader>
+        <StatValue>84,200</StatValue>
+        <StatHelpText>
+          <StatTrend type="up">+14.2%</StatTrend>
+          <span>Default card</span>
+        </StatHelpText>
+      </Stat>
+
+      <Stat variant="flat">
+        <StatHeader>
+          <StatLabel>API Requests</StatLabel>
+          <StatIcon><Zap class="size-4" /></StatIcon>
+        </StatHeader>
+        <StatValue>1.4M</StatValue>
+        <StatHelpText>
+          <StatTrend type="neutral">0.0%</StatTrend>
+          <span>Flat muted</span>
+        </StatHelpText>
+      </Stat>
+
+      <Stat variant="bordered">
+        <StatHeader>
+          <StatLabel>Error Rate</StatLabel>
+          <StatIcon><ShieldCheck class="size-4" /></StatIcon>
+        </StatHeader>
+        <StatValue>
+          <span>0.02</span>
+          <StatUnit>%</StatUnit>
+        </StatValue>
+        <StatHelpText>
+          <StatTrend type="down">-0.8%</StatTrend>
+          <span>High contrast</span>
+        </StatHelpText>
+      </Stat>
+    </StatGroup>
+  </div>
+</ComponentViewer>
+
+### Hero Social Proof Stats
+
+Use `variant="ghost"` with center alignment to render high-impact statistics for landing page hero sections.
+
+<ComponentViewer
+  name="stat-hero"
+  title="Hero Social Proof Stats"
+  lang="tsx"
+  code={`import {
+  Stat,
+  StatLabel,
+  StatValue,
+} from "@/components/ui/stat";
+
+export default function HeroStatsDemo() {
+  return (
+    <div class="grid grid-cols-1 @sm:grid-cols-2 @4xl:grid-cols-4 gap-6 text-center p-6 rounded-lg border border-border bg-card shadow-2xs w-full">
+      <Stat variant="ghost" class="items-center">
+        <StatValue class="text-3xl sm:text-4xl text-primary font-extrabold">100k+</StatValue>
+        <StatLabel class="text-sm font-medium mt-1">Active Developers</StatLabel>
+        <div class="text-xs text-muted-foreground mt-0.5">Worldwide community</div>
+      </Stat>
+
+      <Stat variant="ghost" class="items-center">
+        <StatValue class="text-3xl sm:text-4xl text-primary font-extrabold">99.99%</StatValue>
+        <StatLabel class="text-sm font-medium mt-1">Uptime SLA</StatLabel>
+        <div class="text-xs text-muted-foreground mt-0.5">Enterprise reliability</div>
+      </Stat>
+
+      <Stat variant="ghost" class="items-center">
+        <StatValue class="text-3xl sm:text-4xl text-primary font-extrabold">40+</StatValue>
+        <StatLabel class="text-sm font-medium mt-1">Reactive Hooks</StatLabel>
+        <div class="text-xs text-muted-foreground mt-0.5">Fine-grained SolidJS</div>
+      </Stat>
+
+      <Stat variant="ghost" class="items-center">
+        <StatValue class="text-3xl sm:text-4xl text-primary font-extrabold">&lt; 1ms</StatValue>
+        <StatLabel class="text-sm font-medium mt-1">Signal Latency</StatLabel>
+        <div class="text-xs text-muted-foreground mt-0.5">Zero VDOM overhead</div>
+      </Stat>
+    </div>
+  );
+}`}
+>
+  <div class="@container w-full p-2">
+    <div class="grid grid-cols-1 @sm:grid-cols-2 @4xl:grid-cols-4 gap-6 text-center p-6 rounded-lg border border-border bg-card shadow-2xs w-full">
+      <Stat variant="ghost" class="items-center">
+        <StatValue class="text-3xl sm:text-4xl text-primary font-extrabold">100k+</StatValue>
+        <StatLabel class="text-sm font-medium mt-1">Active Developers</StatLabel>
+        <div class="text-xs text-muted-foreground mt-0.5">Worldwide community</div>
+      </Stat>
+
+      <Stat variant="ghost" class="items-center">
+        <StatValue class="text-3xl sm:text-4xl text-primary font-extrabold">99.99%</StatValue>
+        <StatLabel class="text-sm font-medium mt-1">Uptime SLA</StatLabel>
+        <div class="text-xs text-muted-foreground mt-0.5">Enterprise reliability</div>
+      </Stat>
+
+      <Stat variant="ghost" class="items-center">
+        <StatValue class="text-3xl sm:text-4xl text-primary font-extrabold">40+</StatValue>
+        <StatLabel class="text-sm font-medium mt-1">Reactive Hooks</StatLabel>
+        <div class="text-xs text-muted-foreground mt-0.5">Fine-grained SolidJS</div>
+      </Stat>
+
+      <Stat variant="ghost" class="items-center">
+        <StatValue class="text-3xl sm:text-4xl text-primary font-extrabold">&lt; 1ms</StatValue>
+        <StatLabel class="text-sm font-medium mt-1">Signal Latency</StatLabel>
+        <div class="text-xs text-muted-foreground mt-0.5">Zero VDOM overhead</div>
+      </Stat>
+    </div>
+  </div>
+</ComponentViewer>
+
+### Single Target Stat
+
+A compact single card for tracking target progression and key performance indicators.
+
+<ComponentViewer
+  name="stat-single"
+  title="Single Target Stat"
+  lang="tsx"
+  code={`import {
+  Stat,
+  StatHeader,
+  StatLabel,
+  StatIcon,
+  StatValue,
+  StatUnit,
+  StatTrend,
+  StatHelpText,
+} from "@/components/ui/stat";
+import { Zap } from "lucide-solid";
+
+export default function SingleStatDemo() {
+  return (
+    <Stat class="w-full max-w-xs">
+      <StatHeader>
+        <StatLabel>Quarterly Goal</StatLabel>
+        <StatIcon><Zap class="size-4 text-primary" /></StatIcon>
+      </StatHeader>
+      <StatValue>
+        <StatUnit>$</StatUnit>
+        <span>128,450</span>
+      </StatValue>
+      <StatHelpText>
+        <StatTrend type="up">+12.5%</StatTrend>
+        <span>85% of $150k target</span>
+      </StatHelpText>
+    </Stat>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <Stat class="w-full max-w-xs">
+      <StatHeader>
+        <StatLabel>Quarterly Goal</StatLabel>
+        <StatIcon><Zap class="size-4 text-primary" /></StatIcon>
+      </StatHeader>
+      <StatValue>
+        <StatUnit>$</StatUnit>
+        <span>128,450</span>
+      </StatValue>
+      <StatHelpText>
+        <StatTrend type="up">+12.5%</StatTrend>
+        <span>85% of $150k target</span>
+      </StatHelpText>
+    </Stat>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Stat Props"
+  items={[
+    {
+      prop: "variant",
+      type: '"default" | "flat" | "bordered" | "ghost"',
+      default: '"default"',
+      description: "Visual container styling variant.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes applied to the card.",
+    },
+    {
+      prop: "...rest",
+      type: "JSX.HTMLAttributes<HTMLDivElement>",
+      default: "-",
+      description: "Standard HTML attributes forwarded to the container element.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="StatGroup Props"
+  items={[
+    {
+      prop: "columns",
+      type: "1 | 2 | 3 | 4 | 5",
+      default: "4",
+      description: "Default grid column split across responsive breakpoints.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Custom grid layout or gap classes.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="StatTrend Props"
+  items={[
+    {
+      prop: "type",
+      type: '"up" | "down" | "neutral"',
+      default: '"up"',
+      description: "Trend direction controlling color tokens and arrow indicator.",
+    },
+    {
+      prop: "hideIcon",
+      type: "boolean",
+      default: "false",
+      description: "Hides the trending up, down, or neutral chevron arrow icon.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="StatValue Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Styling classes for the primary numeric display.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="StatUnit Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Styling classes for the currency or unit symbol.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="StatHeader Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Flex row container classes for top label and icon.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="StatLabel Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Styling classes for the descriptive title.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="StatIcon Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Styling classes for the icon container.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="StatHelpText Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Bottom row container classes for trends and context notes.",
+    },
+  ]}
+/>
+

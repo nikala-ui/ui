@@ -1,0 +1,184 @@
+---
+title: Button
+description: Displays an interactive button component with multiple style variants, predefined sizes, and loading state.
+addedAt: 2026-09-05
+---
+
+import { Button } from "@/components/ui/button";
+import { Plus, Mail, ArrowRight, Trash2 } from "lucide-solid";
+
+<ComponentViewer
+  name="button"
+  title="Button"
+  command="bunx @nikala-ui/cli add button"
+  lang="tsx"
+  code={`<Button>Button</Button>`}
+>
+  <Button>Button</Button>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Button } from "@/components/ui/button";
+```
+
+## Examples
+
+### Variants
+
+Supports `default`, `secondary`, `destructive`, `outline`, `ghost`, and `link` visual styles.
+
+<ComponentViewer
+  name="button-variants"
+  title="Button variants"
+  lang="tsx"
+  code={`<div class="flex flex-wrap items-center gap-3">
+  <Button variant="default">Default</Button>
+  <Button variant="secondary">Secondary</Button>
+  <Button variant="destructive">Destructive</Button>
+  <Button variant="outline">Outline</Button>
+  <Button variant="ghost">Ghost</Button>
+  <Button variant="link">Link</Button>
+</div>`}
+>
+  <div class="flex flex-wrap items-center gap-3">
+    <Button variant="default">Default</Button>
+    <Button variant="secondary">Secondary</Button>
+    <Button variant="destructive">Destructive</Button>
+    <Button variant="outline">Outline</Button>
+    <Button variant="ghost">Ghost</Button>
+    <Button variant="link">Link</Button>
+  </div>
+</ComponentViewer>
+
+### Sizes
+
+Use the `size` prop to choose from `xs`, `sm`, `default`, `lg`, or `icon`.
+
+<ComponentViewer
+  name="button-sizes"
+  title="Button sizes"
+  lang="tsx"
+  code={`<div class="flex flex-wrap items-center gap-3">
+  <Button size="xs">Extra Small</Button>
+  <Button size="sm">Small</Button>
+  <Button size="default">Default</Button>
+  <Button size="lg">Large</Button>
+  <Button size="icon" variant="outline" aria-label="Add item">
+    <Plus class="size-4" />
+  </Button>
+</div>`}
+>
+  <div class="flex flex-wrap items-center gap-3">
+    <Button size="xs">Extra Small</Button>
+    <Button size="sm">Small</Button>
+    <Button size="default">Default</Button>
+    <Button size="lg">Large</Button>
+    <Button size="icon" variant="outline" aria-label="Add item">
+      <Plus class="size-4" />
+    </Button>
+  </div>
+</ComponentViewer>
+
+### Loading State
+
+Pass `loading` to display a spinning indicator and prevent user interactions while processing.
+
+<ComponentViewer
+  name="button-loading"
+  title="Loading button"
+  lang="tsx"
+  code={`<div class="flex flex-wrap items-center gap-3">
+  <Button loading>Saving changes...</Button>
+  <Button variant="secondary" loading>Please wait</Button>
+</div>`}
+>
+  <div class="flex flex-wrap items-center gap-3">
+    <Button loading>Saving changes...</Button>
+    <Button variant="secondary" loading>Please wait</Button>
+  </div>
+</ComponentViewer>
+
+### With Icons
+
+Combine text with icons from `lucide-solid` for enhanced visual affordance.
+
+<ComponentViewer
+  name="button-icons"
+  title="Button with icons"
+  lang="tsx"
+  code={`<div class="flex flex-wrap items-center gap-3">
+  <Button>
+    <Mail class="size-4" />
+    Login with Email
+  </Button>
+  <Button variant="outline">
+    Next Step
+    <ArrowRight class="size-4" />
+  </Button>
+  <Button variant="destructive">
+    <Trash2 class="size-4" />
+    Delete Account
+  </Button>
+</div>`}
+>
+  <div class="flex flex-wrap items-center gap-3">
+    <Button><Mail class="size-4" /> Login with Email</Button>
+    <Button variant="outline">Next Step <ArrowRight class="size-4" /></Button>
+    <Button variant="destructive"><Trash2 class="size-4" /> Delete Account</Button>
+  </div>
+</ComponentViewer>
+
+### Disabled State
+
+Add the `disabled` attribute to disable interaction and dim opacity.
+
+<ComponentViewer
+  name="button-disabled"
+  title="Disabled button"
+  lang="tsx"
+  code={`<div class="flex flex-wrap items-center gap-3">
+  <Button disabled>Disabled Button</Button>
+  <Button variant="outline" disabled>Disabled Outline</Button>
+</div>`}
+>
+  <div class="flex flex-wrap items-center gap-3">
+    <Button disabled>Disabled Button</Button>
+    <Button variant="outline" disabled>Disabled Outline</Button>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Button"
+  items={[
+    {
+      prop: "variant",
+      type: '"default" | "secondary" | "destructive" | "outline" | "ghost" | "link"',
+      default: '"default"',
+      description: "Visual style variant of the button.",
+    },
+    {
+      prop: "size",
+      type: '"xs" | "sm" | "default" | "lg" | "icon"',
+      default: '"default"',
+      description: "Predefined sizing dimensions.",
+    },
+    {
+      prop: "loading",
+      type: "boolean",
+      default: "false",
+      description: "Displays a spinner and sets aria-busy while active.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables interaction and reduces opacity.",
+    },
+  ]}
+/>

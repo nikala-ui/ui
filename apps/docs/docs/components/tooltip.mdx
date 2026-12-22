@@ -1,0 +1,435 @@
+---
+title: Tooltip
+description: A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it, built on Kobalte primitives.
+addedAt: 2026-09-12
+---
+
+import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipArrow,
+} from "@/components/ui/tooltip";
+import { Plus, Heart, Share2, Settings, Bookmark } from "lucide-solid";
+
+A popup that displays contextual assistance when an element receives keyboard focus or the mouse hovers over it. Built on Kobalte primitives with fine-grained SolidJS reactivity, floating placement logic, collision detection, and customizable open delays.
+
+export function TooltipHeroDemo() {
+  return (
+    <div class="flex items-center justify-center p-6">
+      <Tooltip openDelay={200}>
+        <TooltipTrigger as={Button} variant="outline" class="gap-2">
+          <Bookmark class="size-4" />
+          <span>Hover Me</span>
+        </TooltipTrigger>
+        <TooltipContent>
+          <TooltipArrow />
+          <div class="flex items-center gap-2">
+            <span>Add to bookmarks</span>
+            <kbd class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[10px] text-muted-foreground">⌘B</kbd>
+          </div>
+        </TooltipContent>
+      </Tooltip>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="tooltip"
+  title="Tooltip"
+  command="bunx @nikala-ui/cli add tooltip"
+  lang="tsx"
+  code={`import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipArrow,
+} from "@/components/ui/tooltip";
+import { Bookmark } from "lucide-solid";
+
+export default function TooltipDemo() {
+  return (
+    <Tooltip openDelay={200}>
+      <TooltipTrigger as={Button} variant="outline" class="gap-2">
+        <Bookmark class="size-4" />
+        <span>Hover Me</span>
+      </TooltipTrigger>
+      <TooltipContent>
+        <TooltipArrow />
+        <div class="flex items-center gap-2">
+          <span>Add to bookmarks</span>
+          <kbd class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[10px] text-muted-foreground">⌘B</kbd>
+        </div>
+      </TooltipContent>
+    </Tooltip>
+  );
+}`}
+>
+  <TooltipHeroDemo />
+</ComponentViewer>
+
+## Usage
+
+Import the tooltip components into your SolidJS application:
+
+```tsx
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipArrow,
+} from "@/components/ui/tooltip";
+```
+
+## Examples
+
+### Placements
+
+Position tooltips relative to the trigger element using `placement="top"`, `"bottom"`, `"left"`, or `"right"`.
+
+export function TooltipPlacementsDemo() {
+  return (
+    <div class="flex flex-wrap items-center justify-center gap-4 p-6">
+      <Tooltip placement="top" openDelay={150}>
+        <TooltipTrigger as={Button} variant="outline">
+          Top
+        </TooltipTrigger>
+        <TooltipContent>
+          <TooltipArrow />
+          <span>Tooltip on Top</span>
+        </TooltipContent>
+      </Tooltip>
+
+      <Tooltip placement="bottom" openDelay={150}>
+        <TooltipTrigger as={Button} variant="outline">
+          Bottom
+        </TooltipTrigger>
+        <TooltipContent>
+          <TooltipArrow />
+          <span>Tooltip on Bottom</span>
+        </TooltipContent>
+      </Tooltip>
+
+      <Tooltip placement="left" openDelay={150}>
+        <TooltipTrigger as={Button} variant="outline">
+          Left
+        </TooltipTrigger>
+        <TooltipContent>
+          <TooltipArrow />
+          <span>Tooltip on Left</span>
+        </TooltipContent>
+      </Tooltip>
+
+      <Tooltip placement="right" openDelay={150}>
+        <TooltipTrigger as={Button} variant="outline">
+          Right
+        </TooltipTrigger>
+        <TooltipContent>
+          <TooltipArrow />
+          <span>Tooltip on Right</span>
+        </TooltipContent>
+      </Tooltip>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="tooltip-placements"
+  title="Placements"
+  command="bunx @nikala-ui/cli add tooltip"
+  lang="tsx"
+  code={`import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipArrow,
+} from "@/components/ui/tooltip";
+
+export default function PlacementsDemo() {
+  return (
+    <div class="flex flex-wrap items-center gap-4">
+      <Tooltip placement="top">
+        <TooltipTrigger as={Button} variant="outline">Top</TooltipTrigger>
+        <TooltipContent><TooltipArrow />Tooltip on Top</TooltipContent>
+      </Tooltip>
+
+      <Tooltip placement="bottom">
+        <TooltipTrigger as={Button} variant="outline">Bottom</TooltipTrigger>
+        <TooltipContent><TooltipArrow />Tooltip on Bottom</TooltipContent>
+      </Tooltip>
+
+      <Tooltip placement="left">
+        <TooltipTrigger as={Button} variant="outline">Left</TooltipTrigger>
+        <TooltipContent><TooltipArrow />Tooltip on Left</TooltipContent>
+      </Tooltip>
+
+      <Tooltip placement="right">
+        <TooltipTrigger as={Button} variant="outline">Right</TooltipTrigger>
+        <TooltipContent><TooltipArrow />Tooltip on Right</TooltipContent>
+      </Tooltip>
+    </div>
+  );
+}`}
+>
+  <TooltipPlacementsDemo />
+</ComponentViewer>
+
+### Icon Button Toolbar
+
+Tooltips are especially useful for icon-only toolbar buttons to provide clear accessible labels.
+
+export function TooltipIconsDemo() {
+  return (
+    <div class="flex items-center justify-center gap-2 rounded-lg border border-border p-3 bg-card">
+      <Tooltip openDelay={200}>
+        <TooltipTrigger as={Button} variant="ghost" size="icon" aria-label="New Item">
+          <Plus class="size-4" />
+        </TooltipTrigger>
+        <TooltipContent>
+          <TooltipArrow />
+          <span>Create new project</span>
+        </TooltipContent>
+      </Tooltip>
+
+      <Tooltip openDelay={200}>
+        <TooltipTrigger as={Button} variant="ghost" size="icon" aria-label="Favorite">
+          <Heart class="size-4" />
+        </TooltipTrigger>
+        <TooltipContent>
+          <TooltipArrow />
+          <span>Favorite</span>
+        </TooltipContent>
+      </Tooltip>
+
+      <Tooltip openDelay={200}>
+        <TooltipTrigger as={Button} variant="ghost" size="icon" aria-label="Share">
+          <Share2 class="size-4" />
+        </TooltipTrigger>
+        <TooltipContent>
+          <TooltipArrow />
+          <span>Share document</span>
+        </TooltipContent>
+      </Tooltip>
+
+      <Tooltip openDelay={200}>
+        <TooltipTrigger as={Button} variant="ghost" size="icon" aria-label="Settings">
+          <Settings class="size-4" />
+        </TooltipTrigger>
+        <TooltipContent>
+          <TooltipArrow />
+          <span>Settings</span>
+        </TooltipContent>
+      </Tooltip>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="tooltip-icons"
+  title="Icon Toolbar"
+  command="bunx @nikala-ui/cli add tooltip"
+  lang="tsx"
+  code={`import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipArrow,
+} from "@/components/ui/tooltip";
+import { Plus, Heart, Share2, Settings } from "lucide-solid";
+
+export default function IconToolbarDemo() {
+  return (
+    <div class="flex items-center gap-2 rounded-lg border border-border p-3 bg-card">
+      <Tooltip openDelay={200}>
+        <TooltipTrigger as={Button} variant="ghost" size="icon">
+          <Plus class="size-4" />
+        </TooltipTrigger>
+        <TooltipContent><TooltipArrow />Create new project</TooltipContent>
+      </Tooltip>
+
+      <Tooltip openDelay={200}>
+        <TooltipTrigger as={Button} variant="ghost" size="icon">
+          <Heart class="size-4" />
+        </TooltipTrigger>
+        <TooltipContent><TooltipArrow />Favorite</TooltipContent>
+      </Tooltip>
+
+      <Tooltip openDelay={200}>
+        <TooltipTrigger as={Button} variant="ghost" size="icon">
+          <Share2 class="size-4" />
+        </TooltipTrigger>
+        <TooltipContent><TooltipArrow />Share document</TooltipContent>
+      </Tooltip>
+
+      <Tooltip openDelay={200}>
+        <TooltipTrigger as={Button} variant="ghost" size="icon">
+          <Settings class="size-4" />
+        </TooltipTrigger>
+        <TooltipContent><TooltipArrow />Settings</TooltipContent>
+      </Tooltip>
+    </div>
+  );
+}`}
+>
+  <TooltipIconsDemo />
+</ComponentViewer>
+
+### Instant Open Delay
+
+By default Kobalte tooltips have a 700ms open delay. Pass `openDelay={0}` for instantaneous tooltips.
+
+export function TooltipInstantDemo() {
+  return (
+    <div class="flex items-center justify-center p-6">
+      <Tooltip openDelay={0} closeDelay={100}>
+        <TooltipTrigger as={Button} variant="outline">
+          Instant (0ms delay)
+        </TooltipTrigger>
+        <TooltipContent>
+          <TooltipArrow />
+          <span>Appears immediately without delay</span>
+        </TooltipContent>
+      </Tooltip>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="tooltip-instant"
+  title="Instant Delay"
+  command="bunx @nikala-ui/cli add tooltip"
+  lang="tsx"
+  code={`import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipArrow,
+} from "@/components/ui/tooltip";
+
+export default function InstantDemo() {
+  return (
+    <Tooltip openDelay={0} closeDelay={100}>
+      <TooltipTrigger as={Button} variant="outline">
+        Instant (0ms delay)
+      </TooltipTrigger>
+      <TooltipContent>
+        <TooltipArrow />
+        <span>Appears immediately without delay</span>
+      </TooltipContent>
+    </Tooltip>
+  );
+}`}
+>
+  <TooltipInstantDemo />
+</ComponentViewer>
+
+## API Reference
+
+### Tooltip
+
+<ApiTable
+  title="Tooltip"
+  items={[
+    {
+      prop: "placement",
+      type: '"top" | "bottom" | "left" | "right"',
+      default: '"top"',
+      description: "Preferred position of the tooltip popover relative to the trigger element.",
+    },
+    {
+      prop: "openDelay",
+      type: "number",
+      default: "700",
+      description: "Delay in milliseconds before the tooltip appears on hover or keyboard focus.",
+    },
+    {
+      prop: "closeDelay",
+      type: "number",
+      default: "300",
+      description: "Delay in milliseconds before the tooltip dismisses after pointer leave.",
+    },
+    {
+      prop: "open",
+      type: "boolean",
+      description: "Controlled open state of the tooltip.",
+    },
+    {
+      prop: "defaultOpen",
+      type: "boolean",
+      default: "false",
+      description: "Initial open state in uncontrolled mode.",
+    },
+    {
+      prop: "onOpenChange",
+      type: "(open: boolean) => void",
+      description: "Callback fired when the open state changes.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Whether the tooltip popup is suppressed from displaying.",
+    },
+  ]}
+/>
+
+### TooltipTrigger
+
+<ApiTable
+  title="TooltipTrigger"
+  items={[
+    {
+      prop: "as",
+      type: "ValidComponent",
+      default: '"button"',
+      description: "Underlying element or component to render as (e.g. Button).",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the trigger.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Target trigger element that activates the tooltip.",
+    },
+  ]}
+/>
+
+### TooltipContent
+
+<ApiTable
+  title="TooltipContent"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the tooltip popover bubble.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Tooltip text, keyboard shortcut, or TooltipArrow component.",
+    },
+  ]}
+/>
+
+### TooltipArrow
+
+<ApiTable
+  title="TooltipArrow"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to customize the SVG arrow pointer.",
+    },
+  ]}
+/>
+

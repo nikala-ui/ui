@@ -1,0 +1,464 @@
+---
+title: Context Menu
+description: Displays a contextual popup menu triggered by right-clicking target areas, built on Kobalte primitives.
+addedAt: 2026-09-12
+---
+
+import {
+  ContextMenu,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuCheckboxItem,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubTrigger,
+  ContextMenuSubContent,
+} from "@/components/ui/context-menu";
+
+<ComponentViewer
+  name="context-menu"
+  title="Context Menu"
+  command="bunx @nikala-ui/cli add context-menu"
+  lang="tsx"
+  allowOverflow={true}
+  code={`import {
+  ContextMenu,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuCheckboxItem,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubTrigger,
+  ContextMenuSubContent,
+} from "@/components/ui/context-menu";
+
+export default function ContextMenuHeroDemo() {
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger class="flex h-36 w-full max-w-sm items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 hover:bg-muted/40 transition-colors text-sm font-medium text-muted-foreground select-none cursor-context-menu">
+        Right-click inside this area
+      </ContextMenuTrigger>
+      <ContextMenuContent class="w-64">
+        <ContextMenuItem>Back <ContextMenuShortcut>⌘[</ContextMenuShortcut></ContextMenuItem>
+        <ContextMenuItem disabled>Forward <ContextMenuShortcut>⌘]</ContextMenuShortcut></ContextMenuItem>
+        <ContextMenuItem>Reload <ContextMenuShortcut>⌘R</ContextMenuShortcut></ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuCheckboxItem defaultChecked={true}>Show Bookmarks Bar <ContextMenuShortcut>⌘⇧B</ContextMenuShortcut></ContextMenuCheckboxItem>
+        <ContextMenuCheckboxItem>Show Full URLs</ContextMenuCheckboxItem>
+        <ContextMenuSeparator />
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>More Tools</ContextMenuSubTrigger>
+          <ContextMenuSubContent class="w-48">
+            <ContextMenuItem>Save Page As...</ContextMenuItem>
+            <ContextMenuItem>Create Shortcut...</ContextMenuItem>
+            <ContextMenuSeparator />
+            <ContextMenuItem>Developer Tools</ContextMenuItem>
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+        <ContextMenuSeparator />
+        <ContextMenuRadioGroup defaultValue="pedro">
+          <ContextMenuLabel>Profile</ContextMenuLabel>
+          <ContextMenuRadioItem value="pedro">Pedro Duarte</ContextMenuRadioItem>
+          <ContextMenuRadioItem value="colm">Colm Tuite</ContextMenuRadioItem>
+        </ContextMenuRadioGroup>
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <ContextMenu>
+      <ContextMenuTrigger class="flex h-36 w-full max-w-sm items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 hover:bg-muted/40 transition-colors text-sm font-medium text-muted-foreground select-none cursor-context-menu">
+        Right-click inside this area
+      </ContextMenuTrigger>
+      <ContextMenuContent class="w-64">
+        <ContextMenuItem>Back <ContextMenuShortcut>⌘[</ContextMenuShortcut></ContextMenuItem>
+        <ContextMenuItem disabled>Forward <ContextMenuShortcut>⌘]</ContextMenuShortcut></ContextMenuItem>
+        <ContextMenuItem>Reload <ContextMenuShortcut>⌘R</ContextMenuShortcut></ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuCheckboxItem defaultChecked={true}>Show Bookmarks Bar <ContextMenuShortcut>⌘⇧B</ContextMenuShortcut></ContextMenuCheckboxItem>
+        <ContextMenuCheckboxItem>Show Full URLs</ContextMenuCheckboxItem>
+        <ContextMenuSeparator />
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>More Tools</ContextMenuSubTrigger>
+          <ContextMenuSubContent class="w-48">
+            <ContextMenuItem>Save Page As...</ContextMenuItem>
+            <ContextMenuItem>Create Shortcut...</ContextMenuItem>
+            <ContextMenuSeparator />
+            <ContextMenuItem>Developer Tools</ContextMenuItem>
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+        <ContextMenuSeparator />
+        <ContextMenuRadioGroup defaultValue="pedro">
+          <ContextMenuLabel>Profile</ContextMenuLabel>
+          <ContextMenuRadioItem value="pedro">Pedro Duarte</ContextMenuRadioItem>
+          <ContextMenuRadioItem value="colm">Colm Tuite</ContextMenuRadioItem>
+        </ContextMenuRadioGroup>
+      </ContextMenuContent>
+    </ContextMenu>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component and sub-primitives into your SolidJS application:
+
+```tsx
+import {
+  ContextMenu,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuCheckboxItem,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubTrigger,
+  ContextMenuSubContent,
+} from "@/components/ui/context-menu";
+```
+
+## Examples
+
+### Checkbox & Radio Items
+
+Include selectable toggle options and single-choice radio groups within the context menu.
+
+<ComponentViewer
+  name="context-menu-checkbox-radio"
+  title="Checkbox & Radio items"
+  lang="tsx"
+  allowOverflow={true}
+  code={`<ContextMenu>
+  <ContextMenuTrigger class="flex h-32 w-full max-w-sm items-center justify-center rounded-lg border border-dashed border-border bg-card p-4 text-xs font-medium text-muted-foreground select-none cursor-context-menu">
+    Right-click to toggle view options
+  </ContextMenuTrigger>
+  <ContextMenuContent class="w-56">
+    <ContextMenuGroup>
+      <ContextMenuLabel>Appearance</ContextMenuLabel>
+      <ContextMenuSeparator />
+      <ContextMenuCheckboxItem defaultChecked={true}>Status Bar <ContextMenuShortcut>⌘S</ContextMenuShortcut></ContextMenuCheckboxItem>
+      <ContextMenuCheckboxItem defaultChecked={true}>Activity Bar <ContextMenuShortcut>⌘B</ContextMenuShortcut></ContextMenuCheckboxItem>
+      <ContextMenuCheckboxItem>Minimap</ContextMenuCheckboxItem>
+    </ContextMenuGroup>
+    <ContextMenuSeparator />
+    <ContextMenuRadioGroup defaultValue="system">
+      <ContextMenuLabel>Theme</ContextMenuLabel>
+      <ContextMenuRadioItem value="system">System</ContextMenuRadioItem>
+      <ContextMenuRadioItem value="light">Light</ContextMenuRadioItem>
+      <ContextMenuRadioItem value="dark">Dark</ContextMenuRadioItem>
+    </ContextMenuRadioGroup>
+  </ContextMenuContent>
+</ContextMenu>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <ContextMenu>
+      <ContextMenuTrigger class="flex h-32 w-full max-w-sm items-center justify-center rounded-lg border border-dashed border-border bg-card p-4 text-xs font-medium text-muted-foreground select-none cursor-context-menu">
+        Right-click to toggle view options
+      </ContextMenuTrigger>
+      <ContextMenuContent class="w-56">
+        <ContextMenuGroup>
+          <ContextMenuLabel>Appearance</ContextMenuLabel>
+          <ContextMenuSeparator />
+          <ContextMenuCheckboxItem defaultChecked={true}>Status Bar <ContextMenuShortcut>⌘S</ContextMenuShortcut></ContextMenuCheckboxItem>
+          <ContextMenuCheckboxItem defaultChecked={true}>Activity Bar <ContextMenuShortcut>⌘B</ContextMenuShortcut></ContextMenuCheckboxItem>
+          <ContextMenuCheckboxItem>Minimap</ContextMenuCheckboxItem>
+        </ContextMenuGroup>
+        <ContextMenuSeparator />
+        <ContextMenuRadioGroup defaultValue="system">
+          <ContextMenuLabel>Theme</ContextMenuLabel>
+          <ContextMenuRadioItem value="system">System</ContextMenuRadioItem>
+          <ContextMenuRadioItem value="light">Light</ContextMenuRadioItem>
+          <ContextMenuRadioItem value="dark">Dark</ContextMenuRadioItem>
+        </ContextMenuRadioGroup>
+      </ContextMenuContent>
+    </ContextMenu>
+  </div>
+</ComponentViewer>
+
+### Nested Submenus
+
+Organize secondary and auxiliary commands under cascading submenus using `ContextMenuSub`.
+
+<ComponentViewer
+  name="context-menu-submenus"
+  title="Nested submenus"
+  lang="tsx"
+  allowOverflow={true}
+  code={`<ContextMenu>
+  <ContextMenuTrigger class="flex h-32 w-full max-w-sm items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 p-4 text-xs font-medium text-muted-foreground select-none cursor-context-menu">
+    Right-click for file operations
+  </ContextMenuTrigger>
+  <ContextMenuContent class="w-56">
+    <ContextMenuItem>Open</ContextMenuItem>
+    <ContextMenuItem>Open With...</ContextMenuItem>
+    <ContextMenuSeparator />
+    <ContextMenuSub>
+      <ContextMenuSubTrigger>Share</ContextMenuSubTrigger>
+      <ContextMenuSubContent class="w-44">
+        <ContextMenuItem>Copy Link</ContextMenuItem>
+        <ContextMenuItem>Email</ContextMenuItem>
+        <ContextMenuItem>AirDrop</ContextMenuItem>
+      </ContextMenuSubContent>
+    </ContextMenuSub>
+    <ContextMenuSub>
+      <ContextMenuSubTrigger>Export As</ContextMenuSubTrigger>
+      <ContextMenuSubContent class="w-44">
+        <ContextMenuItem>PDF Document</ContextMenuItem>
+        <ContextMenuItem>PNG Image</ContextMenuItem>
+        <ContextMenuItem>SVG Vector</ContextMenuItem>
+      </ContextMenuSubContent>
+    </ContextMenuSub>
+  </ContextMenuContent>
+</ContextMenu>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <ContextMenu>
+      <ContextMenuTrigger class="flex h-32 w-full max-w-sm items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 p-4 text-xs font-medium text-muted-foreground select-none cursor-context-menu">
+        Right-click for file operations
+      </ContextMenuTrigger>
+      <ContextMenuContent class="w-56">
+        <ContextMenuItem>Open</ContextMenuItem>
+        <ContextMenuItem>Open With...</ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>Share</ContextMenuSubTrigger>
+          <ContextMenuSubContent class="w-44">
+            <ContextMenuItem>Copy Link</ContextMenuItem>
+            <ContextMenuItem>Email</ContextMenuItem>
+            <ContextMenuItem>AirDrop</ContextMenuItem>
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>Export As</ContextMenuSubTrigger>
+          <ContextMenuSubContent class="w-44">
+            <ContextMenuItem>PDF Document</ContextMenuItem>
+            <ContextMenuItem>PNG Image</ContextMenuItem>
+            <ContextMenuItem>SVG Vector</ContextMenuItem>
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+      </ContextMenuContent>
+    </ContextMenu>
+  </div>
+</ComponentViewer>
+
+### Destructive Actions
+
+Style irreversible actions using destructive colors and separate them with a divider.
+
+<ComponentViewer
+  name="context-menu-destructive"
+  title="Destructive actions"
+  lang="tsx"
+  allowOverflow={true}
+  code={`<ContextMenu>
+  <ContextMenuTrigger class="flex h-32 w-full max-w-sm items-center justify-center rounded-lg border border-dashed border-border bg-card p-4 text-xs font-medium text-muted-foreground select-none cursor-context-menu">
+    Right-click project card
+  </ContextMenuTrigger>
+  <ContextMenuContent class="w-56">
+    <ContextMenuItem>Rename <ContextMenuShortcut>↵</ContextMenuShortcut></ContextMenuItem>
+    <ContextMenuItem>Duplicate <ContextMenuShortcut>⌘D</ContextMenuShortcut></ContextMenuItem>
+    <ContextMenuItem>Archive <ContextMenuShortcut>⌘E</ContextMenuShortcut></ContextMenuItem>
+    <ContextMenuSeparator />
+    <ContextMenuItem class="text-destructive focus:bg-destructive focus:text-destructive-foreground">
+      Delete <ContextMenuShortcut class="text-destructive">⌘⌫</ContextMenuShortcut>
+    </ContextMenuItem>
+  </ContextMenuContent>
+</ContextMenu>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <ContextMenu>
+      <ContextMenuTrigger class="flex h-32 w-full max-w-sm items-center justify-center rounded-lg border border-dashed border-border bg-card p-4 text-xs font-medium text-muted-foreground select-none cursor-context-menu">
+        Right-click project card
+      </ContextMenuTrigger>
+      <ContextMenuContent class="w-56">
+        <ContextMenuItem>Rename <ContextMenuShortcut>↵</ContextMenuShortcut></ContextMenuItem>
+        <ContextMenuItem>Duplicate <ContextMenuShortcut>⌘D</ContextMenuShortcut></ContextMenuItem>
+        <ContextMenuItem>Archive <ContextMenuShortcut>⌘E</ContextMenuShortcut></ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem class="text-destructive focus:bg-destructive focus:text-destructive-foreground">
+          Delete <ContextMenuShortcut class="text-destructive">⌘⌫</ContextMenuShortcut>
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="ContextMenu"
+  items={[
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Trigger and content children elements of the context menu container.",
+    },
+    {
+      prop: "modal",
+      type: "boolean",
+      default: "true",
+      description: "Whether the menu locks background page scroll and pointer events while open.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="ContextMenuTrigger"
+  items={[
+    {
+      prop: "as",
+      type: "ValidComponent",
+      default: '"div"',
+      description: "Underlying HTML element or Solid component tag.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Whether right-click trigger events are disabled.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the trigger element.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="ContextMenuContent"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the popover content card.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Menu items, separators, submenus, and radio groups rendered inside the popover.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="ContextMenuItem"
+  items={[
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Whether the menu item is non-interactive and disabled.",
+    },
+    {
+      prop: "inset",
+      type: "boolean",
+      default: "false",
+      description: "Adds additional left padding to align with items containing icons or checkboxes.",
+    },
+    {
+      prop: "onSelect",
+      type: "() => void",
+      default: "-",
+      description: "Callback invoked when the item is activated via click or Enter key.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the item element.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="ContextMenuCheckboxItem"
+  items={[
+    {
+      prop: "checked",
+      type: "boolean",
+      default: "false",
+      description: "Controlled checked state of the checkbox item.",
+    },
+    {
+      prop: "onChange",
+      type: "(checked: boolean) => void",
+      default: "-",
+      description: "Callback invoked when checked state transitions.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Whether the checkbox item is disabled.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the checkbox item.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="ContextMenuRadioGroup"
+  items={[
+    {
+      prop: "value",
+      type: "string",
+      default: "-",
+      description: "The controlled value of the active radio item.",
+    },
+    {
+      prop: "onChange",
+      type: "(value: string) => void",
+      default: "-",
+      description: "Callback invoked when the selected radio item changes.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="ContextMenuSub"
+  items={[
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Requires a ContextMenuSubTrigger and a ContextMenuSubContent child.",
+    },
+  ]}
+/>
+

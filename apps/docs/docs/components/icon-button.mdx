@@ -1,0 +1,243 @@
+---
+title: Icon Button
+description: An accessible square button intended for a single icon action.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import { IconButton } from "@/components/ui/icon-button";
+import {
+  Settings,
+  Trash2,
+  Plus,
+  Menu,
+  Bookmark,
+  Share2,
+  Heart,
+  Download,
+} from "lucide-solid";
+
+<ComponentViewer
+  name="icon-button"
+  title="Icon Button"
+  command="bunx @nikala-ui/cli add icon-button"
+  lang="tsx"
+  code={`import { IconButton } from "@/components/ui/icon-button";
+import { Settings } from "lucide-solid";
+
+export default function IconButtonDemo() {
+  return (
+    <IconButton label="Open settings">
+      <Settings class="size-4" />
+    </IconButton>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <IconButton label="Open settings">
+      <Settings class="size-4" />
+    </IconButton>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { IconButton } from "@/components/ui/icon-button";
+```
+
+## Examples
+
+### Variants
+
+Icon buttons support the full range of visual styling variants inherited from the `Button` component.
+
+<ComponentViewer
+  name="icon-button-variants"
+  title="Button variants"
+  lang="tsx"
+  code={`<div class="flex flex-wrap items-center gap-3">
+  <IconButton label="Add item" variant="default">
+    <Plus class="size-4" />
+  </IconButton>
+  <IconButton label="Bookmark item" variant="secondary">
+    <Bookmark class="size-4" />
+  </IconButton>
+  <IconButton label="Open settings" variant="outline">
+    <Settings class="size-4" />
+  </IconButton>
+  <IconButton label="Share item" variant="ghost">
+    <Share2 class="size-4" />
+  </IconButton>
+  <IconButton label="Delete item" variant="destructive">
+    <Trash2 class="size-4" />
+  </IconButton>
+</div>`}
+>
+  <div class="flex flex-wrap items-center justify-center gap-3 p-6 w-full">
+    <IconButton label="Add item" variant="default">
+      <Plus class="size-4" />
+    </IconButton>
+    <IconButton label="Bookmark item" variant="secondary">
+      <Bookmark class="size-4" />
+    </IconButton>
+    <IconButton label="Open settings" variant="outline">
+      <Settings class="size-4" />
+    </IconButton>
+    <IconButton label="Share item" variant="ghost">
+      <Share2 class="size-4" />
+    </IconButton>
+    <IconButton label="Delete item" variant="destructive">
+      <Trash2 class="size-4" />
+    </IconButton>
+  </div>
+</ComponentViewer>
+
+### Sizes
+
+Choose from small (`sm`), default, or large (`lg`) to match the visual density of surrounding toolbars and navigation bars.
+
+<ComponentViewer
+  name="icon-button-sizes"
+  title="Button sizes"
+  lang="tsx"
+  code={`<div class="flex items-center gap-3">
+  <IconButton label="Small menu" size="sm">
+    <Menu class="size-3.5" />
+  </IconButton>
+  <IconButton label="Default menu" size="default">
+    <Menu class="size-4" />
+  </IconButton>
+  <IconButton label="Large menu" size="lg">
+    <Menu class="size-5" />
+  </IconButton>
+</div>`}
+>
+  <div class="flex items-center justify-center gap-3 p-6 w-full">
+    <IconButton label="Small menu" size="sm">
+      <Menu class="size-3.5" />
+    </IconButton>
+    <IconButton label="Default menu" size="default">
+      <Menu class="size-4" />
+    </IconButton>
+    <IconButton label="Large menu" size="lg">
+      <Menu class="size-5" />
+    </IconButton>
+  </div>
+</ComponentViewer>
+
+### Interactive Toggle State
+
+Track reactive click signals to switch button variants and icons dynamically (e.g. favorite / like button).
+
+<ComponentViewer
+  name="icon-button-toggle"
+  title="Interactive toggle state"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import { IconButton } from "@/components/ui/icon-button";
+import { Heart } from "lucide-solid";
+
+export default function LikeButtonDemo() {
+  const [liked, setLiked] = createSignal(false);
+
+  return (
+    <IconButton
+      label={liked() ? "Unlike this post" : "Like this post"}
+      variant={liked() ? "destructive" : "outline"}
+      onClick={() => setLiked(!liked())}
+    >
+      <Heart class={liked() ? "size-4 fill-current" : "size-4"} />
+    </IconButton>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    {(() => {
+      const [liked, setLiked] = createSignal(false);
+
+      return (
+        <IconButton
+          label={liked() ? "Unlike this post" : "Like this post"}
+          variant={liked() ? "destructive" : "outline"}
+          onClick={() => setLiked(!liked())}
+        >
+          <Heart class={liked() ? "size-4 fill-current" : "size-4"} />
+        </IconButton>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+### Disabled State
+
+Pass `disabled={true}` to prevent pointer interactions and visually dim the control.
+
+<ComponentViewer
+  name="icon-button-disabled"
+  title="Disabled state"
+  lang="tsx"
+  code={`<div class="flex items-center gap-3">
+  <IconButton label="Download unavailable" disabled={true} variant="outline">
+    <Download class="size-4" />
+  </IconButton>
+  <IconButton label="Action disabled" disabled={true} variant="destructive">
+    <Trash2 class="size-4" />
+  </IconButton>
+</div>`}
+>
+  <div class="flex items-center justify-center gap-3 p-6 w-full">
+    <IconButton label="Download unavailable" disabled={true} variant="outline">
+      <Download class="size-4" />
+    </IconButton>
+    <IconButton label="Action disabled" disabled={true} variant="destructive">
+      <Trash2 class="size-4" />
+    </IconButton>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="IconButton"
+  items={[
+    {
+      prop: "label",
+      type: "string",
+      default: "-",
+      description: "Required accessible label announced by screen readers for the icon-only action (aria-label).",
+    },
+    {
+      prop: "variant",
+      type: '"default" | "secondary" | "destructive" | "outline" | "ghost" | "link"',
+      default: '"default"',
+      description: "Visual appearance style variant inherited from the Button primitive.",
+    },
+    {
+      prop: "size",
+      type: '"sm" | "default" | "lg"',
+      default: '"default"',
+      description: "Controls the square button dimensions (sm: 32px, default: 36px, lg: 40px).",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Whether the button is disabled and prevents user interaction.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the button element.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "The icon or graphic element rendered inside the square button.",
+    },
+  ]}
+/>

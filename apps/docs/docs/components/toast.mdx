@@ -1,0 +1,499 @@
+---
+title: Toast
+description: A succinct message displayed temporarily in a toast region, built on Kobalte primitives.
+addedAt: 2026-09-12
+---
+
+import { Button } from "@/components/ui/button";
+import {
+  Toast,
+  ToastTitle,
+  ToastDescription,
+  ToastCloseButton,
+  ToastRegion,
+  ToastList,
+  showToast,
+} from "@/components/ui/toast";
+
+A succinct notification message displayed temporarily in a floating toast region. Built on Kobalte primitives with swipe-to-dismiss gestures, automatic semantic status icons, sound animations, and Tailwind CSS v4 design tokens.
+
+<ToastRegion>
+  <ToastList />
+</ToastRegion>
+
+export function ToastHeroDemo() {
+  return (
+    <div class="flex flex-wrap items-center justify-center gap-3 p-6">
+      <Button
+        variant="outline"
+        onClick={() =>
+          showToast({
+            title: "Event created",
+            description: "Monday, January 3rd at 6:00pm",
+          })
+        }
+      >
+        Default
+      </Button>
+
+      <Button
+        variant="outline"
+        class="border-emerald-500/40 text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400"
+        onClick={() =>
+          showToast({
+            title: "Changes saved",
+            description: "Your profile preferences were updated successfully.",
+            variant: "success",
+          })
+        }
+      >
+        Success
+      </Button>
+
+      <Button
+        variant="destructive"
+        onClick={() =>
+          showToast({
+            title: "Error occurred",
+            description: "Could not connect to the remote database.",
+            variant: "destructive",
+          })
+        }
+      >
+        Destructive
+      </Button>
+
+      <Button
+        variant="outline"
+        class="border-amber-500/40 text-amber-600 hover:bg-amber-500/10 dark:text-amber-400"
+        onClick={() =>
+          showToast({
+            title: "Warning issued",
+            description: "Your storage quota has reached 85% capacity.",
+            variant: "warning",
+          })
+        }
+      >
+        Warning
+      </Button>
+
+      <Button
+        variant="outline"
+        class="border-sky-500/40 text-sky-600 hover:bg-sky-500/10 dark:text-sky-400"
+        onClick={() =>
+          showToast({
+            title: "New update available",
+            description: "Nikala UI v1.2 has been released.",
+            variant: "info",
+          })
+        }
+      >
+        Info
+      </Button>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="toast"
+  title="Toast (Interactive Triggers)"
+  command="bunx @nikala-ui/cli add toast"
+  lang="tsx"
+  code={`import { Button } from "@/components/ui/button";
+import { showToast } from "@/components/ui/toast";
+
+export default function ToastDemo() {
+  return (
+    <div class="flex flex-wrap gap-3">
+      <Button
+        onClick={() =>
+          showToast({
+            title: "Event created",
+            description: "Monday, January 3rd at 6:00pm",
+          })
+        }
+      >
+        Show Toast
+      </Button>
+
+      <Button
+        variant="outline"
+        onClick={() =>
+          showToast({
+            title: "Changes saved",
+            description: "Your profile was updated successfully.",
+            variant: "success",
+          })
+        }
+      >
+        Success Toast
+      </Button>
+
+      <Button
+        variant="destructive"
+        onClick={() =>
+          showToast({
+            title: "Connection failed",
+            description: "Could not reach database host.",
+            variant: "destructive",
+          })
+        }
+      >
+        Error Toast
+      </Button>
+    </div>
+  );
+}`}
+>
+  <ToastHeroDemo />
+</ComponentViewer>
+
+## Usage
+
+Import the toast trigger helper and layout container components into your application:
+
+```tsx
+import { showToast, ToastRegion, ToastList } from "@/components/ui/toast";
+```
+
+### Application Setup
+
+Place `<ToastRegion><ToastList /></ToastRegion>` once at the root of your application (e.g., `App.tsx` or root layout). This provides the fixed viewport where all toast notifications render and stack.
+
+```tsx
+// src/App.tsx
+import { ToastRegion, ToastList } from "@/components/ui/toast";
+
+export default function App(props) {
+  return (
+    <>
+      <main>{props.children}</main>
+
+      {/* Global toast notifications viewport */}
+      <ToastRegion>
+        <ToastList />
+      </ToastRegion>
+    </>
+  );
+}
+```
+
+## Examples
+
+### Success Notification
+
+Pass `variant="success"` to render a success notification with an automatic checkmark icon and emerald color styling.
+
+export function SuccessToastDemo() {
+  return (
+    <div class="flex items-center justify-center p-6">
+      <Button
+        variant="outline"
+        class="border-emerald-500/40 text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400"
+        onClick={() =>
+          showToast({
+            title: "Payment processed",
+            description: "Receipt #9281 has been sent to your email.",
+            variant: "success",
+          })
+        }
+      >
+        Show Success Toast
+      </Button>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="toast-success"
+  title="Success Variant"
+  command="bunx @nikala-ui/cli add toast"
+  lang="tsx"
+  code={`import { Button } from "@/components/ui/button";
+import { showToast } from "@/components/ui/toast";
+
+export default function SuccessToastDemo() {
+  return (
+    <Button
+      variant="outline"
+      onClick={() =>
+        showToast({
+          title: "Payment processed",
+          description: "Receipt #9281 has been sent to your email.",
+          variant: "success",
+        })
+      }
+    >
+      Show Success Toast
+    </Button>
+  );
+}`}
+>
+  <SuccessToastDemo />
+</ComponentViewer>
+
+### Destructive (Error) Notification
+
+Pass `variant="destructive"` to display high-priority error callouts with an alert circle icon.
+
+export function DestructiveToastDemo() {
+  return (
+    <div class="flex items-center justify-center p-6">
+      <Button
+        variant="destructive"
+        onClick={() =>
+          showToast({
+            title: "Authentication failed",
+            description: "The access token provided has expired or is invalid.",
+            variant: "destructive",
+          })
+        }
+      >
+        Show Error Toast
+      </Button>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="toast-destructive"
+  title="Destructive Variant"
+  command="bunx @nikala-ui/cli add toast"
+  lang="tsx"
+  code={`import { Button } from "@/components/ui/button";
+import { showToast } from "@/components/ui/toast";
+
+export default function DestructiveToastDemo() {
+  return (
+    <Button
+      variant="destructive"
+      onClick={() =>
+        showToast({
+          title: "Authentication failed",
+          description: "The access token provided has expired or is invalid.",
+          variant: "destructive",
+        })
+      }
+    >
+      Show Error Toast
+    </Button>
+  );
+}`}
+>
+  <DestructiveToastDemo />
+</ComponentViewer>
+
+### Warning and Info Notifications
+
+Use `variant="warning"` or `variant="info"` for advisory alerts and system updates.
+
+export function WarningInfoToastDemo() {
+  return (
+    <div class="flex flex-wrap items-center justify-center gap-3 p-6">
+      <Button
+        variant="outline"
+        class="border-amber-500/40 text-amber-600 hover:bg-amber-500/10 dark:text-amber-400"
+        onClick={() =>
+          showToast({
+            title: "Unsaved changes",
+            description: "You have pending edits in your draft.",
+            variant: "warning",
+          })
+        }
+      >
+        Show Warning Toast
+      </Button>
+
+      <Button
+        variant="outline"
+        class="border-sky-500/40 text-sky-600 hover:bg-sky-500/10 dark:text-sky-400"
+        onClick={() =>
+          showToast({
+            title: "Maintenance scheduled",
+            description: "System maintenance begins tonight at midnight UTC.",
+            variant: "info",
+          })
+        }
+      >
+        Show Info Toast
+      </Button>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="toast-warning-info"
+  title="Warning & Info Variants"
+  command="bunx @nikala-ui/cli add toast"
+  lang="tsx"
+  code={`import { Button } from "@/components/ui/button";
+import { showToast } from "@/components/ui/toast";
+
+export default function WarningInfoToastDemo() {
+  return (
+    <div class="flex gap-3">
+      <Button
+        variant="outline"
+        onClick={() =>
+          showToast({
+            title: "Unsaved changes",
+            description: "You have pending edits in your draft.",
+            variant: "warning",
+          })
+        }
+      >
+        Warning Toast
+      </Button>
+
+      <Button
+        variant="outline"
+        onClick={() =>
+          showToast({
+            title: "Maintenance scheduled",
+            description: "System maintenance begins tonight at midnight UTC.",
+            variant: "info",
+          })
+        }
+      >
+        Info Toast
+      </Button>
+    </div>
+  );
+}`}
+>
+  <WarningInfoToastDemo />
+</ComponentViewer>
+
+### Custom Duration
+
+To change the default 5-second auto-dismiss timer, pass `duration` in milliseconds:
+
+export function CustomDurationToastDemo() {
+  return (
+    <div class="flex items-center justify-center p-6">
+      <Button
+        variant="outline"
+        onClick={() =>
+          showToast({
+            title: "Quick notification",
+            description: "This toast will automatically dismiss in 2 seconds.",
+            duration: 2000,
+          })
+        }
+      >
+        2-Second Toast
+      </Button>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="toast-duration"
+  title="Custom Duration (2s)"
+  command="bunx @nikala-ui/cli add toast"
+  lang="tsx"
+  code={`import { Button } from "@/components/ui/button";
+import { showToast } from "@/components/ui/toast";
+
+export default function DurationToastDemo() {
+  return (
+    <Button
+      variant="outline"
+      onClick={() =>
+        showToast({
+          title: "Quick notification",
+          description: "This toast will automatically dismiss in 2 seconds.",
+          duration: 2000,
+        })
+      }
+    >
+      Show 2-Second Toast
+    </Button>
+  );
+}`}
+>
+  <CustomDurationToastDemo />
+</ComponentViewer>
+
+## API Reference
+
+### showToast Options
+
+<ApiTable
+  title="showToast Options"
+  items={[
+    {
+      prop: "title",
+      type: "string",
+      description: "The primary bold title text announced in the notification.",
+    },
+    {
+      prop: "description",
+      type: "string",
+      description: "Optional secondary description text under the title.",
+    },
+    {
+      prop: "variant",
+      type: '"default" | "success" | "destructive" | "warning" | "info"',
+      default: '"default"',
+      description: "Visual status style variant and corresponding indicator icon.",
+    },
+    {
+      prop: "duration",
+      type: "number",
+      default: "5000",
+      description: "Auto-dismiss duration in milliseconds. Set to Infinity to require manual close.",
+    },
+  ]}
+/>
+
+### Toast
+
+<ApiTable
+  title="Toast"
+  items={[
+    {
+      prop: "variant",
+      type: '"default" | "success" | "destructive" | "warning" | "info"',
+      default: '"default"',
+      description: "Visual status style variant.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the toast card.",
+    },
+  ]}
+/>
+
+### ToastRegion
+
+<ApiTable
+  title="ToastRegion"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to customize the fixed viewport placement.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "ToastList container element.",
+    },
+  ]}
+/>
+
+### ToastList
+
+<ApiTable
+  title="ToastList"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to customize toast stacking gap.",
+    },
+  ]}
+/>
+

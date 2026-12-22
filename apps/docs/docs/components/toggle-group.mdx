@@ -1,0 +1,435 @@
+---
+title: Toggle Group
+description: A set of two-state buttons that can be toggled on or off with single or multiple selection modes.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@/components/ui/toggle-group";
+import {
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  AlignJustify,
+  Bold,
+  Italic,
+  Underline,
+  Strikethrough,
+  LayoutGrid,
+  List,
+  Columns3,
+} from "lucide-solid";
+
+A set of connected two-state buttons that can be toggled on or off. Supports both single and multiple selection modes, outline and default styling variants, horizontal or vertical orientations, and keyboard navigation.
+
+export function ToggleGroupHeroDemo() {
+  const [alignment, setAlignment] = createSignal("left");
+
+  return (
+    <div class="flex flex-col items-center gap-3 p-6">
+      <ToggleGroup
+        type="single"
+        value={alignment()}
+        onChange={(val) => setAlignment(val || "left")}
+        variant="outline"
+      >
+        <ToggleGroupItem value="left" aria-label="Align Left">
+          <AlignLeft class="size-4" />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="center" aria-label="Align Center">
+          <AlignCenter class="size-4" />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="right" aria-label="Align Right">
+          <AlignRight class="size-4" />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="justify" aria-label="Align Justify">
+          <AlignJustify class="size-4" />
+        </ToggleGroupItem>
+      </ToggleGroup>
+
+      <p class="text-xs text-muted-foreground">
+        Active Alignment: <span class="font-mono font-medium text-foreground">{alignment()}</span>
+      </p>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="toggle-group"
+  title="Toggle Group (Single Choice)"
+  command="bunx @nikala-ui/cli add toggle-group"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { AlignLeft, AlignCenter, AlignRight, AlignJustify } from "lucide-solid";
+
+export default function ToggleGroupDemo() {
+  const [alignment, setAlignment] = createSignal("left");
+
+  return (
+    <div class="flex flex-col items-center gap-3">
+      <ToggleGroup
+        type="single"
+        value={alignment()}
+        onChange={(val) => setAlignment(val || "left")}
+        variant="outline"
+      >
+        <ToggleGroupItem value="left" aria-label="Align Left">
+          <AlignLeft class="size-4" />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="center" aria-label="Align Center">
+          <AlignCenter class="size-4" />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="right" aria-label="Align Right">
+          <AlignRight class="size-4" />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="justify" aria-label="Align Justify">
+          <AlignJustify class="size-4" />
+        </ToggleGroupItem>
+      </ToggleGroup>
+
+      <p class="text-xs text-muted-foreground">
+        Active: <span class="font-semibold text-foreground">{alignment()}</span>
+      </p>
+    </div>
+  );
+}`}
+>
+  <ToggleGroupHeroDemo />
+</ComponentViewer>
+
+## Usage
+
+Import the toggle group components into your SolidJS application:
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+```
+
+## Examples
+
+### Multiple Selection (Formatting Toolbar)
+
+Set `type="multiple"` to allow selecting multiple options concurrently, ideal for rich text editor toolbars.
+
+export function ToggleGroupMultipleDemo() {
+  const [formats, setFormats] = createSignal(["bold", "italic"]);
+
+  return (
+    <div class="flex flex-col items-center gap-4 w-full max-w-sm p-6">
+      <ToggleGroup
+        type="multiple"
+        value={formats()}
+        onChange={(val) => setFormats(val)}
+        variant="outline"
+      >
+        <ToggleGroupItem value="bold" aria-label="Toggle Bold">
+          <Bold class="size-4" />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="italic" aria-label="Toggle Italic">
+          <Italic class="size-4" />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="underline" aria-label="Toggle Underline">
+          <Underline class="size-4" />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="strikethrough" aria-label="Toggle Strikethrough">
+          <Strikethrough class="size-4" />
+        </ToggleGroupItem>
+      </ToggleGroup>
+
+      {/* Live Reactive Preview Text */}
+      <div
+        class="w-full rounded-lg border border-border bg-card p-4 text-center text-sm transition-all"
+        classList={{
+          "font-bold": formats().includes("bold"),
+          italic: formats().includes("italic"),
+          underline: formats().includes("underline"),
+          "line-through": formats().includes("strikethrough"),
+        }}
+      >
+        Fine-grained SolidJS Reactivity in Action
+      </div>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="toggle-group-multiple"
+  title="Multiple Selection"
+  command="bunx @nikala-ui/cli add toggle-group"
+  lang="tsx"
+  code={`import { createSignal } from "solid-js";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Bold, Italic, Underline, Strikethrough } from "lucide-solid";
+
+export default function MultipleToggleGroupDemo() {
+  const [formats, setFormats] = createSignal(["bold", "italic"]);
+
+  return (
+    <div class="flex flex-col items-center gap-4 w-full max-w-sm">
+      <ToggleGroup
+        type="multiple"
+        value={formats()}
+        onChange={(val) => setFormats(val)}
+        variant="outline"
+      >
+        <ToggleGroupItem value="bold" aria-label="Toggle Bold">
+          <Bold class="size-4" />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="italic" aria-label="Toggle Italic">
+          <Italic class="size-4" />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="underline" aria-label="Toggle Underline">
+          <Underline class="size-4" />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="strikethrough" aria-label="Toggle Strikethrough">
+          <Strikethrough class="size-4" />
+        </ToggleGroupItem>
+      </ToggleGroup>
+
+      <div
+        class="w-full rounded-lg border border-border bg-card p-4 text-center text-sm"
+        classList={{
+          "font-bold": formats().includes("bold"),
+          italic: formats().includes("italic"),
+          underline: formats().includes("underline"),
+          "line-through": formats().includes("strikethrough"),
+        }}
+      >
+        Fine-grained SolidJS Reactivity in Action
+      </div>
+    </div>
+  );
+}`}
+>
+  <ToggleGroupMultipleDemo />
+</ComponentViewer>
+
+### Size Variants
+
+Use the `size` prop (`sm`, `default`, `lg`) on `ToggleGroup` to control button dimensions and icon padding.
+
+export function ToggleGroupSizesDemo() {
+  return (
+    <div class="flex flex-col items-center gap-4 p-6">
+      <div class="flex flex-col items-center gap-1.5">
+        <span class="text-xs text-muted-foreground font-mono">size="sm"</span>
+        <ToggleGroup type="single" defaultValue="grid" size="sm" variant="outline">
+          <ToggleGroupItem value="grid"><LayoutGrid class="size-3.5" /></ToggleGroupItem>
+          <ToggleGroupItem value="list"><List class="size-3.5" /></ToggleGroupItem>
+          <ToggleGroupItem value="columns"><Columns3 class="size-3.5" /></ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+
+      <div class="flex flex-col items-center gap-1.5">
+        <span class="text-xs text-muted-foreground font-mono">size="default"</span>
+        <ToggleGroup type="single" defaultValue="grid" size="default" variant="outline">
+          <ToggleGroupItem value="grid"><LayoutGrid class="size-4" /></ToggleGroupItem>
+          <ToggleGroupItem value="list"><List class="size-4" /></ToggleGroupItem>
+          <ToggleGroupItem value="columns"><Columns3 class="size-4" /></ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+
+      <div class="flex flex-col items-center gap-1.5">
+        <span class="text-xs text-muted-foreground font-mono">size="lg"</span>
+        <ToggleGroup type="single" defaultValue="grid" size="lg" variant="outline">
+          <ToggleGroupItem value="grid"><LayoutGrid class="size-5" /></ToggleGroupItem>
+          <ToggleGroupItem value="list"><List class="size-5" /></ToggleGroupItem>
+          <ToggleGroupItem value="columns"><Columns3 class="size-5" /></ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="toggle-group-sizes"
+  title="Sizes"
+  command="bunx @nikala-ui/cli add toggle-group"
+  lang="tsx"
+  code={`import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { LayoutGrid, List, Columns3 } from "lucide-solid";
+
+export default function SizesDemo() {
+  return (
+    <div class="flex flex-col items-center gap-4">
+      {/* Small */}
+      <ToggleGroup type="single" defaultValue="grid" size="sm" variant="outline">
+        <ToggleGroupItem value="grid"><LayoutGrid class="size-3.5" /></ToggleGroupItem>
+        <ToggleGroupItem value="list"><List class="size-3.5" /></ToggleGroupItem>
+        <ToggleGroupItem value="columns"><Columns3 class="size-3.5" /></ToggleGroupItem>
+      </ToggleGroup>
+
+      {/* Default */}
+      <ToggleGroup type="single" defaultValue="grid" size="default" variant="outline">
+        <ToggleGroupItem value="grid"><LayoutGrid class="size-4" /></ToggleGroupItem>
+        <ToggleGroupItem value="list"><List class="size-4" /></ToggleGroupItem>
+        <ToggleGroupItem value="columns"><Columns3 class="size-4" /></ToggleGroupItem>
+      </ToggleGroup>
+
+      {/* Large */}
+      <ToggleGroup type="single" defaultValue="grid" size="lg" variant="outline">
+        <ToggleGroupItem value="grid"><LayoutGrid class="size-5" /></ToggleGroupItem>
+        <ToggleGroupItem value="list"><List class="size-5" /></ToggleGroupItem>
+        <ToggleGroupItem value="columns"><Columns3 class="size-5" /></ToggleGroupItem>
+      </ToggleGroup>
+    </div>
+  );
+}`}
+>
+  <ToggleGroupSizesDemo />
+</ComponentViewer>
+
+### Vertical Orientation
+
+Set `orientation="vertical"` to stack toggle items vertically, ideal for side toolbars or CAD tools.
+
+export function ToggleGroupVerticalDemo() {
+  return (
+    <div class="flex items-center justify-center p-6">
+      <ToggleGroup type="single" defaultValue="select" orientation="vertical" variant="outline">
+        <ToggleGroupItem value="select" aria-label="Select Tool">
+          <LayoutGrid class="size-4" />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="list" aria-label="List Tool">
+          <List class="size-4" />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="columns" aria-label="Columns Tool">
+          <Columns3 class="size-4" />
+        </ToggleGroupItem>
+      </ToggleGroup>
+    </div>
+  );
+}
+
+<ComponentViewer
+  name="toggle-group-vertical"
+  title="Vertical Orientation"
+  command="bunx @nikala-ui/cli add toggle-group"
+  lang="tsx"
+  code={`import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { LayoutGrid, List, Columns3 } from "lucide-solid";
+
+export default function VerticalDemo() {
+  return (
+    <ToggleGroup type="single" defaultValue="select" orientation="vertical" variant="outline">
+      <ToggleGroupItem value="select" aria-label="Select Tool">
+        <LayoutGrid class="size-4" />
+      </ToggleGroupItem>
+      <ToggleGroupItem value="list" aria-label="List Tool">
+        <List class="size-4" />
+      </ToggleGroupItem>
+      <ToggleGroupItem value="columns" aria-label="Columns Tool">
+        <Columns3 class="size-4" />
+      </ToggleGroupItem>
+    </ToggleGroup>
+  );
+}`}
+>
+  <ToggleGroupVerticalDemo />
+</ComponentViewer>
+
+## API Reference
+
+### ToggleGroup
+
+<ApiTable
+  title="ToggleGroup"
+  items={[
+    {
+      prop: "type",
+      type: '"single" | "multiple"',
+      default: '"single"',
+      description: "Selection mode allowing single choice or multiple choices simultaneously.",
+    },
+    {
+      prop: "value",
+      type: "string | string[]",
+      description: "Controlled selection value (string for single, string array for multiple).",
+    },
+    {
+      prop: "defaultValue",
+      type: "string | string[]",
+      description: "Initial selection value in uncontrolled mode.",
+    },
+    {
+      prop: "onChange",
+      type: "(value: string | string[]) => void",
+      description: "Callback fired when the selection value updates.",
+    },
+    {
+      prop: "variant",
+      type: '"default" | "outline"',
+      default: '"default"',
+      description: "Visual appearance style passed down to child toggle items.",
+    },
+    {
+      prop: "size",
+      type: '"default" | "sm" | "lg"',
+      default: '"default"',
+      description: "Size scale passed down to child toggle items.",
+    },
+    {
+      prop: "orientation",
+      type: '"horizontal" | "vertical"',
+      default: '"horizontal"',
+      description: "Flex layout direction of the toggle buttons.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Whether all toggle items in the group are disabled.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the root wrapper.",
+    },
+  ]}
+/>
+
+### ToggleGroupItem
+
+<ApiTable
+  title="ToggleGroupItem"
+  items={[
+    {
+      prop: "value",
+      type: "string",
+      description: "Unique string value identifying this button within the group.",
+    },
+    {
+      prop: "variant",
+      type: '"default" | "outline"',
+      default: "inherited",
+      description: "Visual appearance style override for this specific item.",
+    },
+    {
+      prop: "size",
+      type: '"default" | "sm" | "lg"',
+      default: "inherited",
+      description: "Size scale override for this specific item.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Whether this individual toggle button is disabled.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the button.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      description: "Icon, label, or custom content rendered inside the button.",
+    },
+  ]}
+/>
+

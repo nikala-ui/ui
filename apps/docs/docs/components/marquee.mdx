@@ -1,0 +1,468 @@
+---
+title: Marquee
+description: A smooth, GPU-accelerated infinite scrolling ticker component for logo clouds, testimonials, and live ribbons.
+addedAt: 2026-09-12
+---
+
+import { Marquee } from "@/components/ui/marquee";
+import {
+  ReviewCard,
+  ReviewHeader,
+  ReviewProfile,
+  ReviewAvatar,
+  ReviewAuthor,
+  ReviewBody,
+} from "@/components/ui/review-card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Zap, Layers, Terminal, Cpu, Sparkles, Shield } from "lucide-solid";
+
+<ComponentViewer
+  name="marquee"
+  title="Marquee"
+  command="bunx @nikala-ui/cli add marquee"
+  lang="tsx"
+  code={`<Marquee pauseOnHover fadeEdges duration="30s" class="py-2">
+  <ReviewCard class="w-72 shrink-0">
+    <ReviewHeader>
+      <ReviewProfile>
+        <ReviewAvatar src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Alex River" />
+        <ReviewAuthor name="Alex River" username="@alexriver" />
+      </ReviewProfile>
+    </ReviewHeader>
+    <ReviewBody class="line-clamp-2">"Nikala UI + SolidJS is the fastest developer experience I have ever had."</ReviewBody>
+  </ReviewCard>
+  <ReviewCard class="w-72 shrink-0">
+    <ReviewHeader>
+      <ReviewProfile>
+        <ReviewAvatar src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" alt="Sarah Chen" />
+        <ReviewAuthor name="Sarah Chen" username="@sarahc_dev" />
+      </ReviewProfile>
+    </ReviewHeader>
+    <ReviewBody class="line-clamp-2">"Tailwind v4 integration is flawless. Design tokens make dark mode seamless."</ReviewBody>
+  </ReviewCard>
+  <ReviewCard class="w-72 shrink-0">
+    <ReviewHeader>
+      <ReviewProfile>
+        <ReviewAvatar src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Davit Kakhidze" />
+        <ReviewAuthor name="Davit Kakhidze" username="@davit_k" />
+      </ReviewProfile>
+    </ReviewHeader>
+    <ReviewBody class="line-clamp-2">"The copy-paste model gives complete ownership. Just clean TypeScript."</ReviewBody>
+  </ReviewCard>
+</Marquee>`}
+>
+  <div class="w-full max-w-4xl overflow-hidden py-2">
+    <Marquee pauseOnHover fadeEdges duration="30s">
+      <ReviewCard class="w-72 shrink-0">
+        <ReviewHeader>
+          <ReviewProfile>
+            <ReviewAvatar src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Alex River" />
+            <ReviewAuthor name="Alex River" username="@alexriver" />
+          </ReviewProfile>
+        </ReviewHeader>
+        <ReviewBody class="line-clamp-2">"Nikala UI + SolidJS is the fastest developer experience I have ever had."</ReviewBody>
+      </ReviewCard>
+      <ReviewCard class="w-72 shrink-0">
+        <ReviewHeader>
+          <ReviewProfile>
+            <ReviewAvatar src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" alt="Sarah Chen" />
+            <ReviewAuthor name="Sarah Chen" username="@sarahc_dev" />
+          </ReviewProfile>
+        </ReviewHeader>
+        <ReviewBody class="line-clamp-2">"Tailwind v4 integration is flawless. Design tokens make dark mode seamless."</ReviewBody>
+      </ReviewCard>
+      <ReviewCard class="w-72 shrink-0">
+        <ReviewHeader>
+          <ReviewProfile>
+            <ReviewAvatar src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Davit Kakhidze" />
+            <ReviewAuthor name="Davit Kakhidze" username="@davit_k" />
+          </ReviewProfile>
+        </ReviewHeader>
+        <ReviewBody class="line-clamp-2">"The copy-paste model gives complete ownership. Just clean TypeScript."</ReviewBody>
+      </ReviewCard>
+    </Marquee>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Marquee } from "@/components/ui/marquee";
+```
+
+## Examples
+
+### Logo Cloud & Partners
+
+Display infinite scrolling partner, customer, or tech stack logos with custom gap spacing.
+
+<ComponentViewer
+  name="marquee-logos"
+  title="Logo cloud and partners"
+  lang="tsx"
+  code={`<Marquee pauseOnHover fadeEdges duration="25s" gap="2rem" class="py-3 border-y border-border/50 bg-muted/20">
+  <div class="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-md hover:bg-muted/80 cursor-default">
+    <Zap class="size-4.5 text-primary" />
+    <span>SolidJS</span>
+  </div>
+  <div class="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-md hover:bg-muted/80 cursor-default">
+    <Layers class="size-4.5 text-primary" />
+    <span>Tailwind CSS</span>
+  </div>
+  <div class="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-md hover:bg-muted/80 cursor-default">
+    <Terminal class="size-4.5 text-primary" />
+    <span>TypeScript</span>
+  </div>
+  <div class="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-md hover:bg-muted/80 cursor-default">
+    <Cpu class="size-4.5 text-primary" />
+    <span>Turborepo</span>
+  </div>
+  <div class="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-md hover:bg-muted/80 cursor-default">
+    <Sparkles class="size-4.5 text-primary" />
+    <span>Vite</span>
+  </div>
+  <div class="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-md hover:bg-muted/80 cursor-default">
+    <Shield class="size-4.5 text-primary" />
+    <span>Kobalte UI</span>
+  </div>
+</Marquee>`}
+>
+  <div class="w-full max-w-4xl overflow-hidden py-2">
+    <Marquee pauseOnHover fadeEdges duration="25s" gap="2rem" class="py-3 border-y border-border/50 bg-muted/20">
+      <div class="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-md hover:bg-muted/80 cursor-default">
+        <Zap class="size-4.5 text-primary" />
+        <span>SolidJS</span>
+      </div>
+      <div class="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-md hover:bg-muted/80 cursor-default">
+        <Layers class="size-4.5 text-primary" />
+        <span>Tailwind CSS</span>
+      </div>
+      <div class="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-md hover:bg-muted/80 cursor-default">
+        <Terminal class="size-4.5 text-primary" />
+        <span>TypeScript</span>
+      </div>
+      <div class="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-md hover:bg-muted/80 cursor-default">
+        <Cpu class="size-4.5 text-primary" />
+        <span>Turborepo</span>
+      </div>
+      <div class="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-md hover:bg-muted/80 cursor-default">
+        <Sparkles class="size-4.5 text-primary" />
+        <span>Vite</span>
+      </div>
+      <div class="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-md hover:bg-muted/80 cursor-default">
+        <Shield class="size-4.5 text-primary" />
+        <span>Kobalte UI</span>
+      </div>
+    </Marquee>
+  </div>
+</ComponentViewer>
+
+### Dual Opposing Direction Rows
+
+Stack two Marquees with the `reverse` prop on the second row for dynamic motion.
+
+<ComponentViewer
+  name="marquee-dual"
+  title="Dual opposing direction rows"
+  lang="tsx"
+  code={`<div class="space-y-3 w-full">
+  <Marquee pauseOnHover fadeEdges duration="35s" gap="1rem">
+    <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+      <div class="flex items-center gap-2 mb-1.5">
+        <Avatar class="size-6">
+          <AvatarImage src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" />
+          <AvatarFallback>AR</AvatarFallback>
+        </Avatar>
+        <span class="text-xs font-semibold">Alex River</span>
+      </div>
+      <p class="text-xs text-muted-foreground line-clamp-2">"Nikala UI + SolidJS is the fastest developer experience."</p>
+    </div>
+    <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+      <div class="flex items-center gap-2 mb-1.5">
+        <Avatar class="size-6">
+          <AvatarImage src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" />
+          <AvatarFallback>SC</AvatarFallback>
+        </Avatar>
+        <span class="text-xs font-semibold">Sarah Chen</span>
+      </div>
+      <p class="text-xs text-muted-foreground line-clamp-2">"Tailwind v4 integration is flawless. Design tokens make dark mode seamless."</p>
+    </div>
+    <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+      <div class="flex items-center gap-2 mb-1.5">
+        <Avatar class="size-6">
+          <AvatarImage src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" />
+          <AvatarFallback>DK</AvatarFallback>
+        </Avatar>
+        <span class="text-xs font-semibold">Davit Kakhidze</span>
+      </div>
+      <p class="text-xs text-muted-foreground line-clamp-2">"The copy-paste model gives complete ownership. Just clean TypeScript."</p>
+    </div>
+    <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+      <div class="flex items-center gap-2 mb-1.5">
+        <Avatar class="size-6">
+          <AvatarImage src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80" />
+          <AvatarFallback>ER</AvatarFallback>
+        </Avatar>
+        <span class="text-xs font-semibold">Elena Rostova</span>
+      </div>
+      <p class="text-xs text-muted-foreground line-clamp-2">"Fine-grained reactivity with zero boilerplate. Beautiful design tokens."</p>
+    </div>
+  </Marquee>
+
+  <Marquee reverse pauseOnHover fadeEdges duration="35s" gap="1rem">
+    <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+      <div class="flex items-center gap-2 mb-1.5">
+        <Avatar class="size-6">
+          <AvatarImage src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80" />
+          <AvatarFallback>ER</AvatarFallback>
+        </Avatar>
+        <span class="text-xs font-semibold">Elena Rostova</span>
+      </div>
+      <p class="text-xs text-muted-foreground line-clamp-2">"Fine-grained reactivity with zero boilerplate. Beautiful design tokens."</p>
+    </div>
+    <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+      <div class="flex items-center gap-2 mb-1.5">
+        <Avatar class="size-6">
+          <AvatarImage src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" />
+          <AvatarFallback>DK</AvatarFallback>
+        </Avatar>
+        <span class="text-xs font-semibold">Davit Kakhidze</span>
+      </div>
+      <p class="text-xs text-muted-foreground line-clamp-2">"The copy-paste model gives complete ownership. Just clean TypeScript."</p>
+    </div>
+    <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+      <div class="flex items-center gap-2 mb-1.5">
+        <Avatar class="size-6">
+          <AvatarImage src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" />
+          <AvatarFallback>SC</AvatarFallback>
+        </Avatar>
+        <span class="text-xs font-semibold">Sarah Chen</span>
+      </div>
+      <p class="text-xs text-muted-foreground line-clamp-2">"Tailwind v4 integration is flawless. Design tokens make dark mode seamless."</p>
+    </div>
+    <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+      <div class="flex items-center gap-2 mb-1.5">
+        <Avatar class="size-6">
+          <AvatarImage src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" />
+          <AvatarFallback>AR</AvatarFallback>
+        </Avatar>
+        <span class="text-xs font-semibold">Alex River</span>
+      </div>
+      <p class="text-xs text-muted-foreground line-clamp-2">"Nikala UI + SolidJS is the fastest developer experience."</p>
+    </div>
+  </Marquee>
+</div>`}
+>
+  <div class="w-full max-w-4xl overflow-hidden space-y-3 py-2">
+    <Marquee pauseOnHover fadeEdges duration="35s" gap="1rem">
+      <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+        <div class="flex items-center gap-2 mb-1.5">
+          <Avatar class="size-6">
+            <AvatarImage src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" />
+            <AvatarFallback>AR</AvatarFallback>
+          </Avatar>
+          <span class="text-xs font-semibold">Alex River</span>
+        </div>
+        <p class="text-xs text-muted-foreground line-clamp-2">"Nikala UI + SolidJS is the fastest developer experience."</p>
+      </div>
+      <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+        <div class="flex items-center gap-2 mb-1.5">
+          <Avatar class="size-6">
+            <AvatarImage src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" />
+            <AvatarFallback>SC</AvatarFallback>
+          </Avatar>
+          <span class="text-xs font-semibold">Sarah Chen</span>
+        </div>
+        <p class="text-xs text-muted-foreground line-clamp-2">"Tailwind v4 integration is flawless. Design tokens make dark mode seamless."</p>
+      </div>
+      <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+        <div class="flex items-center gap-2 mb-1.5">
+          <Avatar class="size-6">
+            <AvatarImage src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" />
+            <AvatarFallback>DK</AvatarFallback>
+          </Avatar>
+          <span class="text-xs font-semibold">Davit Kakhidze</span>
+        </div>
+        <p class="text-xs text-muted-foreground line-clamp-2">"The copy-paste model gives complete ownership. Just clean TypeScript."</p>
+      </div>
+      <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+        <div class="flex items-center gap-2 mb-1.5">
+          <Avatar class="size-6">
+            <AvatarImage src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80" />
+            <AvatarFallback>ER</AvatarFallback>
+          </Avatar>
+          <span class="text-xs font-semibold">Elena Rostova</span>
+        </div>
+        <p class="text-xs text-muted-foreground line-clamp-2">"Fine-grained reactivity with zero boilerplate. Beautiful design tokens."</p>
+      </div>
+    </Marquee>
+
+    <Marquee reverse pauseOnHover fadeEdges duration="35s" gap="1rem">
+      <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+        <div class="flex items-center gap-2 mb-1.5">
+          <Avatar class="size-6">
+            <AvatarImage src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80" />
+            <AvatarFallback>ER</AvatarFallback>
+          </Avatar>
+          <span class="text-xs font-semibold">Elena Rostova</span>
+        </div>
+        <p class="text-xs text-muted-foreground line-clamp-2">"Fine-grained reactivity with zero boilerplate. Beautiful design tokens."</p>
+      </div>
+      <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+        <div class="flex items-center gap-2 mb-1.5">
+          <Avatar class="size-6">
+            <AvatarImage src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" />
+            <AvatarFallback>DK</AvatarFallback>
+          </Avatar>
+          <span class="text-xs font-semibold">Davit Kakhidze</span>
+        </div>
+        <p class="text-xs text-muted-foreground line-clamp-2">"The copy-paste model gives complete ownership. Just clean TypeScript."</p>
+      </div>
+      <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+        <div class="flex items-center gap-2 mb-1.5">
+          <Avatar class="size-6">
+            <AvatarImage src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" />
+            <AvatarFallback>SC</AvatarFallback>
+          </Avatar>
+          <span class="text-xs font-semibold">Sarah Chen</span>
+        </div>
+        <p class="text-xs text-muted-foreground line-clamp-2">"Tailwind v4 integration is flawless. Design tokens make dark mode seamless."</p>
+      </div>
+      <div class="w-64 shrink-0 rounded-lg border border-border bg-card p-3 shadow-2xs">
+        <div class="flex items-center gap-2 mb-1.5">
+          <Avatar class="size-6">
+            <AvatarImage src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" />
+            <AvatarFallback>AR</AvatarFallback>
+          </Avatar>
+          <span class="text-xs font-semibold">Alex River</span>
+        </div>
+        <p class="text-xs text-muted-foreground line-clamp-2">"Nikala UI + SolidJS is the fastest developer experience."</p>
+      </div>
+    </Marquee>
+  </div>
+</ComponentViewer>
+
+### Vertical Infinite Scroll
+
+Set `vertical={true}` inside a fixed-height container for streaming feeds and live activity columns.
+
+<ComponentViewer
+  name="marquee-vertical"
+  title="Vertical infinite scroll"
+  lang="tsx"
+  code={`<div class="w-full max-w-sm h-72 overflow-hidden border border-border rounded-lg bg-card/40 p-2 mx-auto">
+  <Marquee vertical pauseOnHover fadeEdges duration="20s" gap="0.75rem" class="h-full">
+    <div class="w-full rounded-lg border border-border bg-card p-3 shadow-2xs">
+      <div class="flex items-center gap-2 mb-1">
+        <span class="text-xs font-semibold">Alex River</span>
+        <span class="text-[11px] text-muted-foreground">@alexriver</span>
+      </div>
+      <p class="text-xs text-muted-foreground">"Nikala UI + SolidJS is the fastest developer experience."</p>
+    </div>
+    <div class="w-full rounded-lg border border-border bg-card p-3 shadow-2xs">
+      <div class="flex items-center gap-2 mb-1">
+        <span class="text-xs font-semibold">Sarah Chen</span>
+        <span class="text-[11px] text-muted-foreground">@sarahc_dev</span>
+      </div>
+      <p class="text-xs text-muted-foreground">"Tailwind v4 integration is flawless."</p>
+    </div>
+    <div class="w-full rounded-lg border border-border bg-card p-3 shadow-2xs">
+      <div class="flex items-center gap-2 mb-1">
+        <span class="text-xs font-semibold">Davit Kakhidze</span>
+        <span class="text-[11px] text-muted-foreground">@davit_k</span>
+      </div>
+      <p class="text-xs text-muted-foreground">"The copy-paste model gives complete ownership."</p>
+    </div>
+  </Marquee>
+</div>`}
+>
+  <div class="w-full max-w-sm h-72 overflow-hidden border border-border rounded-lg bg-card/40 p-2 mx-auto">
+    <Marquee vertical pauseOnHover fadeEdges duration="20s" gap="0.75rem" class="h-full">
+      <div class="w-full rounded-lg border border-border bg-card p-3 shadow-2xs">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xs font-semibold">Alex River</span>
+          <span class="text-[11px] text-muted-foreground">@alexriver</span>
+        </div>
+        <p class="text-xs text-muted-foreground">"Nikala UI + SolidJS is the fastest developer experience."</p>
+      </div>
+      <div class="w-full rounded-lg border border-border bg-card p-3 shadow-2xs">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xs font-semibold">Sarah Chen</span>
+          <span class="text-[11px] text-muted-foreground">@sarahc_dev</span>
+        </div>
+        <p class="text-xs text-muted-foreground">"Tailwind v4 integration is flawless."</p>
+      </div>
+      <div class="w-full rounded-lg border border-border bg-card p-3 shadow-2xs">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xs font-semibold">Davit Kakhidze</span>
+          <span class="text-[11px] text-muted-foreground">@davit_k</span>
+        </div>
+        <p class="text-xs text-muted-foreground">"The copy-paste model gives complete ownership."</p>
+      </div>
+    </Marquee>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Marquee"
+  items={[
+    {
+      prop: "duration",
+      type: "number | string",
+      default: '"40s"',
+      description: "Animation cycle duration controlling scroll speed (e.g. 20, '30s', '45s').",
+    },
+    {
+      prop: "reverse",
+      type: "boolean",
+      default: "false",
+      description: "Reverses the animation direction (right to left or bottom to top).",
+    },
+    {
+      prop: "pauseOnHover",
+      type: "boolean",
+      default: "false",
+      description: "Pauses the animation smoothly when the user hovers over the track.",
+    },
+    {
+      prop: "vertical",
+      type: "boolean",
+      default: "false",
+      description: "Scrolls elements vertically instead of horizontally.",
+    },
+    {
+      prop: "repeat",
+      type: "number",
+      default: "4",
+      description: "Number of duplicated child cycles to guarantee a continuous seamless loop.",
+    },
+    {
+      prop: "gap",
+      type: "string",
+      default: '"1rem"',
+      description: "Spacing between adjacent marquee items (e.g. '1rem', '2rem', '24px').",
+    },
+    {
+      prop: "fadeEdges",
+      type: "boolean",
+      default: "false",
+      description: "Applies a subtle CSS gradient mask to smoothly fade edges into the background.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes to pass to the root container.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Elements or cards to repeat inside the infinite scrolling track.",
+    },
+  ]}
+/>

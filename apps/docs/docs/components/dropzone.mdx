@@ -1,0 +1,501 @@
+---
+title: Dropzone
+description: A compound drag-and-drop file upload container with hover highlight states, file validation, preview lists, and deletion controls.
+addedAt: 2026-09-12
+---
+
+import { createSignal, For, Show } from "solid-js";
+import {
+  Dropzone,
+  DropzoneIcon,
+  DropzoneTitle,
+  DropzoneDescription,
+  DropzoneFileList,
+  DropzoneFileItem,
+  DropzoneRejectedItem,
+} from "@/components/ui/dropzone";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { createDropZone } from "@/hooks/create-drop-zone";
+import { Image as ImageIcon, FileText, User } from "lucide-solid";
+
+<ComponentViewer
+  name="dropzone"
+  title="Dropzone"
+  command="bunx @nikala-ui/cli add dropzone"
+  lang="tsx"
+  code={`import {
+  Dropzone,
+  DropzoneIcon,
+  DropzoneTitle,
+  DropzoneDescription,
+  DropzoneFileList,
+  DropzoneFileItem,
+  DropzoneRejectedItem,
+} from "@/components/ui/dropzone";
+import { createDropZone } from "@/hooks/create-drop-zone";
+import { For, Show } from "solid-js";
+
+export default function DropzoneHeroDemo() {
+  const dropZone = createDropZone({
+    accept: ["image/*", "application/pdf", ".txt"],
+    maxSize: 5 * 1024 * 1024,
+    maxFiles: 3,
+  });
+
+  const formatSize = (bytes: number) => {
+    if (bytes < 1024) return \`\${bytes} B\`;
+    if (bytes < 1024 * 1024) return \`\${(bytes / 1024).toFixed(1)} KB\`;
+    return \`\${(bytes / (1024 * 1024)).toFixed(1)} MB\`;
+  };
+
+  return (
+    <div class="w-full max-w-md space-y-3">
+      <Dropzone
+        {...dropZone.props}
+        isOver={dropZone.isOver()}
+        onClick={dropZone.openFileDialog}
+        class="cursor-pointer"
+      >
+        <DropzoneIcon />
+        <DropzoneTitle>
+          {dropZone.isOver() ? "Drop files now!" : "Click to upload or drag and drop"}
+        </DropzoneTitle>
+        <DropzoneDescription>
+          SVG, PNG, JPG, or PDF (max. 5MB)
+        </DropzoneDescription>
+      </Dropzone>
+
+      <Show when={dropZone.files().length > 0}>
+        <DropzoneFileList>
+          <For each={dropZone.files()}>
+            {(file) => (
+              <DropzoneFileItem
+                name={file.name}
+                size={formatSize(file.size)}
+                onRemove={() => {
+                  dropZone.setFiles(dropZone.files().filter((f) => f !== file));
+                }}
+              />
+            )}
+          </For>
+        </DropzoneFileList>
+      </Show>
+
+      <Show when={dropZone.rejectedFiles().length > 0}>
+        <div class="space-y-1.5 pt-2">
+          <For each={dropZone.rejectedFiles()}>
+            {(rejected) => (
+              <DropzoneRejectedItem
+                name={rejected.file.name}
+                size={formatSize(rejected.file.size)}
+                error={rejected.errors[0]?.message}
+              />
+            )}
+          </For>
+        </div>
+      </Show>
+    </div>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    {(() => {
+      const dropZone = createDropZone({
+        accept: ["image/*", "application/pdf", ".txt"],
+        maxSize: 5 * 1024 * 1024,
+        maxFiles: 3,
+      });
+
+      const formatSize = (bytes) => {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      };
+
+      return (
+        <div class="w-full max-w-md space-y-3">
+          <Dropzone
+            {...dropZone.props}
+            isOver={dropZone.isOver()}
+            onClick={dropZone.openFileDialog}
+            class="cursor-pointer"
+          >
+            <DropzoneIcon />
+            <DropzoneTitle>{dropZone.isOver() ? "Drop files now!" : "Click to upload or drag and drop"}</DropzoneTitle>
+            <DropzoneDescription>SVG, PNG, JPG, or PDF (max. 5MB)</DropzoneDescription>
+          </Dropzone>
+
+          <Show when={dropZone.files().length > 0}>
+            <DropzoneFileList>
+              <For each={dropZone.files()}>
+                {(file) => (
+                  <DropzoneFileItem
+                    name={file.name}
+                    size={formatSize(file.size)}
+                    onRemove={() => {
+                      dropZone.setFiles(dropZone.files().filter((f) => f !== file));
+                    }}
+                  />
+                )}
+              </For>
+            </DropzoneFileList>
+          </Show>
+
+          <Show when={dropZone.rejectedFiles().length > 0}>
+            <div class="space-y-1.5 pt-2">
+              <For each={dropZone.rejectedFiles()}>
+                {(rejected) => (
+                  <DropzoneRejectedItem
+                    name={rejected.file.name}
+                    size={formatSize(rejected.file.size)}
+                    error={rejected.errors[0]?.message}
+                  />
+                )}
+              </For>
+            </div>
+          </Show>
+        </div>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component and sub-primitives into your SolidJS application:
+
+```tsx
+import {
+  Dropzone,
+  DropzoneIcon,
+  DropzoneTitle,
+  DropzoneDescription,
+  DropzoneFileList,
+  DropzoneFileItem,
+  DropzoneRejectedItem,
+} from "@/components/ui/dropzone";
+import { createDropZone } from "@/hooks/create-drop-zone";
+```
+
+## Examples
+
+### Profile & Avatar Upload
+
+A compact circular or square dropzone tailored for single-image profile avatar uploads.
+
+<ComponentViewer
+  name="dropzone-avatar"
+  title="Avatar upload"
+  lang="tsx"
+  code={`import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Dropzone, DropzoneTitle, DropzoneDescription } from "@/components/ui/dropzone";
+import { Button } from "@/components/ui/button";
+import { createDropZone } from "@/hooks/create-drop-zone";
+import { createSignal, Show } from "solid-js";
+import { User } from "lucide-solid";
+
+export default function AvatarUploadDemo() {
+  const [avatarUrl, setAvatarUrl] = createSignal<string | null>(null);
+
+  const avatarDrop = createDropZone({
+    accept: "image/*",
+    maxFiles: 1,
+    maxSize: 2 * 1024 * 1024,
+    onDrop: (files) => {
+      if (files[0]) {
+        setAvatarUrl(URL.createObjectURL(files[0]));
+      }
+    },
+  });
+
+  return (
+    <div class="flex flex-col items-center gap-3">
+      <Dropzone
+        {...avatarDrop.props}
+        isOver={avatarDrop.isOver()}
+        onClick={avatarDrop.openFileDialog}
+        class="max-w-xs cursor-pointer p-6 relative overflow-hidden"
+      >
+        <Show
+          when={avatarUrl()}
+          fallback={
+            <div class="flex flex-col items-center gap-2">
+              <Avatar class="size-16 border-2 border-dashed border-border mb-1">
+                <AvatarFallback>
+                  <User class="size-7 text-muted-foreground" />
+                </AvatarFallback>
+              </Avatar>
+              <DropzoneTitle>Upload Avatar</DropzoneTitle>
+              <DropzoneDescription>PNG, JPG up to 2MB</DropzoneDescription>
+            </div>
+          }
+        >
+          {(url) => (
+            <div class="flex flex-col items-center gap-2">
+              <Avatar class="size-20 border-2 border-primary shadow-sm">
+                <AvatarImage src={url()} alt="Avatar Preview" />
+                <AvatarFallback>AV</AvatarFallback>
+              </Avatar>
+              <p class="text-xs font-medium text-primary">Click or drop to replace</p>
+            </div>
+          )}
+        </Show>
+      </Dropzone>
+
+      <Show when={avatarUrl()}>
+        <Button
+          variant="outline"
+          size="sm"
+          class="h-7 text-xs text-muted-foreground hover:text-destructive"
+          onClick={(e) => {
+            e.stopPropagation();
+            setAvatarUrl(null);
+            avatarDrop.clear();
+          }}
+        >
+          Remove Avatar
+        </Button>
+      </Show>
+    </div>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    {(() => {
+      const [avatarUrl, setAvatarUrl] = createSignal(null);
+
+      const avatarDrop = createDropZone({
+        accept: "image/*",
+        maxFiles: 1,
+        maxSize: 2 * 1024 * 1024,
+        onDrop: (files) => {
+          if (files[0]) {
+            setAvatarUrl(URL.createObjectURL(files[0]));
+          }
+        },
+      });
+
+      return (
+        <div class="flex flex-col items-center gap-3">
+          <Dropzone
+            {...avatarDrop.props}
+            isOver={avatarDrop.isOver()}
+            onClick={avatarDrop.openFileDialog}
+            class="max-w-xs cursor-pointer p-6 relative overflow-hidden"
+          >
+            <Show
+              when={avatarUrl()}
+              fallback={
+                <div class="flex flex-col items-center gap-2">
+                  <Avatar class="size-16 border-2 border-dashed border-border mb-1">
+                    <AvatarFallback>
+                      <User class="size-7 text-muted-foreground" />
+                    </AvatarFallback>
+                  </Avatar>
+                  <DropzoneTitle>Upload Avatar</DropzoneTitle>
+                  <DropzoneDescription>PNG, JPG up to 2MB</DropzoneDescription>
+                </div>
+              }
+            >
+              {(url) => (
+                <div class="flex flex-col items-center gap-2">
+                  <Avatar class="size-20 border-2 border-primary shadow-sm">
+                    <AvatarImage src={url()} alt="Avatar Preview" />
+                    <AvatarFallback>AV</AvatarFallback>
+                  </Avatar>
+                  <p class="text-xs font-medium text-primary">Click or drop to replace</p>
+                </div>
+              )}
+            </Show>
+          </Dropzone>
+
+          <Show when={avatarUrl()}>
+            <Button
+              variant="outline"
+              size="sm"
+              class="h-7 text-xs text-muted-foreground hover:text-destructive"
+              onClick={(e) => {
+                e.stopPropagation();
+                setAvatarUrl(null);
+                avatarDrop.clear();
+              }}
+            >
+              Remove Avatar
+            </Button>
+          </Show>
+        </div>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+### Document Upload with Type Restrictions
+
+Configure strict file format acceptance (e.g. PDF and DOCX only) with larger file size caps.
+
+<ComponentViewer
+  name="dropzone-documents"
+  title="Document dropzone"
+  lang="tsx"
+  code={`const docDrop = createDropZone({
+  accept: [".pdf", ".docx"],
+  maxSize: 10 * 1024 * 1024, // 10MB
+  maxFiles: 2,
+});
+
+return (
+  <div class="w-full max-w-md space-y-3">
+    <Dropzone
+      {...docDrop.props}
+      isOver={docDrop.isOver()}
+      onClick={docDrop.openFileDialog}
+      class="cursor-pointer"
+    >
+      <DropzoneIcon>
+        <FileText class="size-6 text-primary" />
+      </DropzoneIcon>
+      <DropzoneTitle>PDF & Document Upload</DropzoneTitle>
+      <DropzoneDescription>
+        PDF or DOCX documents only (max. 10MB)
+      </DropzoneDescription>
+    </Dropzone>
+  </div>
+);`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    {(() => {
+      const docDrop = createDropZone({
+        accept: [".pdf", ".docx"],
+        maxSize: 10 * 1024 * 1024,
+        maxFiles: 2,
+      });
+
+      return (
+        <div class="w-full max-w-md space-y-3">
+          <Dropzone
+            {...docDrop.props}
+            isOver={docDrop.isOver()}
+            onClick={docDrop.openFileDialog}
+            class="cursor-pointer"
+          >
+            <DropzoneIcon>
+              <FileText class="size-6 text-primary" />
+            </DropzoneIcon>
+            <DropzoneTitle>PDF & Document Upload</DropzoneTitle>
+            <DropzoneDescription>PDF or DOCX documents only (max. 10MB)</DropzoneDescription>
+          </Dropzone>
+        </div>
+      );
+    })()}
+  </div>
+</ComponentViewer>
+
+### Disabled State
+
+Pass `disabled={true}` to prevent drag-and-drop interactions and display dimmed visual styling.
+
+<ComponentViewer
+  name="dropzone-disabled"
+  title="Disabled dropzone"
+  lang="tsx"
+  code={`<Dropzone disabled={true} class="w-full max-w-md">
+  <DropzoneIcon />
+  <DropzoneTitle>Upload Disabled</DropzoneTitle>
+  <DropzoneDescription>
+    File uploads are currently locked or in maintenance
+  </DropzoneDescription>
+</Dropzone>`}
+>
+  <div class="flex items-center justify-center p-4 w-full">
+    <Dropzone disabled={true} class="w-full max-w-md">
+      <DropzoneIcon />
+      <DropzoneTitle>Upload Disabled</DropzoneTitle>
+      <DropzoneDescription>File uploads are currently locked or in maintenance</DropzoneDescription>
+    </Dropzone>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Dropzone"
+  items={[
+    {
+      prop: "isOver",
+      type: "boolean",
+      default: "false",
+      description: "Visual active drag-over state highlighting dashed borders and ring styles.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Disables drag events and pointer interaction, dimming container opacity.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Custom CSS classes merged onto the dropzone container.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="DropzoneFileItem"
+  items={[
+    {
+      prop: "name",
+      type: "string",
+      default: "-",
+      description: "Display name of the uploaded file item.",
+    },
+    {
+      prop: "size",
+      type: "string",
+      default: "-",
+      description: "Formatted file size string (e.g. '1.4 MB').",
+    },
+    {
+      prop: "onRemove",
+      type: "() => void",
+      default: "-",
+      description: "Callback invoked when clicking the remove (X) button.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "<FileText />",
+      description: "Custom leading icon representing the specific file format.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="DropzoneRejectedItem"
+  items={[
+    {
+      prop: "name",
+      type: "string",
+      default: "-",
+      description: "Name of the file rejected by validation rules.",
+    },
+    {
+      prop: "error",
+      type: "string",
+      default: "-",
+      description: "Error message explaining why the file was rejected.",
+    },
+    {
+      prop: "size",
+      type: "string",
+      default: "-",
+      description: "Formatted size of the rejected file.",
+    },
+  ]}
+/>

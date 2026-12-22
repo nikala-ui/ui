@@ -1,0 +1,314 @@
+---
+title: Rich Text Editor
+description: A full-featured WYSIWYG rich text editor with toolbar, bubble formatting, tables, task lists, and image uploads built on Tiptap.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import {
+  RichTextEditor,
+  EditorToolbar,
+  EditorFooter,
+  EditorBubbleMenu,
+  useRichTextEditor,
+  useEditor,
+} from "@/components/ui/rich-text-editor";
+
+export const DefaultEditorPreview = () => {
+  const [content, setContent] = createSignal(
+    `<h2>Welcome to Nikala UI Editor 🎨</h2><p>A high-performance, full-featured <strong>rich text editor</strong> built natively for SolidJS and Tailwind CSS v4.</p><ul data-type="taskList"><li data-checked="true" data-type="taskItem"><label><input type="checkbox" checked="checked"><span></span></label><div><p>Fine-grained SolidJS reactivity</p></div></li><li data-checked="true" data-type="taskItem"><label><input type="checkbox" checked="checked"><span></span></label><div><p>Tailwind CSS v4 semantic tokens</p></div></li></ul><blockquote>"Simplicity is the highest goal, achievable when you have overcome all difficulties."</blockquote>`
+  );
+  return (
+    <div class="w-full p-2 sm:p-4">
+      <RichTextEditor
+        value={content()}
+        onChange={setContent}
+        placeholder="Write something rich or type '/' for commands..."
+      />
+    </div>
+  );
+};
+
+<ComponentViewer
+  name="rich-text-editor"
+  title="Rich Text Editor"
+  command="bunx @nikala-ui/cli add rich-text-editor"
+  lang="tsx"
+  code={`const [content, setContent] = createSignal(
+  \`<h2>Welcome to Nikala UI Editor 🎨</h2><p>A high-performance, full-featured <strong>rich text editor</strong> built natively for SolidJS and Tailwind CSS v4.</p><ul data-type="taskList"><li data-checked="true" data-type="taskItem"><label><input type="checkbox" checked="checked"><span></span></label><div><p>Fine-grained SolidJS reactivity</p></div></li><li data-checked="true" data-type="taskItem"><label><input type="checkbox" checked="checked"><span></span></label><div><p>Tailwind CSS v4 semantic tokens</p></div></li></ul><blockquote>"Simplicity is the highest goal, achievable when you have overcome all difficulties."</blockquote>\`
+);
+
+<RichTextEditor
+  value={content()}
+  onChange={setContent}
+  placeholder="Write something rich or type '/' for commands..."
+/>`}
+>
+  <DefaultEditorPreview />
+</ComponentViewer>
+
+## Usage
+
+Import the components and utilities into your SolidJS application:
+
+```tsx
+import {
+  RichTextEditor,
+  EditorToolbar,
+  EditorFooter,
+  EditorBubbleMenu,
+  useRichTextEditor,
+  useEditor,
+} from "@/components/ui/rich-text-editor";
+```
+
+## Examples
+
+### Minimal Without Toolbar & Footer
+
+Create a compact, distraction-free text editor ideal for user comments, feedback notes, or short messages. Floating bubble menu and `/` slash commands remain active.
+
+<ComponentViewer
+  name="rich-text-editor-minimal"
+  title="Minimal Without Toolbar & Footer"
+  lang="tsx"
+  code={`<RichTextEditor
+  hideToolbar
+  hideFooter
+  placeholder="Leave a comment or note (supports Markdown & '/' commands)..."
+/>`}
+>
+  <div class="w-full max-w-full p-2 sm:p-4">
+    <RichTextEditor
+      hideToolbar
+      hideFooter
+      placeholder="Leave a comment or note (supports Markdown & '/' commands)..."
+    />
+  </div>
+</ComponentViewer>
+
+### Read-Only Mode
+
+Use `editable={false}` and `hideToolbar` to render rich HTML content in a safe, presentation-only view without editable cursors or controls.
+
+<ComponentViewer
+  name="rich-text-editor-readonly"
+  title="Read-Only Mode"
+  lang="tsx"
+  code={`<RichTextEditor
+  editable={false}
+  hideToolbar
+  value={\`<h3>Release Notes v2.0</h3><p>Nikala UI components have been completely upgraded for <strong>Tailwind CSS v4</strong> with native OKLCH tokens and zero runtime overhead.</p>\`}
+/>`}
+>
+  <div class="w-full max-w-full p-2 sm:p-4">
+    <RichTextEditor
+      editable={false}
+      hideToolbar
+      value={`<h3>Release Notes v2.0</h3><p>Nikala UI components have been completely upgraded for <strong>Tailwind CSS v4</strong> with native OKLCH tokens and zero runtime overhead.</p>`}
+    />
+  </div>
+</ComponentViewer>
+
+### Character Limit
+
+Enforce length constraints with `characterLimit`. The built-in status footer updates character usage in real-time and prevents exceeding the limit.
+
+<ComponentViewer
+  name="rich-text-editor-limit"
+  title="Character Limit"
+  lang="tsx"
+  code={`<RichTextEditor
+  characterLimit={160}
+  placeholder="Short announcement or bio (maximum 160 characters)..."
+/>`}
+>
+  <div class="w-full p-2 sm:p-4">
+    <RichTextEditor
+      characterLimit={160}
+      placeholder="Short announcement or bio (maximum 160 characters)..."
+    />
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="RichTextEditor Props"
+  items={[
+    {
+      prop: "value",
+      type: "string",
+      default: "-",
+      description: "HTML content string binding for controlled editor state.",
+    },
+    {
+      prop: "onChange",
+      type: "(html: string) => void",
+      default: "-",
+      description: "Callback invoked whenever editor content changes.",
+    },
+    {
+      prop: "placeholder",
+      type: "string",
+      default: "'Write something rich or type \\'/\\' for commands...'",
+      description: "Ghost placeholder text displayed when editor canvas is empty.",
+    },
+    {
+      prop: "editable",
+      type: "boolean",
+      default: "true",
+      description: "Set to false for read-only presentation mode.",
+    },
+    {
+      prop: "autofocus",
+      type: 'boolean | "start" | "end" | "all" | number',
+      default: "false",
+      description: "Focuses the editor input canvas immediately upon mount.",
+    },
+    {
+      prop: "characterLimit",
+      type: "number",
+      default: "-",
+      description: "Optional maximum character limit constraint enforced on input.",
+    },
+    {
+      prop: "hideToolbar",
+      type: "boolean",
+      default: "false",
+      description: "Whether to hide the top formatting toolbar.",
+    },
+    {
+      prop: "hideFooter",
+      type: "boolean",
+      default: "false",
+      description: "Whether to hide the bottom status bar with word and character counts.",
+    },
+    {
+      prop: "hideBubbleMenu",
+      type: "boolean",
+      default: "false",
+      description: "Whether to disable the floating selection bubble formatting toolbar.",
+    },
+    {
+      prop: "editorOptions",
+      type: 'Omit<UseEditorOptions, "content" | "placeholder" | "editable">',
+      default: "-",
+      description: "Additional low-level Tiptap configuration options and extensions.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the root editor container element.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="useEditor / useRichTextEditor Return Values"
+  items={[
+    {
+      prop: "editor",
+      type: "Accessor<Editor | null>",
+      default: "-",
+      description: "Direct accessor to the underlying Tiptap Editor instance.",
+    },
+    {
+      prop: "html",
+      type: "Accessor<string>",
+      default: "-",
+      description: "Current editor content serialized as an HTML string.",
+    },
+    {
+      prop: "text",
+      type: "Accessor<string>",
+      default: "-",
+      description: "Current editor content as raw unformatted plain text.",
+    },
+    {
+      prop: "markdown",
+      type: "Accessor<string>",
+      default: "-",
+      description: "Current editor content converted to Markdown format.",
+    },
+    {
+      prop: "isEmpty",
+      type: "Accessor<boolean>",
+      default: "-",
+      description: "Whether the editor currently has no text or media content.",
+    },
+    {
+      prop: "characterCount",
+      type: "Accessor<number>",
+      default: "-",
+      description: "Live total count of characters currently inside the document.",
+    },
+    {
+      prop: "wordCount",
+      type: "Accessor<number>",
+      default: "-",
+      description: "Live total count of words currently inside the document.",
+    },
+    {
+      prop: "canUndo",
+      type: "Accessor<boolean>",
+      default: "-",
+      description: "Whether an undo step is available in the edit history.",
+    },
+    {
+      prop: "canRedo",
+      type: "Accessor<boolean>",
+      default: "-",
+      description: "Whether a redo step is available in the edit history.",
+    },
+    {
+      prop: "toggleBold",
+      type: "() => void",
+      default: "-",
+      description: "Toggles bold mark on the active selection.",
+    },
+    {
+      prop: "toggleItalic",
+      type: "() => void",
+      default: "-",
+      description: "Toggles italic mark on the active selection.",
+    },
+    {
+      prop: "toggleHighlight",
+      type: "(color?: string) => void",
+      default: "-",
+      description: "Applies background highlight color to the active text selection.",
+    },
+    {
+      prop: "setHeading",
+      type: "(level: 1 | 2 | 3 | 4 | 5 | 6) => void",
+      default: "-",
+      description: "Converts current block into a heading of the specified level.",
+    },
+    {
+      prop: "toggleTaskList",
+      type: "() => void",
+      default: "-",
+      description: "Toggles interactive task checklist items.",
+    },
+    {
+      prop: "insertTable",
+      type: "(options?: { rows?: number; cols?: number }) => void",
+      default: "-",
+      description: "Inserts an interactive data table with rows and columns.",
+    },
+    {
+      prop: "undo",
+      type: "() => void",
+      default: "-",
+      description: "Reverts the previous editing action.",
+    },
+    {
+      prop: "redo",
+      type: "() => void",
+      default: "-",
+      description: "Re-applies the previously undone action.",
+    },
+  ]}
+/>

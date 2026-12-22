@@ -1,0 +1,222 @@
+---
+title: Resizable
+description: Accessible resizable panel layout component supporting drag-to-resize handles.
+addedAt: 2026-09-12
+---
+
+import {
+  ResizableGroup,
+  ResizablePanel,
+  ResizableHandle,
+} from "@/components/ui/resizable";
+
+<ComponentViewer
+  name="resizable"
+  title="Resizable"
+  command="bunx @nikala-ui/cli add resizable"
+  lang="tsx"
+  code={`<ResizableGroup orientation="horizontal" class="h-48 w-full max-w-lg rounded-lg border border-border">
+  <ResizablePanel id="panel-1" initialSize={30} class="flex items-center justify-center p-4 bg-muted/20">
+    <span class="font-medium text-sm text-muted-foreground">Sidebar (30%)</span>
+  </ResizablePanel>
+  <ResizableHandle handleIndex={0} withHandle />
+  <ResizablePanel id="panel-2" initialSize={70} class="flex items-center justify-center p-4 bg-muted/40">
+    <span class="font-medium text-sm text-foreground">Main Content (70%)</span>
+  </ResizablePanel>
+</ResizableGroup>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <ResizableGroup orientation="horizontal" class="h-48 w-full max-w-lg rounded-lg border border-border">
+      <ResizablePanel id="panel-1" initialSize={30} class="flex items-center justify-center p-4 bg-muted/20">
+        <span class="font-medium text-sm text-muted-foreground">Sidebar (30%)</span>
+      </ResizablePanel>
+      <ResizableHandle handleIndex={0} withHandle />
+      <ResizablePanel id="panel-2" initialSize={70} class="flex items-center justify-center p-4 bg-muted/40">
+        <span class="font-medium text-sm text-foreground">Main Content (70%)</span>
+      </ResizablePanel>
+    </ResizableGroup>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  ResizableGroup,
+  ResizablePanel,
+  ResizableHandle,
+} from "@/components/ui/resizable";
+```
+
+## Examples
+
+### Vertical Layout
+
+Set `orientation="vertical"` to arrange resizable panels stacked vertically.
+
+<ComponentViewer
+  name="resizable-vertical"
+  title="Vertical Layout"
+  lang="tsx"
+  code={`<ResizableGroup orientation="vertical" class="h-64 w-full max-w-lg rounded-lg border border-border">
+  <ResizablePanel id="top" initialSize={50} class="flex items-center justify-center p-4 bg-muted/20">
+    <span class="font-medium text-sm text-muted-foreground">Top Panel (50%)</span>
+  </ResizablePanel>
+  <ResizableHandle handleIndex={0} withHandle />
+  <ResizablePanel id="bottom" initialSize={50} class="flex items-center justify-center p-4 bg-muted/40">
+    <span class="font-medium text-sm text-foreground">Bottom Panel (50%)</span>
+  </ResizablePanel>
+</ResizableGroup>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <ResizableGroup orientation="vertical" class="h-64 w-full max-w-lg rounded-lg border border-border">
+      <ResizablePanel id="top" initialSize={50} class="flex items-center justify-center p-4 bg-muted/20">
+        <span class="font-medium text-sm text-muted-foreground">Top Panel (50%)</span>
+      </ResizablePanel>
+      <ResizableHandle handleIndex={0} withHandle />
+      <ResizablePanel id="bottom" initialSize={50} class="flex items-center justify-center p-4 bg-muted/40">
+        <span class="font-medium text-sm text-foreground">Bottom Panel (50%)</span>
+      </ResizablePanel>
+    </ResizableGroup>
+  </div>
+</ComponentViewer>
+
+### Three-Panel Multi Split
+
+Divide a workspace into multiple sections by adding additional panels and incrementing `handleIndex`.
+
+<ComponentViewer
+  name="resizable-three-panel"
+  title="Three-Panel Multi Split"
+  lang="tsx"
+  code={`<ResizableGroup orientation="horizontal" class="h-48 w-full max-w-xl rounded-lg border border-border">
+  <ResizablePanel id="three-nav" initialSize={25} class="flex items-center justify-center p-3 bg-muted/20">
+    <span class="font-medium text-xs text-muted-foreground">Navigation (25%)</span>
+  </ResizablePanel>
+  <ResizableHandle handleIndex={0} withHandle />
+  <ResizablePanel id="three-editor" initialSize={50} class="flex items-center justify-center p-3 bg-background">
+    <span class="font-medium text-xs text-foreground">Editor (50%)</span>
+  </ResizablePanel>
+  <ResizableHandle handleIndex={1} withHandle />
+  <ResizablePanel id="three-preview" initialSize={25} class="flex items-center justify-center p-3 bg-muted/40">
+    <span class="font-medium text-xs text-muted-foreground">Preview (25%)</span>
+  </ResizablePanel>
+</ResizableGroup>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <ResizableGroup orientation="horizontal" class="h-48 w-full max-w-xl rounded-lg border border-border">
+      <ResizablePanel id="three-nav" initialSize={25} class="flex items-center justify-center p-3 bg-muted/20">
+        <span class="font-medium text-xs text-muted-foreground">Navigation (25%)</span>
+      </ResizablePanel>
+      <ResizableHandle handleIndex={0} withHandle />
+      <ResizablePanel id="three-editor" initialSize={50} class="flex items-center justify-center p-3 bg-background">
+        <span class="font-medium text-xs text-foreground">Editor (50%)</span>
+      </ResizablePanel>
+      <ResizableHandle handleIndex={1} withHandle />
+      <ResizablePanel id="three-preview" initialSize={25} class="flex items-center justify-center p-3 bg-muted/40">
+        <span class="font-medium text-xs text-muted-foreground">Preview (25%)</span>
+      </ResizablePanel>
+    </ResizableGroup>
+  </div>
+</ComponentViewer>
+
+### Minimal Handle
+
+Omit `withHandle` to render a clean, understated separator line without the grip icon.
+
+<ComponentViewer
+  name="resizable-minimal"
+  title="Minimal Handle"
+  lang="tsx"
+  code={`<ResizableGroup orientation="horizontal" class="h-40 w-full max-w-md rounded-lg border border-border">
+  <ResizablePanel id="min-left" initialSize={40} class="flex items-center justify-center p-4 bg-muted/15">
+    <span class="font-medium text-xs text-muted-foreground">Left Panel</span>
+  </ResizablePanel>
+  <ResizableHandle handleIndex={0} />
+  <ResizablePanel id="min-right" initialSize={60} class="flex items-center justify-center p-4 bg-muted/35">
+    <span class="font-medium text-xs text-foreground">Right Panel</span>
+  </ResizablePanel>
+</ResizableGroup>`}
+>
+  <div class="flex items-center justify-center p-6 w-full">
+    <ResizableGroup orientation="horizontal" class="h-40 w-full max-w-md rounded-lg border border-border">
+      <ResizablePanel id="min-left" initialSize={40} class="flex items-center justify-center p-4 bg-muted/15">
+        <span class="font-medium text-xs text-muted-foreground">Left Panel</span>
+      </ResizablePanel>
+      <ResizableHandle handleIndex={0} />
+      <ResizablePanel id="min-right" initialSize={60} class="flex items-center justify-center p-4 bg-muted/35">
+        <span class="font-medium text-xs text-foreground">Right Panel</span>
+      </ResizablePanel>
+    </ResizableGroup>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="ResizableGroup Props"
+  items={[
+    {
+      prop: "orientation",
+      type: '"horizontal' | 'vertical"',
+      default: '"horizontal"',
+      description: "Layout direction of the resizable panels.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the group container element.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="ResizablePanel Props"
+  items={[
+    {
+      prop: "id",
+      type: "string",
+      default: "-",
+      description: "Required unique identifier used for tracking panel size state.",
+    },
+    {
+      prop: "initialSize",
+      type: "number",
+      default: "50",
+      description: "Initial percentage flex-basis size (1 to 100).",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the individual panel container.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="ResizableHandle Props"
+  items={[
+    {
+      prop: "handleIndex",
+      type: "number",
+      default: "-",
+      description: "0-based index indicating which separator handle this is between panels.",
+    },
+    {
+      prop: "withHandle",
+      type: "boolean",
+      default: "false",
+      description: "Whether to render a visual grip icon badge inside the separator handle.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the handle separator bar.",
+    },
+  ]}
+/>

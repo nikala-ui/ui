@@ -1,0 +1,210 @@
+---
+title: Pager
+description: Previous and next article navigation links with card previews for documentation and blog layouts, built on Nikala UI Card primitives.
+addedAt: 2026-09-05
+---
+
+import { Pager, PagerLink } from "@/components/ui/pager";
+
+<ComponentViewer
+  name="pager"
+  title="Pager"
+  command="bunx @nikala-ui/cli add pager"
+  lang="tsx"
+  code={`<Pager
+  prev={{ title: "Pagination", href: "#" }}
+  next={{ title: "Separator", href: "#" }}
+/>`}
+>
+  <div class="w-full max-w-2xl p-4">
+    <Pager
+      prev={{ title: "Pagination", href: "#" }}
+      next={{ title: "Separator", href: "#" }}
+    />
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { Pager, PagerLink } from "@/components/ui/pager";
+```
+
+## Examples
+
+### Initial Step (Next Only)
+
+When starting a guide sequence or introductory onboarding flow, pass only the `next` prop. The card automatically positions itself in the right-hand column.
+
+<ComponentViewer
+  name="pager-next-only"
+  title="Initial Step (Next Only)"
+  lang="tsx"
+  code={`<Pager
+  next={{ title: "Installation & Setup", href: "#" }}
+/>`}
+>
+  <div class="w-full max-w-2xl p-4">
+    <Pager
+      next={{ title: "Installation & Setup", href: "#" }}
+    />
+  </div>
+</ComponentViewer>
+
+### Final Step (Previous Only)
+
+At the conclusion of a sequence, pass only the `prev` prop to navigate backwards.
+
+<ComponentViewer
+  name="pager-prev-only"
+  title="Final Step (Previous Only)"
+  lang="tsx"
+  code={`<Pager
+  prev={{ title: "Theming & Customization", href: "#" }}
+/>`}
+>
+  <div class="w-full max-w-2xl p-4">
+    <Pager
+      prev={{ title: "Theming & Customization", href: "#" }}
+    />
+  </div>
+</ComponentViewer>
+
+### Composable Subcomponents
+
+Manually compose custom navigation layouts with `<PagerLink />` elements directly inside `<Pager />`.
+
+<ComponentViewer
+  name="pager-composable"
+  title="Composable Subcomponents"
+  lang="tsx"
+  code={`<Pager>
+  <PagerLink
+    type="prev"
+    title="Architecture Overview"
+    href="#"
+  />
+  <PagerLink
+    type="next"
+    title="CLI Tool Reference"
+    href="#"
+  />
+</Pager>`}
+>
+  <div class="w-full max-w-2xl p-4">
+    <Pager>
+      <PagerLink
+        type="prev"
+        title="Architecture Overview"
+        href="#"
+      />
+      <PagerLink
+        type="next"
+        title="CLI Tool Reference"
+        href="#"
+      />
+    </Pager>
+  </div>
+</ComponentViewer>
+
+### Course & Chapter Navigation
+
+Override border and spacing utilities using `class` for embedded course curriculums, tutorials, and multi-step dialogs.
+
+<ComponentViewer
+  name="pager-course"
+  title="Course & Chapter Navigation"
+  lang="tsx"
+  code={`<Pager class="mt-0 pt-0 border-t-0">
+  <PagerLink
+    type="prev"
+    title="Chapter 1: Fine-Grained Reactivity"
+    href="#"
+  />
+  <PagerLink
+    type="next"
+    title="Chapter 3: SSR & Hydration Boundaries"
+    href="#"
+  />
+</Pager>`}
+>
+  <div class="w-full max-w-2xl p-4">
+    <Pager class="mt-0 pt-0 border-t-0">
+      <PagerLink
+        type="prev"
+        title="Chapter 1: Fine-Grained Reactivity"
+        href="#"
+      />
+      <PagerLink
+        type="next"
+        title="Chapter 3: SSR & Hydration Boundaries"
+        href="#"
+      />
+    </Pager>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Pager Props"
+  items={[
+    {
+      prop: "prev",
+      type: "{ title: string; href: string } | null",
+      default: "-",
+      description: "Previous documentation article destination containing title and target href.",
+    },
+    {
+      prop: "next",
+      type: "{ title: string; href: string } | null",
+      default: "-",
+      description: "Next documentation article destination containing title and target href.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Custom child nodes or PagerLink components to render instead of prev/next props.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes to style or override the grid container.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="PagerLink Props"
+  items={[
+    {
+      prop: "type",
+      type: '"prev" | "next"',
+      default: "required",
+      description: "Directional navigation orientation. Sets chevron icon and grid alignment.",
+    },
+    {
+      prop: "title",
+      type: "string",
+      default: "required",
+      description: "Article title displayed in the card header.",
+    },
+    {
+      prop: "href",
+      type: "string",
+      default: "required",
+      description: "Target destination URL for the link anchor.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the anchor wrapper.",
+    },
+  ]}
+/>
+

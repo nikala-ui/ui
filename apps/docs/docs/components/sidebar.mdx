@@ -1,0 +1,1370 @@
+---
+title: Sidebar
+description: A composable, collapsible, and accessible application sidebar navigation suite with icon mode, mobile drawer, and keyboard shortcuts.
+addedAt: 2026-09-12
+---
+
+import { createSignal, For, Show } from "solid-js";
+import {
+  Sidebar,
+  SidebarProvider,
+  SidebarHeader,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupAction,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuBadge,
+  SidebarMenuAction,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
+  SidebarTrigger,
+  SidebarRail,
+  SidebarInset,
+  SidebarSeparator,
+  SidebarMenuSkeleton,
+} from "@/components/ui/sidebar";
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "@/components/ui/collapsible";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  LayoutDashboard,
+  Inbox,
+  FolderKanban,
+  Users,
+  Settings,
+  CreditCard,
+  Command,
+  Building2,
+  Sparkles,
+  Plus,
+  Check,
+  ChevronsUpDown,
+  ChevronRight,
+  Database,
+  Key,
+  BadgeCheck,
+  Bell,
+  LogOut,
+  FileText,
+  Folder,
+  MoreHorizontal,
+  Hash,
+} from "lucide-solid";
+
+export const SidebarHeroPreview = () => {
+  const [activeItem, setActiveItem] = createSignal("dashboard");
+  const teams = [
+    { name: "Nikala Studio", plan: "Pro Workspace", icon: Command },
+    { name: "Acme Enterprise", plan: "Scale Tier", icon: Building2 },
+    { name: "Personal Lab", plan: "Free Tier", icon: Sparkles },
+  ];
+  const [activeTeam, setActiveTeam] = createSignal(teams[0]);
+
+  return (
+    <div class="flex items-center justify-center p-2 sm:p-6 w-full">
+      <SidebarProvider class="w-full justify-center">
+        <div class="flex flex-col items-start gap-3">
+          <div class="flex items-center gap-2">
+            <SidebarTrigger />
+            <span class="text-xs text-muted-foreground font-mono">Toggle icon collapse</span>
+          </div>
+
+          <Sidebar collapsible="icon" class="rounded-lg border border-border bg-card shadow-sm h-[490px]">
+            {/* 1. Workspace / Team Switcher Header */}
+            <SidebarHeader>
+              <DropdownMenu placement="bottom-start">
+                <DropdownMenuTrigger as="div" class="w-full text-left cursor-pointer">
+                  <SidebarMenuButton size="lg" class="w-full justify-between">
+                    <div class="flex items-center gap-2.5 overflow-hidden">
+                      <div class="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground font-bold text-xs shadow-2xs">
+                        {(() => {
+                          const IconComp = activeTeam().icon;
+                          return <IconComp class="size-4" />;
+                        })()}
+                      </div>
+                      <div class="flex flex-col gap-0.5 leading-none overflow-hidden group-data-[collapsible=icon]:hidden">
+                        <span class="font-bold text-xs truncate">{activeTeam().name}</span>
+                        <span class="text-[10px] text-muted-foreground truncate">{activeTeam().plan}</span>
+                      </div>
+                    </div>
+                    <ChevronsUpDown class="ml-auto size-4 text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden" />
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent class="w-60">
+                  <DropdownMenuLabel class="text-[11px] font-semibold uppercase text-muted-foreground">
+                    Workspaces
+                  </DropdownMenuLabel>
+                  <For each={teams}>
+                    {(team) => (
+                      <DropdownMenuItem
+                        onClick={() => setActiveTeam(team)}
+                        class="flex items-center gap-2.5 p-2 cursor-pointer"
+                      >
+                        <div class="flex size-6 items-center justify-center rounded-md border border-border bg-background">
+                          {(() => {
+                            const IconComp = team.icon;
+                            return <IconComp class="size-3.5 text-foreground" />;
+                          })()}
+                        </div>
+                        <div class="flex flex-col leading-tight flex-1">
+                          <span class="text-xs font-semibold">{team.name}</span>
+                          <span class="text-[10px] text-muted-foreground">{team.plan}</span>
+                        </div>
+                        <Show when={activeTeam().name === team.name}>
+                          <Check class="size-3.5 text-primary ml-auto" />
+                        </Show>
+                      </DropdownMenuItem>
+                    )}
+                  </For>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem class="flex items-center gap-2.5 p-2 cursor-pointer text-muted-foreground hover:text-foreground">
+                    <div class="flex size-6 items-center justify-center rounded-md border border-dashed border-border bg-background">
+                      <Plus class="size-3.5" />
+                    </div>
+                    <span class="text-xs font-medium">Create New Workspace</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarHeader>
+
+            {/* 2. Scrollable Navigation Menu */}
+            <SidebarContent>
+              <SidebarGroup>
+                <SidebarGroupLabel>Platform</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeItem() === "dashboard"}
+                        onClick={() => setActiveItem("dashboard")}
+                        tooltip="Dashboard"
+                      >
+                        <LayoutDashboard class="size-4 shrink-0" />
+                        <span>Dashboard</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeItem() === "inbox"}
+                        onClick={() => setActiveItem("inbox")}
+                        tooltip="Inbox"
+                      >
+                        <Inbox class="size-4 shrink-0" />
+                        <span>Inbox</span>
+                        <SidebarMenuBadge>12</SidebarMenuBadge>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeItem() === "projects"}
+                        onClick={() => setActiveItem("projects")}
+                        tooltip="Projects"
+                      >
+                        <FolderKanban class="size-4 shrink-0" />
+                        <span>Projects</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeItem() === "users"}
+                        onClick={() => setActiveItem("users")}
+                        tooltip="Team"
+                      >
+                        <Users class="size-4 shrink-0" />
+                        <span>Team Members</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+
+              <SidebarSeparator />
+
+              <SidebarGroup>
+                <SidebarGroupLabel>Settings</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeItem() === "settings"}
+                        onClick={() => setActiveItem("settings")}
+                        tooltip="Preferences"
+                      >
+                        <Settings class="size-4 shrink-0" />
+                        <span>Preferences</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeItem() === "billing"}
+                        onClick={() => setActiveItem("billing")}
+                        tooltip="Billing"
+                      >
+                        <CreditCard class="size-4 shrink-0" />
+                        <span>Billing & Plans</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            </SidebarContent>
+
+            {/* 3. User Profile Dropdown Footer */}
+            <SidebarFooter>
+              <DropdownMenu placement="top-start">
+                <DropdownMenuTrigger as="div" class="w-full text-left cursor-pointer">
+                  <SidebarMenuButton size="lg" class="w-full justify-between" tooltip="Giorgi M.">
+                    <div class="flex items-center gap-2.5 overflow-hidden">
+                      <Avatar class="size-7 shrink-0">
+                        <AvatarFallback class="text-xs bg-primary/20 text-primary font-bold">GM</AvatarFallback>
+                      </Avatar>
+                      <div class="flex flex-col leading-none overflow-hidden group-data-[collapsible=icon]:hidden">
+                        <span class="text-xs font-semibold truncate">Giorgi M.</span>
+                        <span class="text-[10px] text-muted-foreground truncate">giorgi@nikala.dev</span>
+                      </div>
+                    </div>
+                    <ChevronsUpDown class="ml-auto size-4 text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden" />
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent class="w-56">
+                  <div class="flex items-center gap-2.5 p-2 border-b border-border/50">
+                    <Avatar class="size-8 shrink-0">
+                      <AvatarFallback class="text-xs bg-primary/20 text-primary font-bold">GM</AvatarFallback>
+                    </Avatar>
+                    <div class="flex flex-col leading-tight overflow-hidden">
+                      <span class="text-xs font-semibold truncate">Giorgi Magradze</span>
+                      <span class="text-[10px] text-muted-foreground truncate">giorgi@nikala.dev</span>
+                    </div>
+                  </div>
+                  <DropdownMenuItem class="flex items-center gap-2 p-2 cursor-pointer">
+                    <Sparkles class="size-3.5 text-primary" />
+                    <span class="text-xs">Upgrade to Pro</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem class="flex items-center gap-2 p-2 cursor-pointer">
+                    <BadgeCheck class="size-3.5" />
+                    <span class="text-xs">Account</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem class="flex items-center gap-2 p-2 cursor-pointer">
+                    <CreditCard class="size-3.5" />
+                    <span class="text-xs">Billing</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem class="flex items-center gap-2 p-2 cursor-pointer">
+                    <Bell class="size-3.5" />
+                    <span class="text-xs">Notifications</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem class="flex items-center gap-2 p-2 cursor-pointer text-destructive focus:text-destructive">
+                    <LogOut class="size-3.5" />
+                    <span class="text-xs">Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarFooter>
+          </Sidebar>
+        </div>
+      </SidebarProvider>
+    </div>
+  );
+};
+
+export const CollapsibleSidebarPreview = () => {
+  return (
+    <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+      <SidebarProvider class="w-full justify-center">
+        <div class="w-72 rounded-lg border border-border bg-card p-2 shadow-sm">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <Collapsible defaultOpen class="group/collapsible w-full">
+                <CollapsibleTrigger as="div" class="w-full">
+                  <SidebarMenuButton class="w-full justify-between">
+                    <div class="flex items-center gap-2">
+                      <Settings class="size-4 shrink-0" />
+                      <span>Configuration</span>
+                    </div>
+                    <ChevronRight class="size-3.5 text-muted-foreground transition-transform duration-200 group-data-[expanded]/collapsible:rotate-90" />
+                  </SidebarMenuButton>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <SidebarMenuSub>
+                    <SidebarMenuSubItem>
+                      <SidebarMenuSubButton isActive>General Settings</SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                    <SidebarMenuSubItem>
+                      <SidebarMenuSubButton>Billing & Invoices</SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                    <SidebarMenuSubItem>
+                      <SidebarMenuSubButton>API Credentials</SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  </SidebarMenuSub>
+                </CollapsibleContent>
+              </Collapsible>
+            </SidebarMenuItem>
+
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                <Database class="size-4 shrink-0" />
+                <span>Database Storage</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                <Key class="size-4 shrink-0" />
+                <span>Access Tokens</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </div>
+      </SidebarProvider>
+    </div>
+  );
+};
+
+export const InsetSidebarPreview = () => {
+  return (
+    <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+      <SidebarProvider class="w-full">
+        <div class="flex h-[360px] w-full overflow-hidden rounded-lg border border-border bg-muted/20">
+          <Sidebar variant="inset" collapsible="icon">
+            <SidebarHeader class="p-3">
+              <div class="flex items-center gap-2 px-1">
+                <div class="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground font-bold text-xs shadow-2xs">
+                  N
+                </div>
+                <span class="font-bold text-xs truncate group-data-[collapsible=icon]:hidden">Nikala App</span>
+              </div>
+            </SidebarHeader>
+            <SidebarContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton isActive tooltip="Overview">
+                    <LayoutDashboard class="size-4 shrink-0" />
+                    <span>Overview</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton tooltip="Documents">
+                    <FileText class="size-4 shrink-0" />
+                    <span>Documents</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton tooltip="Settings">
+                    <Settings class="size-4 shrink-0" />
+                    <span>Settings</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarContent>
+          </Sidebar>
+
+          <SidebarInset class="flex flex-col flex-1 p-4 bg-background m-2 rounded-lg border border-border shadow-2xs">
+            <header class="flex items-center gap-3 pb-3 border-b border-border">
+              <SidebarTrigger />
+              <div class="flex items-center gap-2 text-xs text-muted-foreground font-mono">
+                <span>Overview</span>
+                <span>/</span>
+                <span class="text-foreground font-medium">Dashboard Analytics</span>
+              </div>
+            </header>
+            <div class="flex-1 flex flex-col items-center justify-center p-6 text-center text-muted-foreground">
+              <Sparkles class="size-8 text-primary mb-2" />
+              <p class="text-sm font-medium text-foreground">Main Content Viewport</p>
+              <p class="text-xs">SidebarInset seamlessly manages fluid layout margins and responsive states.</p>
+            </div>
+          </SidebarInset>
+        </div>
+      </SidebarProvider>
+    </div>
+  );
+};
+
+export const SkeletonSidebarPreview = () => {
+  return (
+    <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+      <SidebarProvider class="w-full justify-center">
+        <Sidebar class="w-64 rounded-lg border border-border bg-card shadow-sm h-[440px]">
+          {/* 1. Header Skeleton */}
+          <SidebarHeader class="p-3 border-b border-border/40">
+            <div class="flex items-center gap-2.5">
+              <Skeleton class="size-8 rounded-md shrink-0" />
+              <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+                <Skeleton class="h-3.5 w-24 rounded" />
+                <Skeleton class="h-2.5 w-16 rounded" />
+              </div>
+              <Skeleton class="size-4 rounded ml-auto shrink-0" />
+            </div>
+          </SidebarHeader>
+
+          {/* 2. Content Skeleton */}
+          <SidebarContent class="p-2 gap-2 overflow-hidden">
+            {/* Search Input Placeholder */}
+            <div class="px-1 pt-1">
+              <Skeleton class="h-8 w-full rounded-md" />
+            </div>
+
+            {/* Platform Group */}
+            <SidebarGroup>
+              <div class="px-2 py-1">
+                <Skeleton class="h-2.5 w-16 rounded" />
+              </div>
+              <SidebarGroupContent>
+                <SidebarMenu class="space-y-1">
+                  <SidebarMenuItem>
+                    <div class="flex h-8 w-full items-center gap-2.5 rounded-md px-2">
+                      <Skeleton class="size-4 rounded shrink-0" />
+                      <Skeleton class="h-3.5 w-24 rounded" />
+                    </div>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <div class="flex h-8 w-full items-center gap-2.5 rounded-md px-2">
+                      <Skeleton class="size-4 rounded shrink-0" />
+                      <Skeleton class="h-3.5 w-16 rounded" />
+                      <Skeleton class="h-4 w-6 rounded ml-auto shrink-0" />
+                    </div>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <div class="flex h-8 w-full items-center gap-2.5 rounded-md px-2">
+                      <Skeleton class="size-4 rounded shrink-0" />
+                      <Skeleton class="h-3.5 w-20 rounded" />
+                    </div>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <div class="flex h-8 w-full items-center gap-2.5 rounded-md px-2">
+                      <Skeleton class="size-4 rounded shrink-0" />
+                      <Skeleton class="h-3.5 w-28 rounded" />
+                    </div>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+
+          {/* 3. Footer Skeleton */}
+          <SidebarFooter class="p-3 border-t border-border/40 mt-auto">
+            <div class="flex items-center gap-2.5">
+              <Skeleton class="size-8 rounded-full shrink-0" />
+              <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+                <Skeleton class="h-3.5 w-20 rounded" />
+                <Skeleton class="h-2.5 w-28 rounded" />
+              </div>
+              <Skeleton class="size-4 rounded ml-auto shrink-0" />
+            </div>
+          </SidebarFooter>
+        </Sidebar>
+      </SidebarProvider>
+    </div>
+  );
+};
+
+export const MenuActionsSidebarPreview = () => {
+  return (
+    <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+      <SidebarProvider class="w-full justify-center">
+        <Sidebar class="w-72 rounded-lg border border-border bg-card shadow-sm p-1">
+          <SidebarContent>
+            <SidebarGroup>
+              <div class="relative flex items-center justify-between px-2 py-1.5">
+                <SidebarGroupLabel class="p-0">Projects</SidebarGroupLabel>
+                <SidebarGroupAction title="Add Project" class="static">
+                  <Plus class="size-4" />
+                </SidebarGroupAction>
+              </div>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton>
+                      <Folder class="size-4 shrink-0 text-primary" />
+                      <span>Marketing Website</span>
+                    </SidebarMenuButton>
+                    <SidebarMenuAction showOnHover title="Options">
+                      <MoreHorizontal class="size-3.5" />
+                    </SidebarMenuAction>
+                  </SidebarMenuItem>
+
+                  <SidebarMenuItem>
+                    <SidebarMenuButton>
+                      <Folder class="size-4 shrink-0 text-primary" />
+                      <span>Mobile Application</span>
+                    </SidebarMenuButton>
+                    <SidebarMenuAction showOnHover title="Options">
+                      <MoreHorizontal class="size-3.5" />
+                    </SidebarMenuAction>
+                  </SidebarMenuItem>
+
+                  <SidebarMenuItem>
+                    <SidebarMenuButton>
+                      <Hash class="size-4 shrink-0 text-muted-foreground" />
+                      <span>Design System v2</span>
+                    </SidebarMenuButton>
+                    <SidebarMenuAction showOnHover title="Options">
+                      <MoreHorizontal class="size-3.5" />
+                    </SidebarMenuAction>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+        </Sidebar>
+      </SidebarProvider>
+    </div>
+  );
+};
+
+<ComponentViewer
+  name="sidebar"
+  title="Sidebar"
+  command="bunx @nikala-ui/cli add sidebar"
+  lang="tsx"
+  code={`import { createSignal, For, Show } from "solid-js";
+import {
+  Sidebar,
+  SidebarProvider,
+  SidebarHeader,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuBadge,
+  SidebarTrigger,
+  SidebarSeparator,
+} from "@/components/ui/sidebar";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  LayoutDashboard,
+  Inbox,
+  FolderKanban,
+  Users,
+  Settings,
+  CreditCard,
+  Command,
+  Building2,
+  Sparkles,
+  Plus,
+  Check,
+  ChevronsUpDown,
+  BadgeCheck,
+  Bell,
+  LogOut,
+} from "lucide-solid";
+
+export default function SidebarDemo() {
+  const [activeItem, setActiveItem] = createSignal("dashboard");
+  const teams = [
+    { name: "Nikala Studio", plan: "Pro Workspace", icon: Command },
+    { name: "Acme Enterprise", plan: "Scale Tier", icon: Building2 },
+    { name: "Personal Lab", plan: "Free Tier", icon: Sparkles },
+  ];
+  const [activeTeam, setActiveTeam] = createSignal(teams[0]);
+
+  return (
+    <SidebarProvider class="w-full justify-center">
+      <div class="flex flex-col items-start gap-3">
+        <div class="flex items-center gap-2">
+          <SidebarTrigger />
+          <span class="text-xs text-muted-foreground font-mono">Toggle icon collapse</span>
+        </div>
+
+        <Sidebar collapsible="icon" class="rounded-lg border border-border bg-card shadow-sm h-[490px]">
+          {/* 1. Team Switcher */}
+          <SidebarHeader>
+            <DropdownMenu placement="bottom-start">
+              <DropdownMenuTrigger as="div" class="w-full text-left cursor-pointer">
+                <SidebarMenuButton size="lg" class="w-full justify-between">
+                  <div class="flex items-center gap-2.5 overflow-hidden">
+                    <div class="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground font-bold text-xs shadow-2xs">
+                      {(() => {
+                        const IconComp = activeTeam().icon;
+                        return <IconComp class="size-4" />;
+                      })()}
+                    </div>
+                    <div class="flex flex-col gap-0.5 leading-none overflow-hidden group-data-[collapsible=icon]:hidden">
+                      <span class="font-bold text-xs truncate">{activeTeam().name}</span>
+                      <span class="text-[10px] text-muted-foreground truncate">{activeTeam().plan}</span>
+                    </div>
+                  </div>
+                  <ChevronsUpDown class="ml-auto size-4 text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden" />
+                </SidebarMenuButton>
+              </DropdownMenuTrigger>
+
+              <DropdownMenuContent class="w-60">
+                <DropdownMenuLabel class="text-[11px] font-semibold uppercase text-muted-foreground">
+                  Workspaces
+                </DropdownMenuLabel>
+                <For each={teams}>
+                  {(team) => (
+                    <DropdownMenuItem
+                      onClick={() => setActiveTeam(team)}
+                      class="flex items-center gap-2.5 p-2 cursor-pointer"
+                    >
+                      <div class="flex size-6 items-center justify-center rounded-md border border-border bg-background">
+                        {(() => {
+                          const IconComp = team.icon;
+                          return <IconComp class="size-3.5 text-foreground" />;
+                        })()}
+                      </div>
+                      <div class="flex flex-col leading-tight flex-1">
+                        <span class="text-xs font-semibold">{team.name}</span>
+                        <span class="text-[10px] text-muted-foreground">{team.plan}</span>
+                      </div>
+                      <Show when={activeTeam().name === team.name}>
+                        <Check class="size-3.5 text-primary ml-auto" />
+                      </Show>
+                    </DropdownMenuItem>
+                  )}
+                </For>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem class="flex items-center gap-2.5 p-2 cursor-pointer text-muted-foreground hover:text-foreground">
+                  <div class="flex size-6 items-center justify-center rounded-md border border-dashed border-border bg-background">
+                    <Plus class="size-3.5" />
+                  </div>
+                  <span class="text-xs font-medium">Create New Workspace</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SidebarHeader>
+
+          {/* 2. Navigation Content */}
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>Platform</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeItem() === "dashboard"}
+                      onClick={() => setActiveItem("dashboard")}
+                      tooltip="Dashboard"
+                    >
+                      <LayoutDashboard class="size-4 shrink-0" />
+                      <span>Dashboard</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeItem() === "inbox"}
+                      onClick={() => setActiveItem("inbox")}
+                      tooltip="Inbox"
+                    >
+                      <Inbox class="size-4 shrink-0" />
+                      <span>Inbox</span>
+                      <SidebarMenuBadge>12</SidebarMenuBadge>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeItem() === "projects"}
+                      onClick={() => setActiveItem("projects")}
+                      tooltip="Projects"
+                    >
+                      <FolderKanban class="size-4 shrink-0" />
+                      <span>Projects</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeItem() === "users"}
+                      onClick={() => setActiveItem("users")}
+                      tooltip="Team"
+                    >
+                      <Users class="size-4 shrink-0" />
+                      <span>Team Members</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarSeparator />
+
+            <SidebarGroup>
+              <SidebarGroupLabel>Settings</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeItem() === "settings"}
+                      onClick={() => setActiveItem("settings")}
+                      tooltip="Preferences"
+                    >
+                      <Settings class="size-4 shrink-0" />
+                      <span>Preferences</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeItem() === "billing"}
+                      onClick={() => setActiveItem("billing")}
+                      tooltip="Billing"
+                    >
+                      <CreditCard class="size-4 shrink-0" />
+                      <span>Billing & Plans</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+
+          {/* 3. User Profile Footer */}
+          <SidebarFooter>
+            <DropdownMenu placement="top-start">
+              <DropdownMenuTrigger as="div" class="w-full text-left cursor-pointer">
+                <SidebarMenuButton size="lg" class="w-full justify-between" tooltip="Giorgi M.">
+                  <div class="flex items-center gap-2.5 overflow-hidden">
+                    <Avatar class="size-7 shrink-0">
+                      <AvatarFallback class="text-xs bg-primary/20 text-primary font-bold">GM</AvatarFallback>
+                    </Avatar>
+                    <div class="flex flex-col leading-none overflow-hidden group-data-[collapsible=icon]:hidden">
+                      <span class="text-xs font-semibold truncate">Giorgi M.</span>
+                      <span class="text-[10px] text-muted-foreground truncate">giorgi@nikala.dev</span>
+                    </div>
+                  </div>
+                  <ChevronsUpDown class="ml-auto size-4 text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden" />
+                </SidebarMenuButton>
+              </DropdownMenuTrigger>
+
+              <DropdownMenuContent class="w-56">
+                <div class="flex items-center gap-2.5 p-2 border-b border-border/50">
+                  <Avatar class="size-8 shrink-0">
+                    <AvatarFallback class="text-xs bg-primary/20 text-primary font-bold">GM</AvatarFallback>
+                  </Avatar>
+                  <div class="flex flex-col leading-tight overflow-hidden">
+                    <span class="text-xs font-semibold truncate">Giorgi Magradze</span>
+                    <span class="text-[10px] text-muted-foreground truncate">giorgi@nikala.dev</span>
+                  </div>
+                </div>
+                <DropdownMenuItem class="flex items-center gap-2 p-2 cursor-pointer">
+                  <Sparkles class="size-3.5 text-primary" />
+                  <span class="text-xs">Upgrade to Pro</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem class="flex items-center gap-2 p-2 cursor-pointer">
+                  <BadgeCheck class="size-3.5" />
+                  <span class="text-xs">Account</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem class="flex items-center gap-2 p-2 cursor-pointer">
+                  <CreditCard class="size-3.5" />
+                  <span class="text-xs">Billing</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem class="flex items-center gap-2 p-2 cursor-pointer">
+                  <Bell class="size-3.5" />
+                  <span class="text-xs">Notifications</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem class="flex items-center gap-2 p-2 cursor-pointer text-destructive focus:text-destructive">
+                  <LogOut class="size-3.5" />
+                  <span class="text-xs">Log out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SidebarFooter>
+        </Sidebar>
+      </div>
+    </SidebarProvider>
+  );
+}`}
+>
+  <SidebarHeroPreview />
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  Sidebar,
+  SidebarProvider,
+  SidebarHeader,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupAction,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuBadge,
+  SidebarMenuAction,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
+  SidebarTrigger,
+  SidebarRail,
+  SidebarInset,
+  SidebarSeparator,
+  SidebarMenuSkeleton,
+} from "@/components/ui/sidebar";
+```
+
+## Examples
+
+### Collapsible Tree Submenu
+
+Integrate `Collapsible` with `SidebarMenuSub` to build nested, animated expand/collapse submenus.
+
+<ComponentViewer
+  name="sidebar-collapsible"
+  title="Collapsible Tree Submenu"
+  lang="tsx"
+  code={`import {
+  Sidebar,
+  SidebarProvider,
+  SidebarContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
+} from "@/components/ui/sidebar";
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "@/components/ui/collapsible";
+import { ChevronRight, Settings, Database, Key } from "lucide-solid";
+
+export default function CollapsibleSidebarMenu() {
+  return (
+    <SidebarProvider class="w-full justify-center">
+      <div class="w-72 rounded-lg border border-border bg-card p-2 shadow-sm">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <Collapsible defaultOpen class="group/collapsible w-full">
+              <CollapsibleTrigger as="div" class="w-full">
+                <SidebarMenuButton class="w-full justify-between">
+                  <div class="flex items-center gap-2">
+                    <Settings class="size-4 shrink-0" />
+                    <span>Configuration</span>
+                  </div>
+                  <ChevronRight class="size-3.5 text-muted-foreground transition-transform duration-200 group-data-[expanded]/collapsible:rotate-90" />
+                </SidebarMenuButton>
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <SidebarMenuSub>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton isActive>General Settings</SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton>Billing & Invoices</SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton>API Credentials</SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                </SidebarMenuSub>
+              </CollapsibleContent>
+            </Collapsible>
+          </SidebarMenuItem>
+
+          <SidebarMenuItem>
+            <SidebarMenuButton>
+              <Database class="size-4 shrink-0" />
+              <span>Database Storage</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+
+          <SidebarMenuItem>
+            <SidebarMenuButton>
+              <Key class="size-4 shrink-0" />
+              <span>Access Tokens</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </div>
+    </SidebarProvider>
+  );
+}`}
+>
+  <CollapsibleSidebarPreview />
+</ComponentViewer>
+
+### Inset Shell Layout
+
+Use `variant="inset"` with `SidebarInset` to structure full application shells containing top headers and fluid content areas.
+
+<ComponentViewer
+  name="sidebar-inset"
+  title="Inset Shell Layout"
+  lang="tsx"
+  code={`import {
+  Sidebar,
+  SidebarProvider,
+  SidebarHeader,
+  SidebarContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarInset,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { LayoutDashboard, FileText, Settings, Sparkles } from "lucide-solid";
+
+export default function InsetSidebarDemo() {
+  return (
+    <SidebarProvider class="w-full">
+      <div class="flex h-[360px] w-full overflow-hidden rounded-lg border border-border bg-muted/20">
+        <Sidebar variant="inset" collapsible="icon">
+          <SidebarHeader class="p-3">
+            <div class="flex items-center gap-2 px-1">
+              <div class="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground font-bold text-xs shadow-2xs">
+                N
+              </div>
+              <span class="font-bold text-xs truncate group-data-[collapsible=icon]:hidden">Nikala App</span>
+            </div>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton isActive tooltip="Overview">
+                  <LayoutDashboard class="size-4 shrink-0" />
+                  <span>Overview</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Documents">
+                  <FileText class="size-4 shrink-0" />
+                  <span>Documents</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Settings">
+                  <Settings class="size-4 shrink-0" />
+                  <span>Settings</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarContent>
+        </Sidebar>
+
+        <SidebarInset class="flex flex-col flex-1 p-4 bg-background m-2 rounded-lg border border-border shadow-2xs">
+          <header class="flex items-center gap-3 pb-3 border-b border-border">
+            <SidebarTrigger />
+            <div class="flex items-center gap-2 text-xs text-muted-foreground font-mono">
+              <span>Overview</span>
+              <span>/</span>
+              <span class="text-foreground font-medium">Dashboard Analytics</span>
+            </div>
+          </header>
+          <div class="flex-1 flex flex-col items-center justify-center p-6 text-center text-muted-foreground">
+            <Sparkles class="size-8 text-primary mb-2" />
+            <p class="text-sm font-medium text-foreground">Main Content Viewport</p>
+            <p class="text-xs">SidebarInset seamlessly manages fluid layout margins and responsive states.</p>
+          </div>
+        </SidebarInset>
+      </div>
+    </SidebarProvider>
+  );
+}`}
+>
+  <InsetSidebarPreview />
+</ComponentViewer>
+
+### Skeleton Loading State
+
+Display placeholder loading blocks with `SidebarMenuSkeleton` while sidebar route data is resolving.
+
+<ComponentViewer
+  name="sidebar-skeleton"
+  title="Skeleton Loading State"
+  lang="tsx"
+  code={`import {
+  Sidebar,
+  SidebarProvider,
+  SidebarHeader,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarSeparator,
+} from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
+
+export default function SkeletonSidebarDemo() {
+  return (
+    <SidebarProvider class="w-full justify-center">
+      <Sidebar class="w-64 rounded-lg border border-border bg-card shadow-sm h-[440px]">
+        {/* 1. Header Skeleton */}
+        <SidebarHeader class="p-3 border-b border-border/40">
+          <div class="flex items-center gap-2.5">
+            <Skeleton class="size-8 rounded-md shrink-0" />
+            <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+              <Skeleton class="h-3.5 w-24 rounded" />
+              <Skeleton class="h-2.5 w-16 rounded" />
+            </div>
+            <Skeleton class="size-4 rounded ml-auto shrink-0" />
+          </div>
+        </SidebarHeader>
+
+        {/* 2. Content Skeleton */}
+        <SidebarContent class="p-2 gap-2 overflow-hidden">
+          {/* Search Input Placeholder */}
+          <div class="px-1 pt-1">
+            <Skeleton class="h-8 w-full rounded-md" />
+          </div>
+
+          {/* Platform Group */}
+          <SidebarGroup>
+            <div class="px-2 py-1">
+              <Skeleton class="h-2.5 w-16 rounded" />
+            </div>
+            <SidebarGroupContent>
+              <SidebarMenu class="space-y-1">
+                <SidebarMenuItem>
+                  <div class="flex h-8 w-full items-center gap-2.5 rounded-md px-2">
+                    <Skeleton class="size-4 rounded shrink-0" />
+                    <Skeleton class="h-3.5 w-24 rounded" />
+                  </div>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <div class="flex h-8 w-full items-center gap-2.5 rounded-md px-2">
+                    <Skeleton class="size-4 rounded shrink-0" />
+                    <Skeleton class="h-3.5 w-16 rounded" />
+                    <Skeleton class="h-4 w-6 rounded ml-auto shrink-0" />
+                  </div>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <div class="flex h-8 w-full items-center gap-2.5 rounded-md px-2">
+                    <Skeleton class="size-4 rounded shrink-0" />
+                    <Skeleton class="h-3.5 w-20 rounded" />
+                  </div>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <div class="flex h-8 w-full items-center gap-2.5 rounded-md px-2">
+                    <Skeleton class="size-4 rounded shrink-0" />
+                    <Skeleton class="h-3.5 w-28 rounded" />
+                  </div>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+
+        {/* 3. Footer Skeleton */}
+        <SidebarFooter class="p-3 border-t border-border/40 mt-auto">
+          <div class="flex items-center gap-2.5">
+            <Skeleton class="size-8 rounded-full shrink-0" />
+            <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+              <Skeleton class="h-3.5 w-20 rounded" />
+              <Skeleton class="h-2.5 w-28 rounded" />
+            </div>
+            <Skeleton class="size-4 rounded ml-auto shrink-0" />
+          </div>
+        </SidebarFooter>
+      </Sidebar>
+    </SidebarProvider>
+  );
+}`}
+>
+  <SkeletonSidebarPreview />
+</ComponentViewer>
+
+### Actions & Hover Options
+
+Attach actionable buttons to group headers with `SidebarGroupAction` and row options with `SidebarMenuAction`.
+
+<ComponentViewer
+  name="sidebar-actions"
+  title="Actions & Hover Options"
+  lang="tsx"
+  code={`import {
+  Sidebar,
+  SidebarProvider,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupAction,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuAction,
+} from "@/components/ui/sidebar";
+import { Folder, Plus, MoreHorizontal, Hash } from "lucide-solid";
+
+export default function MenuActionsSidebarDemo() {
+  return (
+    <SidebarProvider class="w-full justify-center">
+      <Sidebar class="w-72 rounded-lg border border-border bg-card shadow-sm p-1">
+        <SidebarContent>
+          <SidebarGroup>
+            <div class="relative flex items-center justify-between px-2 py-1.5">
+              <SidebarGroupLabel class="p-0">Projects</SidebarGroupLabel>
+              <SidebarGroupAction title="Add Project" class="static">
+                <Plus class="size-4" />
+              </SidebarGroupAction>
+            </div>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton>
+                    <Folder class="size-4 shrink-0 text-primary" />
+                    <span>Marketing Website</span>
+                  </SidebarMenuButton>
+                  <SidebarMenuAction showOnHover title="Options">
+                    <MoreHorizontal class="size-3.5" />
+                  </SidebarMenuAction>
+                </SidebarMenuItem>
+
+                <SidebarMenuItem>
+                  <SidebarMenuButton>
+                    <Folder class="size-4 shrink-0 text-primary" />
+                    <span>Mobile Application</span>
+                  </SidebarMenuButton>
+                  <SidebarMenuAction showOnHover title="Options">
+                    <MoreHorizontal class="size-3.5" />
+                  </SidebarMenuAction>
+                </SidebarMenuItem>
+
+                <SidebarMenuItem>
+                  <SidebarMenuButton>
+                    <Hash class="size-4 shrink-0 text-muted-foreground" />
+                    <span>Design System v2</span>
+                  </SidebarMenuButton>
+                  <SidebarMenuAction showOnHover title="Options">
+                    <MoreHorizontal class="size-3.5" />
+                  </SidebarMenuAction>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  );
+}`}
+>
+  <MenuActionsSidebarPreview />
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="SidebarProvider Props"
+  items={[
+    {
+      prop: "defaultOpen",
+      type: "boolean",
+      default: "true",
+      description: "Initial expanded state when rendered uncontrolled.",
+    },
+    {
+      prop: "open",
+      type: "Accessor<boolean>",
+      default: "undefined",
+      description: "Controlled signal accessor for the expanded state.",
+    },
+    {
+      prop: "onOpenChange",
+      type: "(open: boolean) => void",
+      default: "undefined",
+      description: "Callback invoked when the sidebar state toggles.",
+    },
+    {
+      prop: "side",
+      type: '"left" | "right"',
+      default: '"left"',
+      description: "Side of the viewport where the sidebar is anchored.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the provider container.",
+    },
+    {
+      prop: "style",
+      type: "JSX.CSSProperties",
+      default: "-",
+      description: "Inline style properties (such as custom CSS variables).",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="Sidebar Props"
+  items={[
+    {
+      prop: "side",
+      type: '"left" | "right"',
+      default: '"left"',
+      description: "Screen anchor edge for the sidebar panel.",
+    },
+    {
+      prop: "variant",
+      type: '"sidebar" | "floating" | "inset"',
+      default: '"sidebar"',
+      description: "Visual container style mode.",
+    },
+    {
+      prop: "collapsible",
+      type: '"icon" | "offcanvas" | "none"',
+      default: '"icon"',
+      description: 'Collapse mode behavior. "icon" collapses to a 3.5rem icon bar with tooltip popovers.',
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Custom classes applied to the sidebar element.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="SidebarTrigger Props"
+  items={[
+    {
+      prop: "onClick",
+      type: "(e: MouseEvent) => void",
+      default: "-",
+      description: "Optional custom click event handler.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Custom CSS classes for the trigger button.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="SidebarMenuButton Props"
+  items={[
+    {
+      prop: "isActive",
+      type: "boolean",
+      default: "false",
+      description: "Highlights the button as the current active route.",
+    },
+    {
+      prop: "tooltip",
+      type: "string",
+      default: "undefined",
+      description: "Tooltip text rendered when the sidebar is collapsed in icon mode.",
+    },
+    {
+      prop: "variant",
+      type: '"default" | "outline"',
+      default: '"default"',
+      description: "Visual design variant of the button.",
+    },
+    {
+      prop: "size",
+      type: '"default" | "sm" | "lg"',
+      default: '"default"',
+      description: "Dimension and padding sizing tier.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional styling classes.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="SidebarMenuAction Props"
+  items={[
+    {
+      prop: "showOnHover",
+      type: "boolean",
+      default: "false",
+      description: "Whether the action button should only be visible when the parent menu item is hovered.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="SidebarMenuSubButton Props"
+  items={[
+    {
+      prop: "isActive",
+      type: "boolean",
+      default: "false",
+      description: "Active state highlight for the submenu anchor.",
+    },
+    {
+      prop: "size",
+      type: '"sm" | "md"',
+      default: '"md"',
+      description: "Size option controlling padding and font size.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="SidebarMenuSkeleton Props"
+  items={[
+    {
+      prop: "showIcon",
+      type: "boolean",
+      default: "true",
+      description: "Whether to render the leading icon placeholder box.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional styling classes.",
+    },
+  ]}
+/>
+

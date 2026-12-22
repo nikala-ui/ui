@@ -1,0 +1,342 @@
+---
+title: Hover Card
+description: Profile and link preview popover triggered on hover, built on Kobalte primitives.
+addedAt: 2026-09-12
+---
+
+import {
+  HoverCard,
+  HoverCardTrigger,
+  HoverCardContent,
+  HoverCardArrow,
+} from "@/components/ui/hover-card";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Calendar, MapPin, Star, GitFork } from "lucide-solid";
+
+<ComponentViewer
+  name="hover-card"
+  title="Hover Card"
+  command="bunx @nikala-ui/cli add hover-card"
+  lang="tsx"
+  code={`import {
+  HoverCard,
+  HoverCardTrigger,
+  HoverCardContent,
+  HoverCardArrow,
+} from "@/components/ui/hover-card";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+
+export default function HoverCardDemo() {
+  return (
+    <HoverCard>
+      <HoverCardTrigger href="https://github.com/magradze" target="_blank">@magradze</HoverCardTrigger>
+      <HoverCardContent class="w-80">
+        <HoverCardArrow />
+        <div class="flex justify-between space-x-4">
+          <Avatar class="size-10">
+            <AvatarImage src="https://github.com/magradze.png" alt="Giorgi Magradze" />
+            <AvatarFallback>GM</AvatarFallback>
+          </Avatar>
+          <div class="space-y-1 text-left flex-1">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-semibold">Giorgi Magradze</h4>
+              <Button size="sm" variant="outline" class="h-7 px-2.5 text-xs">Follow</Button>
+            </div>
+            <p class="text-xs text-muted-foreground">
+              Creator of Nikala UI. Building elegant SolidJS UI primitives and components.
+            </p>
+            <div class="flex items-center pt-2 gap-4 text-xs text-muted-foreground">
+              <span><strong class="text-foreground font-semibold">1.2k</strong> Followers</span>
+              <span><strong class="text-foreground font-semibold">180</strong> Following</span>
+            </div>
+          </div>
+        </div>
+      </HoverCardContent>
+    </HoverCard>
+  );
+}`}
+>
+  <div class="flex items-center justify-center p-8 w-full">
+    <HoverCard>
+      <HoverCardTrigger href="https://github.com/magradze" target="_blank">@magradze</HoverCardTrigger>
+      <HoverCardContent class="w-80">
+        <HoverCardArrow />
+        <div class="flex justify-between space-x-4">
+          <Avatar class="size-10">
+            <AvatarImage src="https://github.com/magradze.png" alt="Giorgi Magradze" />
+            <AvatarFallback>GM</AvatarFallback>
+          </Avatar>
+          <div class="space-y-1 text-left flex-1">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-semibold">Giorgi Magradze</h4>
+              <Button size="sm" variant="outline" class="h-7 px-2.5 text-xs">Follow</Button>
+            </div>
+            <p class="text-xs text-muted-foreground">
+              Creator of Nikala UI. Building elegant SolidJS UI primitives and components.
+            </p>
+            <div class="flex items-center pt-2 gap-4 text-xs text-muted-foreground">
+              <span><strong class="text-foreground font-semibold">1.2k</strong> Followers</span>
+              <span><strong class="text-foreground font-semibold">180</strong> Following</span>
+            </div>
+          </div>
+        </div>
+      </HoverCardContent>
+    </HoverCard>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component and subcomponents into your SolidJS application:
+
+```tsx
+import {
+  HoverCard,
+  HoverCardTrigger,
+  HoverCardContent,
+  HoverCardArrow,
+} from "@/components/ui/hover-card";
+```
+
+## Examples
+
+### Repository Preview
+
+Display repository summaries, latest release badges, star metrics, and descriptions on hover.
+
+<ComponentViewer
+  name="hover-card-repo"
+  title="Repository preview"
+  lang="tsx"
+  code={`<HoverCard>
+  <HoverCardTrigger href="https://github.com/nikala-ui/ui" target="_blank">nikala-ui/ui</HoverCardTrigger>
+  <HoverCardContent class="w-80">
+    <HoverCardArrow />
+    <div class="space-y-2">
+      <div class="flex items-center justify-between">
+        <h4 class="text-sm font-semibold">nikala-ui/ui</h4>
+        <span class="text-xs px-2 py-0.5 rounded-lg bg-primary/10 text-primary font-medium">v1.0.0</span>
+      </div>
+      <p class="text-xs text-muted-foreground">
+        Beautiful, accessible SolidJS UI component library powered by Tailwind CSS v4.
+      </p>
+      <div class="flex items-center gap-4 pt-2 text-xs text-muted-foreground">
+        <span class="flex items-center gap-1"><Star class="size-3.5 text-amber-500 fill-amber-500" />3,450 stars</span>
+        <span class="flex items-center gap-1"><GitFork class="size-3.5" />210 forks</span>
+      </div>
+    </div>
+  </HoverCardContent>
+</HoverCard>`}
+>
+  <div class="flex items-center justify-center p-8 w-full">
+    <HoverCard>
+      <HoverCardTrigger href="https://github.com/nikala-ui/ui" target="_blank">nikala-ui/ui</HoverCardTrigger>
+      <HoverCardContent class="w-80">
+        <HoverCardArrow />
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-semibold">nikala-ui/ui</h4>
+            <span class="text-xs px-2 py-0.5 rounded-lg bg-primary/10 text-primary font-medium">v1.0.0</span>
+          </div>
+          <p class="text-xs text-muted-foreground">
+            Beautiful, accessible SolidJS UI component library powered by Tailwind CSS v4.
+          </p>
+          <div class="flex items-center gap-4 pt-2 text-xs text-muted-foreground">
+            <span class="flex items-center gap-1"><Star class="size-3.5 text-amber-500 fill-amber-500" />3,450 stars</span>
+            <span class="flex items-center gap-1"><GitFork class="size-3.5" />210 forks</span>
+          </div>
+        </div>
+      </HoverCardContent>
+    </HoverCard>
+  </div>
+</ComponentViewer>
+
+### Instant Preview (Custom Delays)
+
+Configure custom `openDelay` and `closeDelay` in milliseconds for near-instant popover responses.
+
+<ComponentViewer
+  name="hover-card-fast"
+  title="Instant preview"
+  lang="tsx"
+  code={`<HoverCard openDelay={50} closeDelay={100}>
+  <HoverCardTrigger href="#fast">Hover for instant preview</HoverCardTrigger>
+  <HoverCardContent class="w-64">
+    <HoverCardArrow />
+    <div class="space-y-1">
+      <h4 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Fast Response</h4>
+      <p class="text-xs text-foreground">Configured with openDelay=50ms and closeDelay=100ms for quick contextual inspections.</p>
+    </div>
+  </HoverCardContent>
+</HoverCard>`}
+>
+  <div class="flex items-center justify-center p-8 w-full">
+    <HoverCard openDelay={50} closeDelay={100}>
+      <HoverCardTrigger href="#fast">Hover for instant preview</HoverCardTrigger>
+      <HoverCardContent class="w-64">
+        <HoverCardArrow />
+        <div class="space-y-1">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Fast Response</h4>
+          <p class="text-xs text-foreground">Configured with openDelay=50ms and closeDelay=100ms for quick contextual inspections.</p>
+        </div>
+      </HoverCardContent>
+    </HoverCard>
+  </div>
+</ComponentViewer>
+
+### Event & Location Preview
+
+Rich cards for presenting contextual date schedules, locations, and conference descriptions.
+
+<ComponentViewer
+  name="hover-card-event"
+  title="Event and location preview"
+  lang="tsx"
+  code={`<HoverCard>
+  <HoverCardTrigger href="#tbilisi">Tbilisi Tech Summit 2026</HoverCardTrigger>
+  <HoverCardContent class="w-72">
+    <HoverCardArrow />
+    <div class="space-y-2">
+      <h4 class="text-sm font-semibold">Tbilisi Tech Summit 2026</h4>
+      <p class="text-xs text-muted-foreground">
+        The premier developer conference for modern web architectures and reactive frontend frameworks.
+      </p>
+      <div class="space-y-1 pt-1 text-xs text-muted-foreground">
+        <div class="flex items-center gap-1.5"><Calendar class="size-3.5 text-primary" /><span>October 15-17, 2026</span></div>
+        <div class="flex items-center gap-1.5"><MapPin class="size-3.5 text-primary" /><span>Tbilisi, Georgia</span></div>
+      </div>
+    </div>
+  </HoverCardContent>
+</HoverCard>`}
+>
+  <div class="flex items-center justify-center p-8 w-full">
+    <HoverCard>
+      <HoverCardTrigger href="#tbilisi">Tbilisi Tech Summit 2026</HoverCardTrigger>
+      <HoverCardContent class="w-72">
+        <HoverCardArrow />
+        <div class="space-y-2">
+          <h4 class="text-sm font-semibold">Tbilisi Tech Summit 2026</h4>
+          <p class="text-xs text-muted-foreground">
+            The premier developer conference for modern web architectures and reactive frontend frameworks.
+          </p>
+          <div class="space-y-1 pt-1 text-xs text-muted-foreground">
+            <div class="flex items-center gap-1.5"><Calendar class="size-3.5 text-primary" /><span>October 15-17, 2026</span></div>
+            <div class="flex items-center gap-1.5"><MapPin class="size-3.5 text-primary" /><span>Tbilisi, Georgia</span></div>
+          </div>
+        </div>
+      </HoverCardContent>
+    </HoverCard>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="HoverCard"
+  items={[
+    {
+      prop: "openDelay",
+      type: "number",
+      default: "200",
+      description: "Delay in milliseconds before showing the preview card on hover.",
+    },
+    {
+      prop: "closeDelay",
+      type: "number",
+      default: "150",
+      description: "Delay in milliseconds before hiding the preview card on mouse leave.",
+    },
+    {
+      prop: "open",
+      type: "boolean",
+      default: "false",
+      description: "Controlled open/visibility state of the hover card.",
+    },
+    {
+      prop: "onOpenChange",
+      type: "(open: boolean) => void",
+      default: "-",
+      description: "Callback fired when the open state changes.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "HoverCardTrigger and HoverCardContent subcomponents.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="HoverCardTrigger"
+  items={[
+    {
+      prop: "href",
+      type: "string",
+      default: "-",
+      description: "Optional destination URL for anchor triggers.",
+    },
+    {
+      prop: "target",
+      type: "string",
+      default: "-",
+      description: "Anchor target attribute (e.g. '_blank').",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for trigger styling.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Trigger element or text label.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="HoverCardContent"
+  items={[
+    {
+      prop: "sideOffset",
+      type: "number",
+      default: "8",
+      description: "Distance in pixels between the trigger element and the floating card.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for card sizing, background, and shadows.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Card popover contents and optional HoverCardArrow.",
+    },
+  ]}
+/>
+
+<div class="h-4" />
+
+<ApiTable
+  title="HoverCardArrow"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the arrow pointer SVG styling.",
+    },
+  ]}
+/>

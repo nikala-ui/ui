@@ -1,0 +1,381 @@
+---
+title: Select
+description: Displays a list of options for the user to pick from, built on Kobalte primitives.
+addedAt: 2026-09-12
+---
+
+import { createSignal } from "solid-js";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+
+export const FRAMEWORKS = ["SolidJS", "SolidStart", "Vite", "Tauri", "Electron"];
+
+export const ROLES = [
+  { id: "admin", name: "Administrator", desc: "Full organization access" },
+  { id: "editor", name: "Editor", desc: "Can publish and edit content" },
+  { id: "viewer", name: "Viewer", desc: "Read-only workspace access" },
+];
+
+export const ControlledSelectPreview = () => {
+  const [selected, setSelected] = createSignal("SolidJS");
+  return (
+    <div class="flex flex-col items-center space-y-3 w-full">
+      <Select
+        class="w-48"
+        options={FRAMEWORKS}
+        value={selected()}
+        onChange={(val) => val && setSelected(val)}
+        placeholder="Choose framework..."
+        itemComponent={(props) => (
+          <SelectItem item={props.item}>
+            {props.item.rawValue}
+          </SelectItem>
+        )}
+      >
+        <SelectTrigger class="w-full">
+          <SelectValue>
+            {(state) => state.selectedOption()}
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent />
+      </Select>
+      <p class="text-xs text-muted-foreground text-center">
+        Selected: <span class="font-medium text-foreground font-mono">{selected()}</span>
+      </p>
+    </div>
+  );
+};
+
+<ComponentViewer
+  name="select"
+  title="Select"
+  command="bunx @nikala-ui/cli add select"
+  lang="tsx"
+  code={`<Select<string>
+  class="w-48"
+  options={["SolidJS", "SolidStart", "Vite", "Tauri", "Electron"]}
+  placeholder="Select a framework..."
+  itemComponent={(props) => (
+    <SelectItem item={props.item}>
+      {props.item.rawValue}
+    </SelectItem>
+  )}
+>
+  <SelectTrigger>
+    <SelectValue<string>>
+      {(state) => state.selectedOption()}
+    </SelectValue>
+  </SelectTrigger>
+  <SelectContent />
+</Select>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <Select
+      class="w-48"
+      options={FRAMEWORKS}
+      placeholder="Select a framework..."
+      itemComponent={(props) => (
+        <SelectItem item={props.item}>
+          {props.item.rawValue}
+        </SelectItem>
+      )}
+    >
+      <SelectTrigger>
+        <SelectValue>
+          {(state) => state.selectedOption()}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent />
+    </Select>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+```
+
+## Examples
+
+### Controlled State
+
+Bind the selected option to a SolidJS signal using `value` and `onChange`.
+
+<ComponentViewer
+  name="select-controlled"
+  title="Controlled State"
+  lang="tsx"
+  code={`const [selected, setSelected] = createSignal("SolidJS");
+
+<div class="flex flex-col items-center space-y-3 w-full">
+  <Select<string>
+    class="w-48"
+    options={["SolidJS", "SolidStart", "Vite", "Tauri", "Electron"]}
+    value={selected()}
+    onChange={(val) => val && setSelected(val)}
+    placeholder="Choose framework..."
+    itemComponent={(props) => (
+      <SelectItem item={props.item}>
+        {props.item.rawValue}
+      </SelectItem>
+    )}
+  >
+    <SelectTrigger class="w-full">
+      <SelectValue<string>>
+        {(state) => state.selectedOption()}
+      </SelectValue>
+    </SelectTrigger>
+    <SelectContent />
+  </Select>
+  <p class="text-xs text-muted-foreground text-center">
+    Selected: <span class="font-medium text-foreground font-mono">{selected()}</span>
+  </p>
+</div>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <ControlledSelectPreview />
+  </div>
+</ComponentViewer>
+
+### Object Options with Description
+
+Render rich option items using complex objects, displaying auxiliary metadata alongside each choice.
+
+<ComponentViewer
+  name="select-objects"
+  title="Object Options with Description"
+  lang="tsx"
+  code={`interface Role {
+  id: string;
+  name: string;
+  desc: string;
+}
+
+const roles: Role[] = [
+  { id: "admin", name: "Administrator", desc: "Full organization access" },
+  { id: "editor", name: "Editor", desc: "Can publish and edit content" },
+  { id: "viewer", name: "Viewer", desc: "Read-only workspace access" },
+];
+
+<Select<Role>
+  class="w-64"
+  options={roles}
+  optionValue="id"
+  optionTextValue="name"
+  placeholder="Assign permission role..."
+  itemComponent={(props) => (
+    <SelectItem item={props.item}>
+      <div class="flex flex-col text-left">
+        <span class="font-medium text-foreground text-xs">{props.item.rawValue.name}</span>
+        <span class="text-[10px] text-muted-foreground">{props.item.rawValue.desc}</span>
+      </div>
+    </SelectItem>
+  )}
+>
+  <SelectTrigger>
+    <SelectValue<Role>>
+      {(state) => state.selectedOption()?.name}
+    </SelectValue>
+  </SelectTrigger>
+  <SelectContent />
+</Select>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <Select
+      class="w-64"
+      options={ROLES}
+      optionValue="id"
+      optionTextValue="name"
+      placeholder="Assign permission role..."
+      itemComponent={(props) => (
+        <SelectItem item={props.item}>
+          <div class="flex flex-col text-left">
+            <span class="font-medium text-foreground text-xs">{props.item.rawValue.name}</span>
+            <span class="text-[10px] text-muted-foreground">{props.item.rawValue.desc}</span>
+          </div>
+        </SelectItem>
+      )}
+    >
+      <SelectTrigger>
+        <SelectValue>
+          {(state) => state.selectedOption()?.name}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent />
+    </Select>
+  </div>
+</ComponentViewer>
+
+### Disabled State
+
+Pass `disabled={true}` to prevent user interaction and dim the trigger button.
+
+<ComponentViewer
+  name="select-disabled"
+  title="Disabled State"
+  lang="tsx"
+  code={`<Select<string>
+  class="w-48"
+  disabled
+  options={["SolidJS", "Vite"]}
+  placeholder="Disabled select..."
+  itemComponent={(props) => (
+    <SelectItem item={props.item}>
+      {props.item.rawValue}
+    </SelectItem>
+  )}
+>
+  <SelectTrigger>
+    <SelectValue<string>>
+      {(state) => state.selectedOption()}
+    </SelectValue>
+  </SelectTrigger>
+  <SelectContent />
+</Select>`}
+>
+  <div class="flex items-center justify-center p-3 sm:p-6 w-full">
+    <Select
+      class="w-48"
+      disabled
+      options={["SolidJS", "Vite"]}
+      placeholder="Disabled select..."
+      itemComponent={(props) => (
+        <SelectItem item={props.item}>
+          {props.item.rawValue}
+        </SelectItem>
+      )}
+    >
+      <SelectTrigger>
+        <SelectValue>
+          {(state) => state.selectedOption()}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent />
+    </Select>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="Select Props"
+  items={[
+    {
+      prop: "options",
+      type: "T[]",
+      required: true,
+      description: "Array of items or option objects available to choose from.",
+    },
+    {
+      prop: "placeholder",
+      type: "string",
+      default: "-",
+      description: "Ghost placeholder text displayed when no option has been chosen.",
+    },
+    {
+      prop: "value",
+      type: "T",
+      default: "-",
+      description: "Controlled selected value option.",
+    },
+    {
+      prop: "defaultValue",
+      type: "T",
+      default: "-",
+      description: "Initial selected option for uncontrolled component state.",
+    },
+    {
+      prop: "onChange",
+      type: "(value: T) => void",
+      default: "-",
+      description: "Callback invoked when an option is selected.",
+    },
+    {
+      prop: "optionValue",
+      type: "keyof T | ((opt: T) => string)",
+      default: "-",
+      description: "Key or selector function to extract the unique value identifier for object options.",
+    },
+    {
+      prop: "optionTextValue",
+      type: "keyof T | ((opt: T) => string)",
+      default: "-",
+      description: "Key or selector function to extract the searchable text label for object options.",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "Whether the select dropdown is disabled for interaction.",
+    },
+    {
+      prop: "itemComponent",
+      type: "Component<SelectItemComponentProps<T>>",
+      default: "-",
+      description: "Component render function used to output each SelectItem.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the root select container wrapper.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="SelectTrigger Props"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the button trigger element.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Child nodes within the trigger, usually SelectValue.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="SelectItem Props"
+  items={[
+    {
+      prop: "item",
+      type: "SelectPrimitive.Item",
+      required: true,
+      description: "Option item context object provided by itemComponent.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the selectable list choice.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "Display label or custom visual elements for the option choice.",
+    },
+  ]}
+/>
+

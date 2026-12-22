@@ -1,0 +1,165 @@
+---
+title: Package Manager Tabs
+description: Displays an interactive CLI command box with customizable package manager tabs and one-click copy to clipboard.
+addedAt: 2026-09-05
+---
+
+import { PackageManagerTabs } from "@/components/ui/package-manager-tabs";
+
+<ComponentViewer
+  name="package-manager-tabs"
+  title="Package Manager Tabs"
+  command="bunx @nikala-ui/cli add package-manager-tabs"
+  lang="tsx"
+  code={`<PackageManagerTabs
+  managers={["bun", "pnpm", "npm", "yarn"]}
+  command="add @nikala-ui/core"
+/>`}
+>
+  <div class="w-full max-w-xl p-4">
+    <PackageManagerTabs
+      managers={["bun", "pnpm", "npm", "yarn"]}
+      command="add @nikala-ui/core"
+    />
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { PackageManagerTabs } from "@/components/ui/package-manager-tabs";
+```
+
+## Examples
+
+### Custom Managers List
+
+Pass a custom list of managers via the `managers` prop (e.g. `["bunx", "npx", "pnpm", "yarn"]`) to display executable CLI runner commands.
+
+<ComponentViewer
+  name="package-manager-tabs-custom"
+  title="Custom Managers List"
+  lang="tsx"
+  code={`<PackageManagerTabs
+  managers={["bunx", "npx", "pnpm", "yarn"]}
+  command="@nikala-ui/cli add button"
+/>`}
+>
+  <div class="w-full max-w-xl p-4">
+    <PackageManagerTabs
+      managers={["bunx", "npx", "pnpm", "yarn"]}
+      command="@nikala-ui/cli add button"
+    />
+  </div>
+</ComponentViewer>
+
+### Project Creation Commands
+
+Automatically transforms `create <template>` commands across package managers (e.g. `bun create`, `pnpm create`, `npm create`, `yarn create`).
+
+<ComponentViewer
+  name="package-manager-tabs-create"
+  title="Project Creation Commands"
+  lang="tsx"
+  code={`<PackageManagerTabs
+  managers={["bun", "pnpm", "npm", "yarn"]}
+  command="create @nikala-ui/docs my-project"
+/>`}
+>
+  <div class="w-full max-w-xl p-4">
+    <PackageManagerTabs
+      managers={["bun", "pnpm", "npm", "yarn"]}
+      command="create @nikala-ui/docs my-project"
+    />
+  </div>
+</ComponentViewer>
+
+### Explicit Custom Commands
+
+Provide exact command strings for each manager using the `commands` dictionary map prop when commands have different flags or syntax.
+
+<ComponentViewer
+  name="package-manager-tabs-explicit"
+  title="Explicit Custom Commands"
+  lang="tsx"
+  code={`<PackageManagerTabs
+  managers={["bun", "pnpm", "npm", "deno"]}
+  commands={{
+    bun: "bun run dev --port 3000",
+    pnpm: "pnpm dev --port 3000",
+    npm: "npm run dev -- --port 3000",
+    deno: "deno task dev --port 3000",
+  }}
+/>`}
+>
+  <div class="w-full max-w-xl p-4">
+    <PackageManagerTabs
+      managers={["bun", "pnpm", "npm", "deno"]}
+      commands={{
+        bun: "bun run dev --port 3000",
+        pnpm: "pnpm dev --port 3000",
+        npm: "npm run dev -- --port 3000",
+        deno: "deno task dev --port 3000",
+      }}
+    />
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="PackageManagerTabs Props"
+  items={[
+    {
+      prop: "managers",
+      type: "string[]",
+      default: '["bun", "pnpm", "npm", "yarn"]',
+      description: "List of package managers to show in the switcher tabs.",
+    },
+    {
+      prop: "command",
+      type: "string",
+      default: "-",
+      description: "Single CLI command template automatically transformed per manager.",
+    },
+    {
+      prop: "commands",
+      type: "Record<string, string>",
+      default: "-",
+      description: "Explicit map of custom commands for specific managers.",
+    },
+    {
+      prop: "defaultValue",
+      type: "string",
+      default: "First manager in list",
+      description: "Initial selected package manager (uncontrolled).",
+    },
+    {
+      prop: "value",
+      type: "string",
+      default: "-",
+      description: "Active selected package manager (controlled).",
+    },
+    {
+      prop: "onChange",
+      type: "(manager: string) => void",
+      default: "-",
+      description: "Callback fired when the user selects a different package manager tab.",
+    },
+    {
+      prop: "copyable",
+      type: "boolean",
+      default: "true",
+      description: "Whether the copy button is displayed in the header bar.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes for the root container.",
+    },
+  ]}
+/>
+

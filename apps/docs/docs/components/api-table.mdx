@@ -1,0 +1,371 @@
+---
+title: API Table
+description: A structured, clean API reference table component for documenting props, options, and events.
+addedAt: 2026-09-12
+---
+
+import { ApiTable } from "@/components/ui/api-table";
+
+A structured API reference table component for documenting props, types, default values, and event bindings in technical documentation and component systems. Built with Nikala Table and SectionHeading primitives with responsive overflow scrolling and semantic badges.
+
+export const sampleItems = [
+  {
+    prop: "variant",
+    type: '"default" | "outline" | "ghost" | "destructive"',
+    default: '"default"',
+    description: "Visual appearance style variant applied to the component.",
+  },
+  {
+    prop: "size",
+    type: '"sm" | "default" | "lg"',
+    default: '"default"',
+    description: "Dimensions and internal padding scale.",
+  },
+  {
+    prop: "disabled",
+    type: "boolean",
+    default: "false",
+    description: "Prevents user interaction and mutes visual styling.",
+  },
+  {
+    prop: "onClick",
+    type: "(event: MouseEvent) => void",
+    description: "Event handler callback invoked on click.",
+  },
+];
+
+<ComponentViewer
+  name="api-table"
+  title="API Table"
+  command="bunx @nikala-ui/cli add api-table"
+  lang="tsx"
+  code={`import { ApiTable } from "@/components/ui/api-table";
+
+export default function ApiTableDemo() {
+  return (
+    <ApiTable
+      title="Button"
+      badge="Props"
+      description="All reactive properties and event bindings supported by the Button component."
+      items={[
+        {
+          prop: "variant",
+          type: '"default" | "outline" | "ghost" | "destructive"',
+          default: '"default"',
+          description: "Visual appearance style variant applied to the component.",
+        },
+        {
+          prop: "size",
+          type: '"sm" | "default" | "lg"',
+          default: '"default"',
+          description: "Dimensions and internal padding scale.",
+        },
+        {
+          prop: "disabled",
+          type: "boolean",
+          default: "false",
+          description: "Prevents user interaction and mutes visual styling.",
+        },
+        {
+          prop: "onClick",
+          type: "(event: MouseEvent) => void",
+          description: "Event handler callback invoked on click.",
+        },
+      ]}
+    />
+  );
+}`}
+>
+  <div class="w-full p-2">
+    <ApiTable
+      title="Button"
+      badge="Props"
+      description="All reactive properties and event bindings supported by the Button component."
+      items={sampleItems}
+    />
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { ApiTable } from "@/components/ui/api-table";
+```
+
+## Examples
+
+### Required Properties
+
+Mark critical properties with `required: true` to display an accessible red asterisk alongside the property name.
+
+export const requiredItems = [
+  {
+    prop: "id",
+    type: "string",
+    required: true,
+    description: "Unique string identifier for the entity.",
+  },
+  {
+    prop: "title",
+    type: "string",
+    required: true,
+    description: "Primary header title text.",
+  },
+  {
+    prop: "onSelect",
+    type: "(id: string) => void",
+    required: true,
+    description: "Callback triggered when the user selects this option.",
+  },
+  {
+    prop: "icon",
+    type: "Component",
+    description: "Optional leading icon element.",
+  },
+];
+
+<ComponentViewer
+  name="api-table-required"
+  title="Required Properties"
+  command="bunx @nikala-ui/cli add api-table"
+  lang="tsx"
+  code={`import { ApiTable } from "@/components/ui/api-table";
+
+export default function RequiredPropsDemo() {
+  return (
+    <ApiTable
+      title="UserCard"
+      badge="Props"
+      description="Components requiring specific properties display a red asterisk."
+      items={[
+        {
+          prop: "id",
+          type: "string",
+          required: true,
+          description: "Unique string identifier for the entity.",
+        },
+        {
+          prop: "title",
+          type: "string",
+          required: true,
+          description: "Primary header title text.",
+        },
+        {
+          prop: "onSelect",
+          type: "(id: string) => void",
+          required: true,
+          description: "Callback triggered when the user selects this option.",
+        },
+        {
+          prop: "icon",
+          type: "Component",
+          description: "Optional leading icon element.",
+        },
+      ]}
+    />
+  );
+}`}
+>
+  <div class="w-full p-2">
+    <ApiTable
+      title="UserCard"
+      badge="Props"
+      description="Components requiring specific properties display a red asterisk."
+      items={requiredItems}
+    />
+  </div>
+</ComponentViewer>
+
+### Custom Badge & Options
+
+Use `badge` to distinguish different API surfaces such as `Options`, `Events`, `Return Value`, or `Slots`.
+
+export const eventsItems = [
+  {
+    prop: "onChange",
+    type: "(value: string) => void",
+    description: "Emitted when user finishes editing input value.",
+  },
+  {
+    prop: "onFocus",
+    type: "(e: FocusEvent) => void",
+    description: "Emitted when input element receives focus.",
+  },
+  {
+    prop: "onBlur",
+    type: "(e: FocusEvent) => void",
+    description: "Emitted when input element loses focus.",
+  },
+];
+
+<ComponentViewer
+  name="api-table-badge"
+  title="Custom Badge"
+  command="bunx @nikala-ui/cli add api-table"
+  lang="tsx"
+  code={`import { ApiTable } from "@/components/ui/api-table";
+
+export default function EventsTableDemo() {
+  return (
+    <ApiTable
+      title="Input Events"
+      badge="Events"
+      description="Event listener signatures for input interactions."
+      items={[
+        {
+          prop: "onChange",
+          type: "(value: string) => void",
+          description: "Emitted when user finishes editing input value.",
+        },
+        {
+          prop: "onFocus",
+          type: "(e: FocusEvent) => void",
+          description: "Emitted when input element receives focus.",
+        },
+        {
+          prop: "onBlur",
+          type: "(e: FocusEvent) => void",
+          description: "Emitted when input element loses focus.",
+        },
+      ]}
+    />
+  );
+}`}
+>
+  <div class="w-full p-2">
+    <ApiTable
+      title="Input Events"
+      badge="Events"
+      description="Event listener signatures for input interactions."
+      items={eventsItems}
+    />
+  </div>
+</ComponentViewer>
+
+### Minimal Table (No Heading)
+
+Omit `title`, `badge`, and `description` to render only the table itself:
+
+export const minimalItems = [
+  {
+    prop: "theme",
+    type: '"light" | "dark" | "system"',
+    default: '"system"',
+    description: "Active user preference theme mode.",
+  },
+  {
+    prop: "resolvedTheme",
+    type: '"light" | "dark"',
+    description: "Effective rendered theme accounting for system OS preference.",
+  },
+];
+
+<ComponentViewer
+  name="api-table-minimal"
+  title="Minimal Table"
+  command="bunx @nikala-ui/cli add api-table"
+  lang="tsx"
+  code={`import { ApiTable } from "@/components/ui/api-table";
+
+export default function MinimalTableDemo() {
+  return (
+    <ApiTable
+      items={[
+        {
+          prop: "theme",
+          type: '"light" | "dark" | "system"',
+          default: '"system"',
+          description: "Active user preference theme mode.",
+        },
+        {
+          prop: "resolvedTheme",
+          type: '"light" | "dark"',
+          description: "Effective rendered theme accounting for system OS preference.",
+        },
+      ]}
+    />
+  );
+}`}
+>
+  <div class="w-full p-2">
+    <ApiTable items={minimalItems} />
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+### ApiTable
+
+<ApiTable
+  title="ApiTable"
+  items={[
+    {
+      prop: "items",
+      type: "ApiTableItem[]",
+      required: true,
+      description: "Array of property definition rows to render in the table.",
+    },
+    {
+      prop: "title",
+      type: "string",
+      description: "Title header text displayed above the table.",
+    },
+    {
+      prop: "badge",
+      type: "string",
+      default: '"Props"',
+      description: "Badge tag label displayed next to the section title.",
+    },
+    {
+      prop: "description",
+      type: "string",
+      description: "Optional subheading or explanatory notes below the title.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      description: "Additional CSS classes to apply to the root container.",
+    },
+  ]}
+/>
+
+### ApiTableItem
+
+<ApiTable
+  title="ApiTableItem"
+  badge="Interface"
+  items={[
+    {
+      prop: "prop",
+      type: "string",
+      required: true,
+      description: "Property, attribute, or method name.",
+    },
+    {
+      prop: "type",
+      type: "string",
+      required: true,
+      description: "TypeScript type definition string.",
+    },
+    {
+      prop: "description",
+      type: "string",
+      required: true,
+      description: "Detailed description of purpose, behavior, and usage.",
+    },
+    {
+      prop: "default",
+      type: "string",
+      description: "Default fallback value if the property is optional.",
+    },
+    {
+      prop: "required",
+      type: "boolean",
+      default: "false",
+      description: "Whether the property is strictly required, displaying a red asterisk.",
+    },
+  ]}
+/>
+

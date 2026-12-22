@@ -1,0 +1,342 @@
+---
+title: Code Group
+description: A compound tabbed code container for organizing multiple files, languages, and snippets in documentation, built directly on Nikala UI Tabs primitives.
+addedAt: 2026-09-05
+---
+
+import {
+  CodeGroup,
+  CodeGroupList,
+  CodeGroupTrigger,
+  CodeGroupContent,
+} from "@/components/ui/code-group";
+
+<ComponentViewer
+  name="code-group"
+  title="Code Group"
+  command="bunx @nikala-ui/cli add code-group"
+  lang="tsx"
+  code={`<CodeGroup defaultValue="App.tsx">
+  <CodeGroupList>
+    <CodeGroupTrigger value="App.tsx">App.tsx</CodeGroupTrigger>
+    <CodeGroupTrigger value="styles.css">styles.css</CodeGroupTrigger>
+    <CodeGroupTrigger value="package.json">package.json</CodeGroupTrigger>
+  </CodeGroupList>
+
+  <CodeGroupContent value="App.tsx">
+    <pre class="font-mono text-[13px]"><code>import { Button } from "@/components/ui/button";
+
+export default function App() {
+  return <Button>Click me</Button>;
+}</code></pre>
+  </CodeGroupContent>
+
+  <CodeGroupContent value="styles.css">
+    <pre class="font-mono text-[13px]"><code>@import "tailwindcss";
+
+body {
+  @apply bg-background text-foreground;
+}</code></pre>
+  </CodeGroupContent>
+
+  <CodeGroupContent value="package.json">
+    <pre class="font-mono text-[13px]"><code>{
+  "name": "my-app",
+  "dependencies": {
+    "@nikala-ui/core": "latest"
+  }
+}</code></pre>
+  </CodeGroupContent>
+</CodeGroup>`}
+>
+  <div class="w-full max-w-xl">
+    <CodeGroup defaultValue="App.tsx">
+      <CodeGroupList>
+        <CodeGroupTrigger value="App.tsx">App.tsx</CodeGroupTrigger>
+        <CodeGroupTrigger value="styles.css">styles.css</CodeGroupTrigger>
+        <CodeGroupTrigger value="package.json">package.json</CodeGroupTrigger>
+      </CodeGroupList>
+
+      <CodeGroupContent value="App.tsx">
+        <pre class="font-mono text-[13px]"><code><span class="text-purple-600 dark:text-purple-400 font-medium">import</span> {"{ Button }"} <span class="text-purple-600 dark:text-purple-400 font-medium">from</span> <span class="text-emerald-600 dark:text-emerald-400">"@/components/ui/button"</span>;{'\n\n'}<span class="text-purple-600 dark:text-purple-400 font-medium">export default function</span> <span class="text-blue-600 dark:text-blue-400">App</span>() {'{\n  '}<span class="text-purple-600 dark:text-purple-400 font-medium">return</span> &lt;<span class="text-amber-600 dark:text-amber-400">Button</span>&gt;Click me&lt;/<span class="text-amber-600 dark:text-amber-400">Button</span>&gt;;{'\n}'}</code></pre>
+      </CodeGroupContent>
+
+      <CodeGroupContent value="styles.css">
+        <pre class="font-mono text-[13px]"><code><span class="text-purple-600 dark:text-purple-400 font-medium">@import</span> <span class="text-emerald-600 dark:text-emerald-400">"tailwindcss"</span>;{'\n\n'}<span class="text-amber-600 dark:text-amber-400">body</span> {'{\n  '}<span class="text-purple-600 dark:text-purple-400">@apply</span> bg-background text-foreground;{'\n}'}</code></pre>
+      </CodeGroupContent>
+
+      <CodeGroupContent value="package.json">
+        <pre class="font-mono text-[13px]"><code>{'{'}{'\n  '}<span class="text-sky-500 font-medium">"name"</span>: <span class="text-emerald-600 dark:text-emerald-400">"my-app"</span>,{'\n  '}<span class="text-sky-500 font-medium">"dependencies"</span>: {'{\n    '}<span class="text-sky-500 font-medium">"@nikala-ui/core"</span>: <span class="text-emerald-600 dark:text-emerald-400">"latest"</span>{'\n  }\n}'}</code></pre>
+      </CodeGroupContent>
+    </CodeGroup>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the components into your SolidJS application:
+
+```tsx
+import {
+  CodeGroup,
+  CodeGroupList,
+  CodeGroupTrigger,
+  CodeGroupContent,
+} from "@/components/ui/code-group";
+```
+
+## Examples
+
+### Multi-Language Snippets
+
+Show equivalent functions across multiple programming languages.
+
+<ComponentViewer
+  name="code-group-languages"
+  title="Multi-language snippets"
+  lang="tsx"
+  code={`<CodeGroup defaultValue="typescript">
+  <CodeGroupList>
+    <CodeGroupTrigger value="typescript">TypeScript</CodeGroupTrigger>
+    <CodeGroupTrigger value="rust">Rust</CodeGroupTrigger>
+    <CodeGroupTrigger value="python">Python</CodeGroupTrigger>
+  </CodeGroupList>
+
+  <CodeGroupContent value="typescript">
+    <pre class="font-mono text-xs"><code>export function greet(name: string): string {
+  return \`Hello, \${name}!\`;
+}</code></pre>
+  </CodeGroupContent>
+
+  <CodeGroupContent value="rust">
+    <pre class="font-mono text-xs"><code>pub fn greet(name: &str) -> String {
+    format!("Hello, {}!", name)
+}</code></pre>
+  </CodeGroupContent>
+
+  <CodeGroupContent value="python">
+    <pre class="font-mono text-xs"><code>def greet(name: str) -> str:
+    return f"Hello, {name}!"</code></pre>
+  </CodeGroupContent>
+</CodeGroup>`}
+>
+  <div class="w-full max-w-xl">
+    <CodeGroup defaultValue="typescript">
+      <CodeGroupList>
+        <CodeGroupTrigger value="typescript">TypeScript</CodeGroupTrigger>
+        <CodeGroupTrigger value="rust">Rust</CodeGroupTrigger>
+        <CodeGroupTrigger value="python">Python</CodeGroupTrigger>
+      </CodeGroupList>
+
+      <CodeGroupContent value="typescript">
+        <pre class="font-mono text-xs leading-relaxed"><code><span class="text-purple-600 dark:text-purple-400 font-medium">export function</span> <span class="text-blue-600 dark:text-blue-400">greet</span>{"(name: "}<span class="text-emerald-600 dark:text-emerald-400">string</span>{"): "}<span class="text-emerald-600 dark:text-emerald-400">string</span>{" {\n  "}<span class="text-purple-600 dark:text-purple-400 font-medium">return</span> <span class="text-amber-600 dark:text-amber-400">{"`Hello, ${name}!`;"}</span>{"\n}"}</code></pre>
+      </CodeGroupContent>
+
+      <CodeGroupContent value="rust">
+        <pre class="font-mono text-xs leading-relaxed"><code><span class="text-purple-600 dark:text-purple-400 font-medium">pub fn</span> <span class="text-blue-600 dark:text-blue-400">greet</span>{"(name: &"}<span class="text-emerald-600 dark:text-emerald-400">str</span>{") -> "}<span class="text-emerald-600 dark:text-emerald-400">String</span>{" {\n    "}<span class="text-purple-600 dark:text-purple-400">format!</span>{"("}<span class="text-amber-600 dark:text-amber-400">{'"Hello, {}!"'}</span>{", name)\n}"}</code></pre>
+      </CodeGroupContent>
+
+      <CodeGroupContent value="python">
+        <pre class="font-mono text-xs leading-relaxed"><code><span class="text-purple-600 dark:text-purple-400 font-medium">def</span> <span class="text-blue-600 dark:text-blue-400">greet</span>{"(name: "}<span class="text-emerald-600 dark:text-emerald-400">str</span>{") -> "}<span class="text-emerald-600 dark:text-emerald-400">str</span>{":\n    "}<span class="text-purple-600 dark:text-purple-400 font-medium">return</span> <span class="text-amber-600 dark:text-amber-400">{'f"Hello, {name}!"'}</span></code></pre>
+      </CodeGroupContent>
+    </CodeGroup>
+  </div>
+</ComponentViewer>
+
+### Package Installation Commands
+
+Organize installation commands by package manager.
+
+<ComponentViewer
+  name="code-group-packages"
+  title="Package installation commands"
+  lang="tsx"
+  code={`<CodeGroup defaultValue="bun">
+  <CodeGroupList>
+    <CodeGroupTrigger value="bun">bun</CodeGroupTrigger>
+    <CodeGroupTrigger value="pnpm">pnpm</CodeGroupTrigger>
+    <CodeGroupTrigger value="npm">npm</CodeGroupTrigger>
+    <CodeGroupTrigger value="yarn">yarn</CodeGroupTrigger>
+  </CodeGroupList>
+
+  <CodeGroupContent value="bun">
+    <pre class="font-mono text-xs"><code>bun add @nikala-ui/core</code></pre>
+  </CodeGroupContent>
+  <CodeGroupContent value="pnpm">
+    <pre class="font-mono text-xs"><code>pnpm add @nikala-ui/core</code></pre>
+  </CodeGroupContent>
+  <CodeGroupContent value="npm">
+    <pre class="font-mono text-xs"><code>npm install @nikala-ui/core</code></pre>
+  </CodeGroupContent>
+  <CodeGroupContent value="yarn">
+    <pre class="font-mono text-xs"><code>yarn add @nikala-ui/core</code></pre>
+  </CodeGroupContent>
+</CodeGroup>`}
+>
+  <div class="w-full max-w-xl">
+    <CodeGroup defaultValue="bun">
+      <CodeGroupList>
+        <CodeGroupTrigger value="bun">bun</CodeGroupTrigger>
+        <CodeGroupTrigger value="pnpm">pnpm</CodeGroupTrigger>
+        <CodeGroupTrigger value="npm">npm</CodeGroupTrigger>
+        <CodeGroupTrigger value="yarn">yarn</CodeGroupTrigger>
+      </CodeGroupList>
+
+      <CodeGroupContent value="bun">
+        <pre class="font-mono text-xs"><code><span class="text-amber-500 font-bold">bun</span> <span class="text-sky-500 font-medium">add</span> <span class="text-emerald-400 font-medium">@nikala-ui/core</span></code></pre>
+      </CodeGroupContent>
+      <CodeGroupContent value="pnpm">
+        <pre class="font-mono text-xs"><code><span class="text-amber-500 font-bold">pnpm</span> <span class="text-sky-500 font-medium">add</span> <span class="text-emerald-400 font-medium">@nikala-ui/core</span></code></pre>
+      </CodeGroupContent>
+      <CodeGroupContent value="npm">
+        <pre class="font-mono text-xs"><code><span class="text-amber-500 font-bold">npm</span> <span class="text-sky-500 font-medium">install</span> <span class="text-emerald-400 font-medium">@nikala-ui/core</span></code></pre>
+      </CodeGroupContent>
+      <CodeGroupContent value="yarn">
+        <pre class="font-mono text-xs"><code><span class="text-amber-500 font-bold">yarn</span> <span class="text-sky-500 font-medium">add</span> <span class="text-emerald-400 font-medium">@nikala-ui/core</span></code></pre>
+      </CodeGroupContent>
+    </CodeGroup>
+  </div>
+</ComponentViewer>
+
+### Project Architecture Files
+
+Organize related schema and server implementation files into a unified group.
+
+<ComponentViewer
+  name="code-group-architecture"
+  title="Project architecture files"
+  lang="tsx"
+  code={`<CodeGroup defaultValue="client">
+  <CodeGroupList>
+    <CodeGroupTrigger value="client">client.ts</CodeGroupTrigger>
+    <CodeGroupTrigger value="server">server.ts</CodeGroupTrigger>
+    <CodeGroupTrigger value="schema">schema.prisma</CodeGroupTrigger>
+  </CodeGroupList>
+
+  <CodeGroupContent value="client">
+    <pre class="font-mono text-xs"><code>const res = await fetch("/api/users");
+const users = await res.json();</code></pre>
+  </CodeGroupContent>
+
+  <CodeGroupContent value="server">
+    <pre class="font-mono text-xs"><code>export async function GET() {
+  return Response.json(await db.user.findMany());
+}</code></pre>
+  </CodeGroupContent>
+
+  <CodeGroupContent value="schema">
+    <pre class="font-mono text-xs"><code>model User {
+  id    String @id @default(cuid())
+  email String @unique
+}</code></pre>
+  </CodeGroupContent>
+</CodeGroup>`}
+>
+  <div class="w-full max-w-xl">
+    <CodeGroup defaultValue="client">
+      <CodeGroupList>
+        <CodeGroupTrigger value="client">client.ts</CodeGroupTrigger>
+        <CodeGroupTrigger value="server">server.ts</CodeGroupTrigger>
+        <CodeGroupTrigger value="schema">schema.prisma</CodeGroupTrigger>
+      </CodeGroupList>
+
+      <CodeGroupContent value="client">
+        <pre class="font-mono text-xs leading-relaxed"><code><span class="text-purple-600 dark:text-purple-400 font-medium">const</span> res = <span class="text-purple-600 dark:text-purple-400 font-medium">await</span> <span class="text-blue-600 dark:text-blue-400">fetch</span>{"("}<span class="text-emerald-600 dark:text-emerald-400">"/api/users"</span>{");\n"}<span class="text-purple-600 dark:text-purple-400 font-medium">const</span> users = <span class="text-purple-600 dark:text-purple-400 font-medium">await</span> res.<span class="text-blue-600 dark:text-blue-400">json</span>{"();"}</code></pre>
+      </CodeGroupContent>
+
+      <CodeGroupContent value="server">
+        <pre class="font-mono text-xs leading-relaxed"><code><span class="text-purple-600 dark:text-purple-400 font-medium">export async function</span> <span class="text-blue-600 dark:text-blue-400">GET</span>{"() {\n  "}<span class="text-purple-600 dark:text-purple-400 font-medium">return</span> Response.<span class="text-blue-600 dark:text-blue-400">json</span>{"("}<span class="text-purple-600 dark:text-purple-400 font-medium">await</span> db.user.<span class="text-blue-600 dark:text-blue-400">findMany</span>{"());\n}"}</code></pre>
+      </CodeGroupContent>
+
+      <CodeGroupContent value="schema">
+        <pre class="font-mono text-xs leading-relaxed"><code><span class="text-purple-600 dark:text-purple-400 font-medium">model</span> <span class="text-amber-600 dark:text-amber-400">User</span>{" {\n  "}<span class="text-sky-500 font-medium">id</span>    String @id @default(cuid()){"\n  "}<span class="text-sky-500 font-medium">email</span> String @unique{"\n}"}</code></pre>
+      </CodeGroupContent>
+    </CodeGroup>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="CodeGroup"
+  items={[
+    {
+      prop: "defaultValue",
+      type: "string",
+      default: "-",
+      description: "Initial active tab value (uncontrolled).",
+    },
+    {
+      prop: "value",
+      type: "string",
+      default: "-",
+      description: "Current active tab value (controlled).",
+    },
+    {
+      prop: "onChange",
+      type: "(value: string) => void",
+      default: "-",
+      description: "Callback fired when the active tab is switched.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the container.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="CodeGroupList"
+  items={[
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the tab header bar.",
+    },
+    {
+      prop: "children",
+      type: "JSX.Element",
+      default: "-",
+      description: "List of CodeGroupTrigger tab buttons.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="CodeGroupTrigger"
+  items={[
+    {
+      prop: "value",
+      type: "string",
+      default: "-",
+      description: "Unique value identifying this code tab.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the tab trigger button.",
+    },
+  ]}
+/>
+
+<ApiTable
+  title="CodeGroupContent"
+  items={[
+    {
+      prop: "value",
+      type: "string",
+      default: "-",
+      description: "Tab identifier matching a CodeGroupTrigger value.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the tab panel container.",
+    },
+  ]}
+/>

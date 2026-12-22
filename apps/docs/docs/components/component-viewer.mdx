@@ -1,0 +1,358 @@
+---
+title: Component Viewer
+description: An interactive preview canvas and code viewer container with responsive viewports, canvas grid, and AI prompts.
+addedAt: 2026-09-12
+---
+
+import {
+  ComponentViewer,
+} from "@/components/ui/component-viewer";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from "@/components/ui/card";
+
+<ComponentViewer
+  name="component-viewer"
+  title="Component Viewer"
+  command="bunx @nikala-ui/cli add component-viewer"
+  lang="tsx"
+  code={`import { ComponentViewer } from "@/components/ui/component-viewer";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+export default function ComponentViewerDemo() {
+  return (
+    <ComponentViewer
+      name="card"
+      title="Interactive Card"
+      command="bunx @nikala-ui/cli add card"
+      lang="tsx"
+      code={\`<Card class="w-full max-w-sm">
+  <CardHeader>
+    <CardTitle>Welcome to Nikala UI</CardTitle>
+    <CardDescription>Tailwind CSS v4 & SolidJS components.</CardDescription>
+  </CardHeader>
+  <CardContent>
+    <p class="text-sm text-muted-foreground">Fine-grained reactivity with zero virtual DOM overhead.</p>
+  </CardContent>
+  <CardFooter>
+    <Button class="w-full">Explore</Button>
+  </CardFooter>
+</Card>\`}
+    >
+      <Card class="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle>Welcome to Nikala UI</CardTitle>
+          <CardDescription>Tailwind CSS v4 & SolidJS components.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p class="text-sm text-muted-foreground">Fine-grained reactivity with zero virtual DOM overhead.</p>
+        </CardContent>
+        <CardFooter>
+          <Button class="w-full">Explore</Button>
+        </CardFooter>
+      </Card>
+    </ComponentViewer>
+  );
+}`}
+>
+  <div class="w-full max-w-full">
+    <ComponentViewer
+      name="card"
+      title="Interactive Card"
+      command="bunx @nikala-ui/cli add card"
+      lang="tsx"
+      code={`<Card class="w-full max-w-sm">
+  <CardHeader>
+    <CardTitle>Welcome to Nikala UI</CardTitle>
+    <CardDescription>Tailwind CSS v4 & SolidJS components.</CardDescription>
+  </CardHeader>
+  <CardContent>
+    <p class="text-sm text-muted-foreground">Fine-grained reactivity with zero virtual DOM overhead.</p>
+  </CardContent>
+  <CardFooter>
+    <Button class="w-full">Explore</Button>
+  </CardFooter>
+</Card>`}
+    >
+      <Card class="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle>Welcome to Nikala UI</CardTitle>
+          <CardDescription>Tailwind CSS v4 & SolidJS components.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p class="text-sm text-muted-foreground">Fine-grained reactivity with zero virtual DOM overhead.</p>
+        </CardContent>
+        <CardFooter>
+          <Button class="w-full">Explore</Button>
+        </CardFooter>
+      </Card>
+    </ComponentViewer>
+  </div>
+</ComponentViewer>
+
+## Usage
+
+Import the component into your SolidJS application:
+
+```tsx
+import { ComponentViewer } from "@/components/ui/component-viewer";
+```
+
+## Examples
+
+### Status Badges with Grid & Viewports
+
+A compact component preview with viewport switching, grid toggle, and reset canvas controls without CLI command.
+
+<ComponentViewer
+  name="component-viewer-badges"
+  title="Status badges"
+  align="center"
+  lang="tsx"
+  code={`<ComponentViewer
+  name="badge-group"
+  title="Status Badges"
+  align="center"
+  lang="tsx"
+  code={\`<div class="flex items-center gap-2">
+  <Badge variant="default">Active</Badge>
+  <Badge variant="success">Online</Badge>
+  <Badge variant="info">Beta</Badge>
+</div>\`}
+>
+  <div class="flex items-center gap-2">
+    <Badge variant="default">Active</Badge>
+    <Badge variant="success">Online</Badge>
+    <Badge variant="info">Beta</Badge>
+  </div>
+</ComponentViewer>`}
+>
+  <div class="w-full max-w-full">
+    <ComponentViewer
+      name="badge-group"
+      title="Status Badges"
+      align="center"
+      lang="tsx"
+      code={`<div class="flex items-center gap-2">
+  <Badge variant="default">Active</Badge>
+  <Badge variant="success">Online</Badge>
+  <Badge variant="info">Beta</Badge>
+</div>`}
+    >
+      <div class="flex items-center gap-2">
+        <Badge variant="default">Active</Badge>
+        <Badge variant="success">Online</Badge>
+        <Badge variant="info">Beta</Badge>
+      </div>
+    </ComponentViewer>
+  </div>
+</ComponentViewer>
+
+### Form Inputs with Start Alignment
+
+Set `align="start"` to align preview elements to the left for standard form layouts and action bars.
+
+<ComponentViewer
+  name="component-viewer-start"
+  title="Start aligned layout"
+  lang="tsx"
+  code={`<ComponentViewer
+  name="input-subscribe"
+  title="Email Subscription"
+  align="start"
+  lang="tsx"
+  code={\`<div class="w-full max-w-sm space-y-2">
+  <label class="text-sm font-medium">Email address</label>
+  <div class="flex gap-2">
+    <Input type="email" placeholder="name@domain.com" />
+    <Button>Subscribe</Button>
+  </div>
+</div>\`}
+>
+  <div class="w-full max-w-sm space-y-2">
+    <label class="text-sm font-medium">Email address</label>
+    <div class="flex gap-2">
+      <Input type="email" placeholder="name@domain.com" />
+      <Button>Subscribe</Button>
+    </div>
+  </div>
+</ComponentViewer>`}
+>
+  <div class="w-full max-w-full">
+    <ComponentViewer
+      name="input-subscribe"
+      title="Email Subscription"
+      align="start"
+      lang="tsx"
+      code={`<div class="w-full max-w-sm space-y-2">
+  <label class="text-sm font-medium">Email address</label>
+  <div class="flex gap-2">
+    <Input type="email" placeholder="name@domain.com" />
+    <Button>Subscribe</Button>
+  </div>
+</div>`}
+    >
+      <div class="w-full max-w-sm space-y-2">
+        <label class="text-sm font-medium">Email address</label>
+        <div class="flex gap-2">
+          <Input type="email" placeholder="name@domain.com" />
+          <Button>Subscribe</Button>
+        </div>
+      </div>
+    </ComponentViewer>
+  </div>
+</ComponentViewer>
+
+### Mobile Viewport Emulation
+
+Initialize the preview in mobile frame mode using `defaultViewport="mobile"`.
+
+<ComponentViewer
+  name="component-viewer-mobile"
+  title="Mobile viewport mode"
+  lang="tsx"
+  code={`<ComponentViewer
+  name="mobile-card"
+  title="Mobile Viewport"
+  defaultViewport="mobile"
+  lang="tsx"
+  code={\`<Card class="w-full">
+  <CardHeader>
+    <CardTitle>Mobile Layout</CardTitle>
+    <CardDescription>Rendered in a 375px responsive mobile frame.</CardDescription>
+  </CardHeader>
+  <CardContent>
+    <p class="text-xs text-muted-foreground">Perfect for previewing touch interfaces and responsive layouts.</p>
+  </CardContent>
+</Card>\`}
+>
+  <Card class="w-full">
+    <CardHeader>
+      <CardTitle>Mobile Layout</CardTitle>
+      <CardDescription>Rendered in a 375px responsive mobile frame.</CardDescription>
+    </CardHeader>
+    <CardContent>
+      <p class="text-xs text-muted-foreground">Perfect for previewing touch interfaces and responsive layouts.</p>
+    </CardContent>
+  </Card>
+</ComponentViewer>`}
+>
+  <div class="w-full max-w-full">
+    <ComponentViewer
+      name="mobile-card"
+      title="Mobile Viewport"
+      defaultViewport="mobile"
+      lang="tsx"
+      code={`<Card class="w-full">
+  <CardHeader>
+    <CardTitle>Mobile Layout</CardTitle>
+    <CardDescription>Rendered in a 375px responsive mobile frame.</CardDescription>
+  </CardHeader>
+  <CardContent>
+    <p class="text-xs text-muted-foreground">Perfect for previewing touch interfaces and responsive layouts.</p>
+  </CardContent>
+</Card>`}
+    >
+      <Card class="w-full">
+        <CardHeader>
+          <CardTitle>Mobile Layout</CardTitle>
+          <CardDescription>Rendered in a 375px responsive mobile frame.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p class="text-xs text-muted-foreground">Perfect for previewing touch interfaces and responsive layouts.</p>
+        </CardContent>
+      </Card>
+    </ComponentViewer>
+  </div>
+</ComponentViewer>
+
+## API Reference
+
+<ApiTable
+  title="ComponentViewer"
+  items={[
+    {
+      prop: "code",
+      type: "string",
+      default: "-",
+      description: "Raw source code displayed in the Code tab and copied to clipboard.",
+      required: true,
+    },
+    {
+      prop: "lang",
+      type: "string",
+      default: '"tsx"',
+      description: "Syntax highlighting language passed to the code block parser.",
+    },
+    {
+      prop: "command",
+      type: "string",
+      default: "-",
+      description: "Optional CLI installation command to display in the header copy button.",
+    },
+    {
+      prop: "name",
+      type: "string",
+      default: "-",
+      description: "Component file name identifier for tab headers and code snippets.",
+    },
+    {
+      prop: "title",
+      type: "string",
+      default: "-",
+      description: "Title label displayed in the top left toolbar.",
+    },
+    {
+      prop: "defaultViewport",
+      type: '"desktop" | "tablet" | "mobile"',
+      default: '"desktop"',
+      description: "Initial responsive viewport frame mode.",
+    },
+    {
+      prop: "responsive",
+      type: "boolean",
+      default: "true",
+      description: "Enables Desktop (100%), Tablet (768px), and Mobile (375px) viewport switcher.",
+    },
+    {
+      prop: "showGridToggle",
+      type: "boolean",
+      default: "true",
+      description: "Displays a toggle button for the canvas dot matrix background grid.",
+    },
+    {
+      prop: "reRenderable",
+      type: "boolean",
+      default: "true",
+      description: "Displays a reset canvas button to re-trigger component mounting.",
+    },
+    {
+      prop: "align",
+      type: '"center" | "start" | "end"',
+      default: '"center"',
+      description: "Alignment of the preview canvas child elements.",
+    },
+    {
+      prop: "allowOverflow",
+      type: "boolean",
+      default: "false",
+      description: "Allows floating elements (popovers, dropdowns, tooltips) to extend outside canvas bounds.",
+    },
+    {
+      prop: "class",
+      type: "string",
+      default: "-",
+      description: "Additional CSS classes merged onto the container element.",
+    },
+  ]}
+/>
+
